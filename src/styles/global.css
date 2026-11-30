@@ -328,7 +328,12 @@ html.js .reveal.in { opacity: 1; transform: none; }
 /* Chapter intro + key verses */
 .chapter-intro { max-width: 760px; margin: var(--s5) 0 var(--s6); }
 .chapter-intro > p { font-size: 1.2rem; line-height: 1.7; color: var(--ink); margin: 0; font-weight: 400; }
-.chapter-intro > p::first-letter {
+.chapter-intro > p.deva { font-family: var(--deva); line-height: 1.95; font-size: 1.15rem; }
+.chapter-intro > p.intro-note { font-size: 0.82rem; color: var(--muted); margin-top: var(--s3); font-family: var(--deva); }
+.chapter-intro > p.intro-note a { color: var(--muted); text-decoration: underline; }
+.key-verses .deva { font-family: var(--deva); }
+.key-verses h2 .deva { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+.chapter-intro > p[data-tr="en"]::first-letter {
   font-family: var(--display); font-weight: 700; font-size: 3.4rem; line-height: 0.8;
   float: left; margin: 6px 12px 0 0; color: var(--accent);
 }

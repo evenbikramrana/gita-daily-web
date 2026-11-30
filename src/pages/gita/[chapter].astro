@@ -4,6 +4,7 @@ import Takeaway from '../../components/Takeaway.astro';
 import data from '../../data/gita.json';
 import { playUrl } from '../../config';
 import { chapterIntros } from '../../data/chapterIntros';
+import { chapterIntrosI18n } from '../../data/chapterIntrosI18n';
 
 export function getStaticPaths() {
   return data.chapters.map((c) => ({ params: { chapter: String(c.number) }, props: { chapter: c } }));
@@ -11,6 +12,7 @@ export function getStaticPaths() {
 
 const { chapter } = Astro.props;
 const ci = chapterIntros[chapter.number];
+const tr = chapterIntrosI18n[chapter.number];
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
 
@@ -53,7 +55,11 @@ const schema = [
       </nav>
       <div class="wordmark-deva">{chapter.title}</div>
       <h1>Chapter {chapter.number} · {chapter.en}</h1>
-      <p>{chapter.theme} · {chapter.verseCount} verses</p>
+      <p>
+        <span data-tr="en">{chapter.theme} · {chapter.verseCount} verses</span>
+        {tr && <span data-tr="hi" class="deva" lang="hi">{tr.hi.theme} · {chapter.verseCount} श्लोक</span>}
+        {tr && <span data-tr="ne" class="deva" lang="ne">{tr.ne.theme} · {chapter.verseCount} श्लोक</span>}
+      </p>
 
       <div class="lang-toggle" role="group" aria-label="Translation language">
         <button type="button" data-set-lang="en" aria-pressed="true">English</button>
@@ -64,15 +70,29 @@ const schema = [
 
     {ci && (
       <div class="chapter-intro">
-        <p>{ci.intro}</p>
+        <p data-tr="en" lang="en">{ci.intro}</p>
+        {tr && <p data-tr="hi" class="deva" lang="hi">{tr.hi.intro}</p>}
+        {tr && <p data-tr="ne" class="deva" lang="ne">{tr.ne.intro}</p>}
+        {tr && (
+          <p class="intro-note" data-tr="hi">AI की सहायता से अनूदित · <a href={withBase('about#ai')}>हम कैसे लिखते हैं</a></p>
+        )}
+        {tr && (
+          <p class="intro-note" data-tr="ne">AI को सहायताले अनुवाद गरिएको · <a href={withBase('about#ai')}>हामी कसरी लेख्छौँ</a></p>
+        )}
         {ci.keyVerses?.length > 0 && (
           <div class="key-verses">
-            <h2>Key verses in this chapter</h2>
+            <h2>
+              <span data-tr="en">Key verses in this chapter</span>
+              <span data-tr="hi" class="deva">इस अध्याय के मुख्य श्लोक</span>
+              <span data-tr="ne" class="deva">यस अध्यायका मुख्य श्लोक</span>
+            </h2>
             <ul>
-              {ci.keyVerses.map((k) => (
+              {ci.keyVerses.map((k, i) => (
                 <li>
                   <a href={withBase(`gita/${chapter.number}/${k.n}`)}>Gita {chapter.number}.{k.n}</a>
-                  <span> — {k.note}</span>
+                  <span data-tr="en"> — {k.note}</span>
+                  {tr?.hi.notes[i] && <span data-tr="hi" class="deva" lang="hi"> — {tr.hi.notes[i]}</span>}
+                  {tr?.ne.notes[i] && <span data-tr="ne" class="deva" lang="ne"> — {tr.ne.notes[i]}</span>}
                 </li>
               ))}
             </ul>

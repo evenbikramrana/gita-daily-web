@@ -26,6 +26,13 @@ const id = GA_MEASUREMENT_ID;
           var a = e.target.closest && e.target.closest('a[data-cta]');
           if (!a) return;
           var ios = a.getAttribute('data-os') === 'ios';
+          if (ios) {
+            // Count people, not taps: one ios_app_interest per device.
+            try {
+              if (localStorage.getItem('ios_interest_sent')) return;
+              localStorage.setItem('ios_interest_sent', '1');
+            } catch (err) {}
+          }
           gtag('event', ios ? 'ios_app_interest' : 'get_app_click', {
             placement: a.getAttribute('data-cta'),
             page_path: location.pathname,

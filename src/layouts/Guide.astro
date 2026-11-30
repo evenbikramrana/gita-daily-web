@@ -30,7 +30,7 @@ const schema = [
     inLanguage: 'en',
     datePublished,
     dateModified: dateModified ?? datePublished,
-    author: { '@type': 'Organization', name: 'Gita Daily', url: site },
+    author: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'Gita Daily', url: `${site}/about` },
     publisher: {
       '@type': 'Organization',
       name: 'Gita Daily',
@@ -69,6 +69,11 @@ if (hasFaq) {
       <a href={withBase('')}>Home</a> › <a href={withBase('guides')}>Guides</a> › {title}
     </nav>
     <h1>{title}</h1>
+    <p class="guide-byline">
+      By <a href={withBase('about')}>Gita Daily</a> · Updated {new Date(dateModified ?? datePublished).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+      · Verses are given in plain English; tap any verse for the full credited translation ·
+      <a href={withBase('about#ai')}>How we write</a>
+    </p>
     <slot />
     {
       hasFaq && (
@@ -96,6 +101,8 @@ if (hasFaq) {
 
 <style>
   .guide h2 { margin-top: var(--s6); }
+  .guide-byline { font-size: 0.88rem; color: var(--muted); margin: var(--s3) 0 var(--s6); }
+  .guide-byline a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
   .guide p { line-height: 1.75; }
   .guide blockquote {
     margin: var(--s6) 0;

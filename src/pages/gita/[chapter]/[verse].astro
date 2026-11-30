@@ -181,6 +181,10 @@ const schema = [
       btns.forEach(function (b) {
         b.addEventListener('click', function () { set(b.getAttribute('data-set-lang')); });
       });
+      // ?lang=hi|ne|en (used by the Hindi and Nepali landing pages) wins over the saved choice.
+      var q = null;
+      try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      if (q === 'en' || q === 'hi' || q === 'ne') { set(q); return; }
       try { var s = localStorage.getItem(KEY); if (s && s !== 'en') set(s); } catch (e) {}
     })();
   </script>

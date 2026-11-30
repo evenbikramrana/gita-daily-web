@@ -199,6 +199,9 @@ p:last-child { margin-bottom: 0; }
 .btn-ghost { border: 1.5px solid var(--line-strong); color: var(--ink); }
 .btn-ghost:hover { text-decoration: none; background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .btn[aria-disabled="true"] { opacity: 0.55; pointer-events: none; }
+/* iPhone visitors: "Want it on iPhone?" stays tappable so interest can be counted. */
+a.ios-interest { cursor: pointer; }
+a.ios-interest.voted { opacity: 0.7; cursor: default; }
 
 /* ---------- Featured verse — a dramatic INK block ---------- */
 .verse-band { background: var(--ink-block); color: var(--on-ink); padding: var(--s9) 0; position: relative; }
@@ -299,6 +302,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .breadcrumb a:hover { color: var(--accent); }
 .reader-head h1 { font-size: clamp(2.2rem, 5.5vw, 3.6rem); margin: 6px 0; }
 .reader-head > p { color: var(--muted); font-size: 1rem; }
+.reader-head > p.aka { font-size: 0.9rem; margin-top: -0.25rem; }
 .reader-head .wordmark-deva { font-size: 1.6rem; margin-bottom: 8px; }
 
 /* Chapter index */
@@ -423,4 +427,30 @@ a[data-os="ios"] { cursor: default; opacity: 0.85; }
 .app-banner-x {
   flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%;
   background: transparent; color: var(--on-ink-soft); font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+
+/* ---------- Home: "How are you feeling?" mood chips ---------- */
+.moods-section { padding-bottom: var(--s7); }
+.mood-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; max-width: 900px; }
+.mood-chip {
+  display: inline-block; padding: 10px 18px; border-radius: 999px;
+  background: var(--chip); color: var(--ink); border: 1.5px solid transparent;
+  font-family: var(--display); font-weight: 600; font-size: 1rem; letter-spacing: -0.01em;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.mood-chip:hover, .mood-chip:focus-visible {
+  text-decoration: none; background: var(--accent-soft); border-color: var(--accent); transform: translateY(-1px);
+}
+
+/* ---------- Home: "Pull a verse" ---------- */
+.pull .pull-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s6); max-width: 900px; }
+.pull .pull-title { color: var(--on-ink); font-size: clamp(1.4rem, 3vw, 2rem); }
+.pull-card[hidden] { display: none; }
+.pull-card:not([hidden]) { animation: pull-in 0.35s ease both; }
+.pull-takeaway { font-family: var(--display); font-weight: 600; font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.3; }
+.pull .verse-hero-ref a { color: var(--on-ink); text-decoration: underline; text-underline-offset: 3px; letter-spacing: 0.08em; }
+@keyframes pull-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .mood-chip { transition: none; } .mood-chip:hover { transform: none; }
+  .pull-card:not([hidden]) { animation: none; }
 }

@@ -1,0 +1,148 @@
+---
+// About Gita Daily — who makes it, where the text comes from, and what is AI-assisted.
+// This page carries the site's trust signals (E-E-A-T): a named publisher, named translators,
+// an honest note on AI assistance, and a clear way to report errors.
+import Base from '../layouts/Base.astro';
+import { playUrl } from '../config';
+
+const email = 'hello@gitadaily.org';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+
+const sources = [
+  { lang: 'Sanskrit', native: 'संस्कृत', by: 'The traditional Devanagari text of all 18 chapters and 701 verses.' },
+  { lang: 'English', native: 'English', by: 'Translation by Swami Sivananda (Divine Life Society), shown on every verse.' },
+  { lang: 'Hindi', native: 'हिन्दी', by: 'Translation by Swami Tejomayananda (Chinmaya Mission), shown on every verse.' },
+  { lang: 'Nepali', native: 'नेपाली', by: 'An AI-assisted translation, labelled "AI translation" on every verse. Corrections are very welcome.' },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About Gita Daily',
+    url: `${site}/about`,
+    mainEntity: { '@id': `${site}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${site}/#organization`,
+    name: 'Gita Daily',
+    url: site,
+    logo: `${site}/og.png`,
+    email,
+    founder: { '@type': 'Person', name: 'Bikram Rana' },
+    sameAs: ['https://play.google.com/store/apps/details?id=org.gitadaily.app'],
+    publishingPrinciples: `${site}/about#sources`,
+    correctionsPolicy: `${site}/about#corrections`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site },
+      { '@type': 'ListItem', position: 2, name: 'About', item: `${site}/about` },
+    ],
+  },
+];
+---
+
+<Base
+  title="About Gita Daily — who we are and where the text comes from"
+  description="Gita Daily is a small, independent project that keeps the whole Bhagavad Gita free to read. Our sources and translators, what is AI-assisted, and how to report an error."
+  schema={schema}
+>
+  <article class="wrap prose about">
+    <nav class="breadcrumb"><a href={withBase('')}>Home</a> › About</nav>
+    <h1>About Gita Daily</h1>
+
+    <p class="about-lede">
+      Gita Daily is a small, independent project made by Bikram Rana. It exists for one reason: to
+      make the Bhagavad Gita easy to return to every day — starting from how you actually feel —
+      while keeping the whole scripture free to read, forever.
+    </p>
+
+    <h2>Why we made it</h2>
+    <p>
+      Most people meet the Gita at a hard moment: a decision they can't make, a loss, a mind that
+      won't settle. Yet the text itself can feel distant — long, old and hard to know where to begin.
+      Gita Daily starts from the feeling instead. Pick anxious, lost, angry or grateful, and you're
+      shown a verse that speaks to that moment, with its meaning in plain language.
+    </p>
+    <p>
+      The website is the free reader — all 18 chapters and 701 verses, no account needed. The
+      <a href={playUrl('about')} data-cta="about" target="_blank" rel="noopener">Android app</a>
+      adds a daily practice: a verse each morning, reminders, saved verses and a gentle streak.
+    </p>
+
+    <h2 id="sources">Where the text comes from</h2>
+    <p>
+      Every verse shows the original Sanskrit alongside translations by respected teachers, and each
+      translation is credited on the page where it appears.
+    </p>
+    <dl class="sources">
+      {sources.map((s) => (
+        <div class="source">
+          <dt>{s.lang} <span class="deva">{s.native !== s.lang ? s.native : ''}</span></dt>
+          <dd>{s.by}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="note">
+      Gita Daily is independent and is not affiliated with, or endorsed by, the Divine Life Society,
+      Chinmaya Mission or any other organisation.
+    </p>
+
+    <h2 id="ai">What is AI-assisted</h2>
+    <p>
+      We want to be open about this. The short <strong>takeaway</strong> and the
+      <strong>context</strong> shown with each verse, the <strong>Nepali translation</strong>, and our
+      <a href={withBase('guides')}>guides</a> were drafted with the help of AI, working from the
+      translations above. They are meant as a gentle, plain-language way in — not a scholarly
+      commentary, and not a replacement for a teacher or the traditional commentaries.
+    </p>
+    <p>
+      The Sanskrit text and the English and Hindi translations are not AI-generated. When a
+      takeaway or context and a translation seem to disagree, trust the translation.
+    </p>
+
+    <h2 id="corrections">Spotted an error?</h2>
+    <p>
+      Please tell us. Email <a href={`mailto:${email}`}>{email}</a> with the chapter and verse
+      (for example "2.47") and what looks wrong, or use <strong>Suggest a translation</strong> on any
+      verse in the app. We read every message and correct mistakes as quickly as we can.
+    </p>
+
+    <h2>Our promises</h2>
+    <ul class="promises">
+      <li><strong>The scripture stays free.</strong> No paywall on the Gita, ever. A guided companion may be an optional extra.</li>
+      <li><strong>No ads.</strong> Not on the website, not in the app.</li>
+      <li><strong>Your data is yours.</strong> Delete your account and data any time — see the <a href={withBase('privacy')}>Privacy Policy</a>.</li>
+    </ul>
+
+    <div class="app-cta">
+      <h3>Start reading</h3>
+      <p>Begin with the whole Gita, free in your browser — or in Hindi.</p>
+      <div class="app-cta-btns">
+        <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free</a>
+        <a class="app-cta-alt" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें →</a>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .about h2 { margin-top: var(--s7); margin-bottom: var(--s3); }
+  .about-lede { font-size: 1.2rem; line-height: 1.65; color: var(--ink); }
+  .sources { margin: var(--s4) 0; display: grid; gap: 0; }
+  .source { padding: var(--s4) 0; border-top: 1px solid var(--line); }
+  .source dt { font-family: var(--display); font-weight: 700; color: var(--ink); }
+  .source dt .deva { font-family: var(--deva); color: var(--teal); font-weight: 500; margin-left: 6px; }
+  .source dd { margin: 4px 0 0; color: var(--ink-soft); }
+  .note { font-size: 0.92rem; color: var(--muted); }
+  .promises { padding-left: 1.2rem; }
+  .promises li { margin-bottom: var(--s3); color: var(--ink-soft); }
+  .about .app-cta { margin-top: var(--s7); }
+</style>

@@ -30,6 +30,14 @@ const faqs = [
     a: 'Yes. The complete Bhagavad Gita is free to read on gitadaily.org — no account, no paywall on the scripture, ever.',
   },
   {
+    q: 'Where can I read the Bhagavad Gita online?',
+    a: `You can read the full Bhagavad Gita online at gitadaily.org/gita — all 18 chapters and ${totalVerses} verses in your browser, with Sanskrit, English, Hindi and Nepali. Nothing to download or install.`,
+  },
+  {
+    q: 'Can I read the Bhagwat Geeta in Hindi for free?',
+    a: 'Yes. Every verse of the Bhagwat Geeta (Bhagavad Gita) has a free Hindi (हिन्दी) translation alongside the Sanskrit — switch the language on any chapter or verse page.',
+  },
+  {
     q: 'What languages is the Bhagavad Gita available in here?',
     a: 'Every verse is available in English, Hindi (हिन्दी) and Nepali (नेपाली), alongside the original Sanskrit, with context for each verse.',
   },
@@ -98,19 +106,26 @@ const schema = [
 ---
 
 <Base
-  title="Read the Bhagavad Gita — all 18 chapters, free | Gita Daily"
-  description="Read the complete Bhagavad Gita free online — all 18 chapters and 701 verses, with the original Sanskrit and translations in English, Hindi and Nepali."
+  title="Read Bhagavad Gita Online Free — All 18 Chapters | Gita Daily"
+  description="Read the Bhagavad Gita (Bhagwat Geeta) online free — all 18 chapters and 701 verses, in the original Sanskrit with English, Hindi and Nepali translations. No app or sign-up needed."
   schema={schema}
 >
   <article class="wrap reader">
     <div class="reader-head">
       <nav class="breadcrumb"><a href={withBase('')}>Home</a> › Read the Gita</nav>
       <div class="wordmark-deva">श्रीमद्भगवद्गीता</div>
-      <h1>The Bhagavad Gita</h1>
+      <h1>Read the Bhagavad Gita online, free</h1>
       <p>
         The complete text — all <strong>18 chapters</strong> and <strong>{totalVerses} verses</strong> —
         free to read, in the original Sanskrit with English, Hindi (हिन्दी) and Nepali (नेपाली)
-        translations and context for every verse.
+        translations and context for every verse. No app, no sign-up: pick a chapter and start reading.
+      </p>
+      <p class="aka">
+        Also known as the Srimad Bhagavad Gita, Bhagwat Geeta or simply the Gita (श्रीमद्भगवद्गीता,
+        भगवद् गीता).
+      </p>
+      <p class="aka">
+        <a href={withBase('gita/hindi')} lang="hi">भगवद गीता हिंदी में पढ़ें →</a>
       </p>
     </div>
 

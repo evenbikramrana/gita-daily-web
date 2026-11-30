@@ -8,8 +8,37 @@ const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
 const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
 
-// A well-known verse to feature on the page (Gita 2.47 — act, release the fruit).
-const featured = data.chapters.find((c) => c.number === 2)?.verses.find((v) => v.number === 47);
+// "Pull a verse": a short, well-loved set shown one at a time. 2.47 shows first (and is all a
+// visitor without JavaScript sees); the button reveals the next one.
+const pullRefs: [number, number][] = [
+  [2, 47], [2, 14], [6, 5], [2, 70], [3, 35], [6, 26], [2, 56], [12, 13],
+  [4, 38], [3, 21], [6, 35], [2, 20], [5, 18], [18, 66], [18, 78],
+];
+const pulls = pullRefs
+  .map(([c, n]) => {
+    const v = data.chapters.find((ch) => ch.number === c)?.verses.find((x) => Number(x.number) === n);
+    return v && v.takeawayEn ? { ref: `${c}.${n}`, href: withBase(`gita/${c}/${n}`), sanskrit: v.sanskrit, takeaway: v.takeawayEn } : null;
+  })
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+// "How are you feeling?" — plain, everyday words that lead into the guides.
+const moods = [
+  { label: 'Anxious', slug: 'bhagavad-gita-on-anxiety' },
+  { label: 'Overthinking', slug: 'bhagavad-gita-on-overthinking' },
+  { label: 'Exam stress', slug: 'bhagavad-gita-on-exam-stress' },
+  { label: 'Heartbroken', slug: 'bhagavad-gita-on-heartbreak' },
+  { label: 'Comparing myself', slug: 'bhagavad-gita-on-comparison' },
+  { label: 'Lost about my career', slug: 'bhagavad-gita-on-career-confusion' },
+  { label: 'Burnt out at work', slug: 'bhagavad-gita-on-work-and-stress' },
+  { label: 'Procrastinating', slug: 'bhagavad-gita-on-procrastination' },
+  { label: 'Lonely', slug: 'bhagavad-gita-on-loneliness' },
+  { label: 'Angry', slug: 'bhagavad-gita-on-anger' },
+  { label: 'Afraid', slug: 'bhagavad-gita-on-fear' },
+  { label: 'Low', slug: 'bhagavad-gita-on-depression' },
+  { label: 'Grieving', slug: 'bhagavad-gita-on-death-and-grief' },
+  { label: 'Want to forgive', slug: 'bhagavad-gita-on-forgiveness' },
+  { label: 'In love', slug: 'bhagavad-gita-on-love' },
+];
 
 const schema = [
   {
@@ -87,15 +116,39 @@ const features = [
     </div>
   </section>
 
-  {featured && (
-    <section class="verse-band">
+  <section class="section moods-section" aria-labelledby="moods-h">
+    <div class="wrap">
+      <div class="section-intro reveal">
+        <h2 id="moods-h">How are you feeling?</h2>
+        <p>Pick what's true right now — we'll show you what the Gita says about it.</p>
+      </div>
+      <ul class="mood-chips reveal" style="--d:80ms">
+        {moods.map((m) => (
+          <li><a class="mood-chip" href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {pulls.length > 0 && (
+    <section class="verse-band pull" aria-labelledby="pull-h">
       <div class="wrap">
-        <figure class="verse-hero reveal">
-          <p class="verse-hero-sa" lang="sa">{featured.sanskrit}</p>
-          <div class="danda" aria-hidden="true">॥</div>
-          <blockquote class="verse-hero-en">{featured.en}</blockquote>
-          <figcaption class="verse-hero-ref">Bhagavad Gītā · 2.47</figcaption>
-        </figure>
+        <div class="pull-head">
+          <h2 id="pull-h" class="pull-title">Need a sign? Pull a verse.</h2>
+          <button class="btn btn-primary pull-btn" type="button" hidden>Pull another verse</button>
+        </div>
+        <div class="pull-stack" aria-live="polite">
+          {pulls.map((p, i) => (
+            <figure class="verse-hero pull-card" data-i={i} hidden={i !== 0}>
+              <p class="verse-hero-sa" lang="sa">{p.sanskrit}</p>
+              <div class="danda" aria-hidden="true">॥</div>
+              <blockquote class="verse-hero-en pull-takeaway">{p.takeaway}</blockquote>
+              <figcaption class="verse-hero-ref">
+                Bhagavad Gītā · {p.ref} · <a href={p.href}>Read the full verse →</a>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   )}
@@ -134,4 +187,30 @@ const features = [
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (function () {
+      // Pull a verse: step to a different random card each tap.
+      var btn = document.querySelector('.pull-btn');
+      var cards = document.querySelectorAll('.pull-card');
+      if (btn && cards.length > 1) {
+        btn.hidden = false;
+        var cur = 0;
+        btn.addEventListener('click', function () {
+          var next = cur;
+          while (next === cur) next = Math.floor(Math.random() * cards.length);
+          cards[cur].hidden = true;
+          cards[next].hidden = false;
+          cur = next;
+          if (window.gtag) window.gtag('event', 'verse_pull', { verse_index: next });
+        });
+      }
+      // Mood chips → which feelings people pick (GA event mood_chip_click).
+      document.querySelectorAll('.mood-chip').forEach(function (a) {
+        a.addEventListener('click', function () {
+          if (window.gtag) window.gtag('event', 'mood_chip_click', { mood: a.getAttribute('data-mood'), transport_type: 'beacon' });
+        });
+      });
+    })();
+  </script>
 </Base>

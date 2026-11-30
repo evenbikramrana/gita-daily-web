@@ -1,0 +1,206 @@
+---
+// Hindi landing page — "भगवद गीता हिंदी में". The reader pages hold the Hindi text behind a
+// language toggle on English-language pages, so this page gives Hindi searches a real Hindi page
+// to land on. Every link opens the reader with ?lang=hi so the Hindi translation shows first.
+import Base from '../../layouts/Base.astro';
+import data from '../../data/gita.json';
+import { playUrl } from '../../config';
+
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+const url = `${site}/gita/hindi`;
+
+const chapters = data.chapters;
+const totalVerses = chapters.reduce((n, c) => n + c.verseCount, 0);
+
+const sections = [
+  { label: 'कर्ममार्ग', sub: 'कर्म का मार्ग', range: [1, 6] },
+  { label: 'भक्तिमार्ग', sub: 'भक्ति का मार्ग', range: [7, 12] },
+  { label: 'ज्ञानमार्ग', sub: 'ज्ञान का मार्ग', range: [13, 18] },
+];
+
+// A few well-loved verses to start with, shown in Sanskrit with their Hindi meaning.
+const picks = [
+  [2, 47],
+  [2, 14],
+  [6, 5],
+].map(([c, v]) => {
+  const verse = chapters.find((ch) => ch.number === c)?.verses.find((x) => Number(x.number) === v);
+  return verse ? { ref: `${c}.${v}`, href: withBase(`gita/${c}/${v}?lang=hi`), verse } : null;
+}).filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+const faqs = [
+  {
+    q: 'क्या भगवद गीता हिंदी में मुफ़्त पढ़ सकते हैं?',
+    a: 'हाँ। gitadaily.org पर पूरी श्रीमद्भगवद्गीता हिंदी में मुफ़्त पढ़ी जा सकती है — न कोई खाता, न कोई शुल्क। शास्त्र हमेशा मुफ़्त रहेगा।',
+  },
+  {
+    q: 'भगवद गीता में कितने अध्याय और श्लोक हैं?',
+    a: `भगवद गीता में 18 अध्याय और ${totalVerses} श्लोक हैं (कुछ परंपराएँ 700 श्लोक मानती हैं)। यहाँ हर श्लोक मूल संस्कृत और हिंदी अर्थ के साथ दिया गया है।`,
+  },
+  {
+    q: 'भगवद गीता किसने लिखी?',
+    a: 'परंपरा के अनुसार भगवद गीता की रचना महर्षि वेदव्यास ने की। यह महाभारत के भीष्म पर्व का भाग है, जिसमें कुरुक्षेत्र के युद्धक्षेत्र में भगवान श्रीकृष्ण अर्जुन को उपदेश देते हैं।',
+  },
+  {
+    q: 'गीता पढ़ना कहाँ से शुरू करें?',
+    a: 'शुरुआत के लिए अध्याय 2 (सांख्ययोग) अच्छा है — इसे गीता का सार कहा जाता है। फिर अध्याय 12 (भक्तियोग) और अध्याय 6 (ध्यानयोग) पढ़ें। एक बार में एक-दो श्लोक धीरे-धीरे पढ़ना सबसे अच्छा है।',
+  },
+  {
+    q: 'गीता का सबसे प्रसिद्ध श्लोक कौन-सा है?',
+    a: 'अध्याय 2 का श्लोक 47 — "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन" — सबसे प्रसिद्ध है। इसका अर्थ है: तुम्हारा अधिकार केवल कर्म करने में है, उसके फल में कभी नहीं।',
+  },
+  {
+    q: 'क्या हर श्लोक का हिंदी अर्थ और व्याख्या मिलती है?',
+    a: 'हाँ। हर श्लोक के साथ उसका हिंदी अनुवाद और सरल भाषा में संदर्भ दिया गया है, ताकि अर्थ आसानी से समझ में आए।',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    name: 'श्रीमद्भगवद्गीता — हिंदी',
+    alternateName: ['Bhagavad Gita in Hindi', 'भगवद गीता हिंदी में'],
+    url,
+    inLanguage: ['hi', 'sa'],
+    numberOfPages: chapters.length,
+    genre: 'Hindu scripture',
+    hasPart: chapters.map((c) => ({
+      '@type': 'CreativeWork',
+      position: c.number,
+      name: `अध्याय ${c.number}: ${c.title}`,
+      url: `${site}/gita/${c.number}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site },
+      { '@type': 'ListItem', position: 2, name: 'Read the Gita', item: `${site}/gita` },
+      { '@type': 'ListItem', position: 3, name: 'हिंदी में', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: 'hi',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<Base
+  lang="hi"
+  title="Bhagavad Gita in Hindi — भगवद गीता हिंदी में मुफ़्त पढ़ें | Gita Daily"
+  description={`श्रीमद्भगवद्गीता हिंदी में मुफ़्त पढ़ें — सभी 18 अध्याय और ${totalVerses} श्लोक, मूल संस्कृत के साथ सरल हिंदी अर्थ और हर श्लोक का संदर्भ। कोई ऐप या साइन-अप नहीं।`}
+  schema={schema}
+>
+  <article class="wrap reader hindi-landing">
+    <div class="reader-head">
+      <nav class="breadcrumb">
+        <a href={withBase('')}>Home</a> › <a href={withBase('gita')}>Read the Gita</a> › हिंदी में
+      </nav>
+      <div class="wordmark-deva">श्रीमद्भगवद्गीता</div>
+      <h1 class="deva-h1">भगवद गीता हिंदी में पढ़ें, मुफ़्त</h1>
+      <p class="deva">
+        पूरी श्रीमद्भगवद्गीता — <strong>18 अध्याय</strong> और <strong>{totalVerses} श्लोक</strong> —
+        मूल संस्कृत के साथ सरल हिंदी अर्थ और हर श्लोक का संदर्भ। कोई ऐप नहीं, कोई साइन-अप नहीं:
+        बस अध्याय चुनिए और पढ़ना शुरू कीजिए।
+      </p>
+      <p class="aka deva">
+        इसे भगवत गीता, गीता जी या श्रीमद् भगवद् गीता भी कहते हैं · Bhagwat Geeta in Hindi ·
+        हिंदी अनुवाद: स्वामी तेजोमयानंद
+      </p>
+      <p class="aka"><a href={withBase('gita')} lang="en">Read in English →</a></p>
+    </div>
+
+    <section class="hi-picks" aria-label="शुरुआत के लिए तीन श्लोक">
+      <div class="section-band">
+        <h2 class="deva">शुरुआत के लिए तीन श्लोक</h2>
+      </div>
+      <div class="hi-picks-grid">
+        {picks.map((p) => (
+          <a class="hi-pick" href={p.href}>
+            <span class="hi-pick-ref">गीता {p.ref}</span>
+            <p class="sanskrit" lang="sa">{p.verse.sanskrit}</p>
+            {p.verse.takeawayHi && <p class="takeaway deva">{p.verse.takeawayHi}</p>}
+            <span class="hi-pick-more deva">पूरा अर्थ पढ़ें →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    {sections.map((s) => (
+      <div>
+        <div class="section-band">
+          <h2>{s.label} <span class="deva-tag">{s.sub}</span></h2>
+          <p class="deva">अध्याय {s.range[0]}–{s.range[1]}</p>
+        </div>
+        <div class="ch-list">
+          {chapters
+            .filter((c) => c.number >= s.range[0] && c.number <= s.range[1])
+            .map((c) => (
+              <a class="ch-card" href={withBase(`gita/${c.number}?lang=hi`)}>
+                <span class="ch-num">{c.number}</span>
+                <span>
+                  <div class="en deva">अध्याय {c.number}: {c.title}</div>
+                  <div class="theme deva">{c.verseCount} श्लोक · <span lang="en">{c.en}</span></div>
+                </span>
+              </a>
+            ))}
+        </div>
+      </div>
+    ))}
+
+    <section class="hi-app">
+      <h2 class="deva">रोज़ एक श्लोक, आपके मन के अनुसार</h2>
+      <p class="deva">
+        Gita Daily ऐप में अपना मन चुनिए — चिंता, बेचैनी, कृतज्ञता — और उसी पल के लिए चुना गया श्लोक
+        पाइए। रोज़ का स्मरण, सहेजे गए श्लोक और पढ़ने की लय। हिंदी, नेपाली और अंग्रेज़ी में।
+      </p>
+      <a class="btn btn-primary" href={playUrl('hindi')} data-cta="hindi" target="_blank" rel="noopener">
+        Google Play पर मुफ़्त पाएँ
+      </a>
+    </section>
+
+    <section class="faq">
+      <h2 class="deva">अक्सर पूछे जाने वाले प्रश्न</h2>
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3 class="deva">{f.q}</h3>
+          <p class="deva">{f.a}</p>
+        </div>
+      ))}
+    </section>
+  </article>
+</Base>
+
+<style>
+  .hindi-landing .deva,
+  .hindi-landing .deva-h1 { font-family: var(--deva); }
+  .deva-h1 { font-size: clamp(2.1rem, 5.5vw, 3.4rem); line-height: 1.25; letter-spacing: 0; font-weight: 600; }
+  .hindi-landing .reader-head > p.deva { font-size: 1.08rem; line-height: 1.85; color: var(--ink-soft); }
+  .hindi-landing h2.deva, .hindi-landing h3.deva { letter-spacing: 0; line-height: 1.45; }
+  .hi-picks { margin-top: var(--s6); }
+  .hi-picks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+  .hi-pick {
+    display: flex; flex-direction: column; gap: 6px; padding: var(--s5);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    color: inherit; transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .hi-pick:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .hi-pick-ref { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); font-family: var(--deva); }
+  .hi-pick .sanskrit { font-size: 1.12rem; line-height: 1.8; margin: 4px 0; }
+  .hi-pick .takeaway { margin: 0; }
+  .hi-pick-more { margin-top: auto; padding-top: 8px; color: var(--accent); font-size: 0.95rem; }
+  .hi-app { margin-top: var(--s8); padding: var(--s6); background: var(--parchment); border-radius: var(--radius); max-width: var(--content); }
+  .hi-app h2 { margin-bottom: var(--s3); font-size: clamp(1.4rem, 3.4vw, 1.9rem); }
+  @media (prefers-reduced-motion: reduce) { .hi-pick { transition: none; } .hi-pick:hover { transform: none; } }
+</style>

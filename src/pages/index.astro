@@ -102,16 +102,22 @@ const features = [
         <path d="M50 78 C42 56 44 34 50 26 C56 34 58 56 50 78 Z" fill="#E5731F" />
       </svg>
       <span class="eyebrow reveal" style="--d:60ms">Gita Daily · श्रीमद्भगवद्गीता</span>
-      <div class="wordmark-deva reveal" style="--d:120ms">भगवद्गीता · भगवद्‌गीता</div>
       <h1 class="reveal" style="--d:180ms">Read the Bhagavad Gita, free</h1>
       <p class="lede reveal" style="--d:240ms">
-        The complete Gita in clear English — the original Sanskrit with a readable translation and
-        context for every verse, and Hindi and Nepali whenever you want them. A calm, mood-led way to
-        begin with what you're feeling and let the verse meet you there.
+        All 18 chapters in Sanskrit, English, Hindi and Nepali — free, no sign-up. Start from how you feel.
       </p>
       <div class="btns reveal" style="--d:320ms">
         <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free</a>
         <a class="btn btn-ghost" href={playUrl('home')} data-cta="home" target="_blank" rel="noopener">Get the app on Google Play</a>
+      </div>
+      <div class="hero-moods reveal" style="--d:380ms">
+        <p class="hero-moods-label">I'm feeling…</p>
+        <ul class="mood-chips">
+          {moods.slice(0, 6).map((m) => (
+            <li><a class="mood-chip" href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
+          ))}
+          <li><a class="mood-chip mood-chip-more" href="#moods-h">More feelings ↓</a></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -119,7 +125,7 @@ const features = [
   <section class="section moods-section" aria-labelledby="moods-h">
     <div class="wrap">
       <div class="section-intro reveal">
-        <h2 id="moods-h">How are you feeling?</h2>
+        <h2 id="moods-h">Whatever you're feeling</h2>
         <p>Pick what's true right now — we'll show you what the Gita says about it.</p>
       </div>
       <ul class="mood-chips reveal" style="--d:80ms">
@@ -206,7 +212,7 @@ const features = [
         });
       }
       // Mood chips → which feelings people pick (GA event mood_chip_click).
-      document.querySelectorAll('.mood-chip').forEach(function (a) {
+      document.querySelectorAll('.mood-chip[data-mood]').forEach(function (a) {
         a.addEventListener('click', function () {
           if (window.gtag) window.gtag('event', 'mood_chip_click', { mood: a.getAttribute('data-mood'), transport_type: 'beacon' });
         });

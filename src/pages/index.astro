@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import data from '../data/gita.json';
 import { playUrl } from '../config';
+import AppCTA from '../components/AppCTA.astro';
 
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
@@ -94,7 +95,8 @@ const schema = [
           All 18 chapters in Sanskrit, English, Hindi and Nepali. One verse in plain words for how you feel today — no sign-up, just come back tomorrow.
         </p>
         <div class="btns" style="margin-top: 20px">
-          <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free</a>
+          <a class="btn btn-primary hero-app-btn" href={playUrl('home-hero')} data-cta="home-hero" target="_blank" rel="noopener">Get the free app</a>
+          <a class="btn btn-primary btn-read" href={withBase('gita')}>Read the Gita free</a>
           <a class="btn btn-ghost" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें</a>
         </div>
       </div>
@@ -135,6 +137,7 @@ const schema = [
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => <span>{d}</span>)}
         </div>
         <span class="hand hand-note tilt-r" data-streak-note>start today!</span>
+        <a class="go" href={playUrl('home-streak')} data-cta="home-streak" target="_blank" rel="noopener" style="color: #9a3412; font-size: 0.92rem">Never miss a day — reminders in the app →</a>
       </article>
 
       <a class="tile t-mint" data-continue href={withBase('gita/2')}>
@@ -165,8 +168,8 @@ const schema = [
       </a>
 
       <a class="tile t-ink grain" href={playUrl('home')} data-cta="home" target="_blank" rel="noopener">
-        <span class="k">In your pocket</span>
-        <span class="mid">A verse every morning, with chanting audio.</span>
+        <span class="k">Only in the app</span>
+        <span class="mid">Talk a verse through with a gentle companion.</span>
         <span class="go" style="color: var(--amber)">Get the free Android app →</span>
       </a>
 
@@ -175,6 +178,29 @@ const schema = [
         <span class="mid" data-saved-line>Tap ♡ on any verse to keep it here.</span>
         <span class="go" data-saved-count>Your saved verses →</span>
       </a>
+    </div>
+  </section>
+
+  <section class="showcase" aria-labelledby="app-h">
+    <div class="wrap">
+      <div>
+        <span class="hand tilt">the Gita, in your pocket ✿</span>
+        <h2 id="app-h">The app goes further.</h2>
+        <p class="lede">Everything on this site, plus a daily habit that sticks — free on Android.</p>
+        <ul>
+          <li><span class="dot">1</span><span><strong>A verse for today</strong><span class="s">Swipe for the next, tap for the full Sanskrit, listen to the chant.</span></span></li>
+          <li><span class="dot">2</span><span><strong>Start with how you feel</strong><span class="s">Pick a feeling, or say it in your own words.</span></span></li>
+          <li><span class="dot">3</span><span><strong>Talk it through</strong><span class="s">Reflect on a verse with a gentle companion.</span></span></li>
+          <li><span class="dot">4</span><span><strong>Reminders and streaks</strong><span class="s">A verse every morning, so the habit stays.</span></span></li>
+        </ul>
+        <AppCTA placement="home-showcase" dark />
+      </div>
+      <div class="shots" aria-label="Gita Daily app screenshots">
+        <img src={withBase('app/shot-today.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: a verse for today, with listen, save, share and reflect" />
+        <img src={withBase('app/shot-feel.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: start with how you feel by picking a feeling" />
+        <img src={withBase('app/shot-mind.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: say what's on your mind and find a verse" />
+        <img src={withBase('app/shot-reflect.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: talk a verse through with a gentle companion" />
+      </div>
     </div>
   </section>
 

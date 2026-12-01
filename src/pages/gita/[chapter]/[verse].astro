@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import Takeaway from '../../../components/Takeaway.astro';
 import data from '../../../data/gita.json';
 import { playUrl } from '../../../config';
+import AppCTA from '../../../components/AppCTA.astro';
 import { verseGuides } from '../../../data/verseGuides';
 import { guides } from '../../guides/index.astro';
 
@@ -155,11 +156,14 @@ const schema = [
     </div>
 
     <a class="ask-card" href={playUrl('verse-ask')} data-ask target="_blank" rel="noopener">
-      <span>
-        <span class="t">Ask about this verse</span>
-        <span class="s">"How does this apply to my exam stress?" — in the Gita Daily app</span>
+      <span class="row">
+        <img class="thumb" src={withBase('app/shot-reflect.webp')} width="56" height="100" alt="" loading="lazy" />
+        <span>
+          <span class="t">Talk this verse through</span>
+          <span class="s">Reflect on {ref} with a gentle companion — in the Gita Daily app</span>
+        </span>
       </span>
-      <span class="go">Try the guide</span>
+      <span class="go">Get the app</span>
     </a>
 
     {relatedGuides.length > 0 && (
@@ -186,6 +190,12 @@ const schema = [
     </div>
   </div>
   <div class="toast" role="status" aria-live="polite"></div>
+  <div class="next-step" role="dialog" aria-label="Get the app" data-next-step>
+    <button type="button" class="x" aria-label="Close">×</button>
+    <span class="t" data-ns-title>Want tomorrow's verse at 7am?</span>
+    <span class="s" data-ns-sub>The free app sends a gentle reminder and keeps your streak going.</span>
+    <AppCTA placement="verse-after-read" size="compact" dark label="Get the free app" />
+  </div>
 
   <script is:inline>
     (function () {
@@ -299,7 +309,7 @@ const schema = [
             try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
             if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
               navigator.share({ files: [file], title: 'Bhagavad Gita ' + ref, text: url })
-                .then(function () { track('verse_share_image'); }, function () {});
+                .then(function () { track('verse_share_image'); if (window.GDOfferApp) window.GDOfferApp('Like this verse?', 'Get a new one like it every morning in the free app.', 'share'); }, function () {});
             } else {
               var a = document.createElement('a');
               a.href = URL.createObjectURL(blob); a.download = name;
@@ -324,6 +334,22 @@ const schema = [
         toast.textContent = msg; toast.classList.add('show');
         clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 2200);
       }
+      // "Get the app" card at engaged moments; at most once per page view, and not if closed today.
+      var ns = document.querySelector('[data-next-step]'), nsShown = false;
+      function offerApp(title, sub, why) {
+        if (!ns || nsShown) return;
+        try { if (localStorage.getItem('gd_ns_closed') === new Date().toDateString()) return; } catch (e) {}
+        nsShown = true;
+        ns.querySelector('[data-ns-title]').textContent = title;
+        ns.querySelector('[data-ns-sub]').textContent = sub;
+        setTimeout(function () { if (toast) toast.classList.remove('show'); ns.classList.add('show'); }, 2300);
+        if (window.gtag) window.gtag('event', 'app_prompt_shown', { reason: why });
+      }
+      window.GDOfferApp = offerApp;
+      if (ns) ns.querySelector('.x').addEventListener('click', function () {
+        ns.classList.remove('show');
+        try { localStorage.setItem('gd_ns_closed', new Date().toDateString()); } catch (e) {}
+      });
       function track(name, extra) { if (window.gtag) window.gtag('event', name, Object.assign({ verse: ref }, extra || {})); }
       GD.markSeen(ref);
 
@@ -354,6 +380,8 @@ const schema = [
           b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
         });
         say(r.newDay ? (r.streak > 1 ? 'Day ' + r.streak + ' in a row — keep it going' : 'Day 1 — see you tomorrow') : 'Marked as read');
+        offerApp(r.streak > 1 ? "Don't lose your " + r.streak + '-day streak' : "Want tomorrow's verse at 7am?",
+                 'The free app sends a gentle reminder each morning and keeps your streak going.', 'read');
         track('verse_mark_read', { streak: r.streak });
       });
 

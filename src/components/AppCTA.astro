@@ -1,0 +1,30 @@
+---
+// "Get the app" block that fits the visitor's device (html[data-os] is set in Base):
+// Android → the Play button; desktop → a QR code to scan plus the link; iPhone → the
+// Play link is turned into an "interested?" counter by Base. Every link carries its own
+// placement so Play Console and GA show which spot brings installs.
+import { playUrl } from '../config';
+
+interface Props {
+  placement: string;
+  /** 'full' shows the QR code at a readable size; 'compact' is a smaller row. */
+  size?: 'full' | 'compact';
+  label?: string;
+  dark?: boolean;
+}
+const { placement, size = 'full', label = 'Get it on Google Play', dark = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const qr = (base.endsWith('/') ? base : base + '/') + 'app/qr.svg';
+---
+
+<div class:list={['app-cta-block', size, { dark }]}>
+  <a class="btn btn-primary play-btn" href={playUrl(placement)} data-cta={placement} target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17l14-8.5z" fill="currentColor"></path></svg>
+    {label}
+  </a>
+  <div class="qr-wrap only-desktop">
+    <img src={qr} width="96" height="96" alt="QR code linking to Gita Daily on Google Play" loading="lazy" />
+    <span class="qr-txt"><strong>On a computer?</strong> Scan with your phone's camera to install.</span>
+  </div>
+  <span class="rating">★ 5.0 on Google Play · Free</span>
+</div>

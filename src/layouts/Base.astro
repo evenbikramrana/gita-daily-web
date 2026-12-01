@@ -52,6 +52,9 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
     <script is:inline>
       (function () {
         document.documentElement.classList.add('js');
+        // Device, for app prompts: android | ios | desktop (other phones count as android-like "mobile").
+        var ua = navigator.userAgent || '';
+        document.documentElement.setAttribute('data-os', /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : /Mobi/i.test(ua) ? 'mobile' : 'desktop');
         try {
           var t = localStorage.getItem('theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
@@ -227,11 +230,13 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
             a.setAttribute('role', 'button');
             a.setAttribute('tabindex', '0');
             a.classList.add('ios-interest');
-            a.textContent = voted ? 'Thanks — iPhone app is on the way' : 'Want it on iPhone? Tap to tell us';
+            // Tiles keep their layout: only their action line (.go) changes.
+            var label = a.querySelector('.go') || a;
+            label.textContent = voted ? 'Thanks — iPhone app is on the way' : 'Want it on iPhone? Tap to tell us';
             // Feedback only; Analytics.astro sends ios_app_interest once per device.
             a.addEventListener('click', function () {
               document.querySelectorAll('a.ios-interest').forEach(function (b) {
-                b.textContent = 'Thanks — iPhone app is on the way';
+                (b.querySelector('.go') || b).textContent = 'Thanks — iPhone app is on the way';
                 b.classList.add('voted');
               });
             });

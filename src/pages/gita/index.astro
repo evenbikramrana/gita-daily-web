@@ -145,6 +145,7 @@ const schema = [
                   <span class="en">{c.en}</span>
                   <span class="deva">{c.title}</span>
                   <span class="theme">{c.theme} · {c.verseCount} verses</span>
+                  <span class="ch-prog" data-chp={c.number} data-total={c.verseCount} hidden><span class="bar"><span></span></span><span class="t"></span></span>
                 </span>
               </a>
             ))}

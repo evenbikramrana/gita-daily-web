@@ -99,25 +99,33 @@ if (hasFaq) {
   </article>
 </Base>
 
-<style>
-  .guide h2 { margin-top: var(--s6); }
+<style is:global>
+  .guide h2 { margin-top: var(--s7); margin-bottom: 0.4em; }
   .guide-byline { font-size: 0.88rem; color: var(--muted); margin: var(--s3) 0 var(--s6); }
-  .guide-byline a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .guide-byline a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; border: 0; }
   .guide p { line-height: 1.75; }
   .guide blockquote {
-    margin: var(--s6) 0;
-    padding: var(--s4) var(--s5);
-    border-left: 3px solid var(--accent);
-    background: var(--band);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: var(--s5) 0;
+    padding: 22px 26px;
+    background: var(--violet-soft);
+    border: 0;
+    border-radius: 24px;
   }
-  .guide blockquote p { margin: 0; color: var(--ink); font-size: 1.15rem; line-height: 1.55; }
-  .guide blockquote cite { display: block; margin-top: 10px; font-style: normal; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
-  .guide blockquote cite a { color: var(--accent); }
+  .guide blockquote p { margin: 0; color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.2rem; line-height: 1.45; letter-spacing: -0.01em; }
+  .guide blockquote cite { display: inline-block; margin-top: 14px; font-style: normal; }
+  .guide blockquote cite a {
+    display: inline-flex; align-items: center; gap: 6px; border: 0;
+    background: var(--surface); color: var(--violet); padding: 7px 14px; border-radius: 999px;
+    font-family: var(--display); font-weight: 800; font-size: 0.85rem;
+    transition: transform 0.2s var(--ease-spring);
+  }
+  .guide blockquote cite a::after { content: '→'; }
+  .guide blockquote cite a:hover { text-decoration: none; transform: translateX(3px); }
 
-  .faq { margin-top: var(--s8); padding-top: var(--s6); border-top: 1.5px solid var(--line-strong); }
-  .faq > h2 { margin-top: 0; }
-  .faq-item { margin-top: var(--s5); }
-  .faq-item h3 { margin: 0 0 var(--s2); font-size: 1.15rem; color: var(--ink); }
-  .faq-item p { margin: 0; color: var(--muted); line-height: 1.7; max-width: 68ch; }
+  .guide .faq { margin-top: var(--s8); padding-top: 0; border-top: 0; }
+  .guide .faq > h2 { margin-top: 0; }
+  .guide .faq-item { margin-top: 12px; background: var(--surface); border: 0; border-radius: 20px; box-shadow: var(--card-shadow); padding: 20px 24px; }
+  .guide .faq-item h3 { margin: 0 0 6px; font-size: 1.12rem; color: var(--ink); }
+  .guide .faq-item p { margin: 0; color: var(--ink-soft); line-height: 1.7; max-width: 68ch; }
+  @media (prefers-reduced-motion: reduce) { .guide blockquote cite a { transition: none; } }
 </style>

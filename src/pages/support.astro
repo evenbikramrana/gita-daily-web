@@ -97,16 +97,17 @@ const schema = [
     gap: var(--s4);
     align-items: flex-start;
     padding: var(--s5);
-    border: 1.5px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: none;
+    border: 0;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
     margin-bottom: var(--s7);
   }
   .cc-icon {
     flex: none;
     width: 46px;
     height: 46px;
-    border-radius: var(--radius-sm);
+    border-radius: 14px;
     display: grid;
     place-items: center;
     background: var(--accent);
@@ -124,14 +125,13 @@ const schema = [
   .faq-title { margin-bottom: var(--s2); }
 
   /* FAQ as hairline-ruled editorial rows. */
-  .faq-grid { display: grid; gap: 0; }
+  .faq-grid { display: grid; gap: 12px; margin-top: var(--s4); }
   .faq-card {
-    padding: var(--s5) 0;
+    padding: 20px 24px;
     border: 0;
-    border-top: 1.5px solid var(--line-strong);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
   }
   .faq-card h3 {
     margin: 0 0 var(--s2);
@@ -139,20 +139,20 @@ const schema = [
     font-size: 1.15rem;
     line-height: 1.3;
   }
-  .faq-card p { margin: 0; color: var(--muted); line-height: 1.65; }
+  .faq-card p { margin: 0; color: var(--ink-soft); line-height: 1.65; }
 
   /* Closing call-to-action — bold ink block. */
   .help-cta {
     margin-top: var(--s7);
     padding: var(--s6);
-    border-radius: var(--radius);
+    border-radius: 28px;
     background: var(--ink-block);
     border: 0;
     color: var(--on-ink);
   }
   .help-cta h2 { margin: 0 0 var(--s2); color: var(--on-ink); }
   .help-cta p { margin: 0; max-width: 60ch; color: var(--on-ink-soft); line-height: 1.6; }
-  .help-cta a { color: var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+  .help-cta a { color: var(--amber); border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
   .help-cta a:hover { border-bottom-color: var(--accent); }
 
   @media (max-width: 520px) {

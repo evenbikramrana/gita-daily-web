@@ -152,6 +152,7 @@ const schema = [
                 <span>
                   <div class="en deva">अध्याय {c.number}: {c.title}</div>
                   <div class="theme deva">{c.verseCount} श्लोक · <span lang="en">{c.en}</span></div>
+                  <span class="ch-prog" data-chp={c.number} data-total={c.verseCount} data-hi hidden><span class="bar"><span></span></span><span class="t deva"></span></span>
                 </span>
               </a>
             ))}
@@ -192,10 +193,10 @@ const schema = [
   .hi-picks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
   .hi-pick {
     display: flex; flex-direction: column; gap: 6px; padding: var(--s5);
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); border: 0; border-radius: 22px; box-shadow: var(--card-shadow);
     color: inherit; transition: border-color 0.15s ease, transform 0.15s ease;
   }
-  .hi-pick:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .hi-pick:hover { text-decoration: none; transform: translateY(-4px); }
   .hi-pick-ref { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); font-family: var(--deva); }
   .hi-pick .sanskrit { font-size: 1.12rem; line-height: 1.8; margin: 4px 0; }
   .hi-pick .takeaway { margin: 0; }

@@ -100,8 +100,21 @@
         }
       });
     }
+    // Any chapter card with [data-chp]: show "x of y read" and a bar once reading has started.
+    function paintChapters() {
+      document.querySelectorAll('[data-chp]').forEach(function (el) {
+        var n = window.GD.chapterRead(el.getAttribute('data-chp')), total = +el.getAttribute('data-total');
+        if (!n) { el.hidden = true; return; }
+        el.hidden = false;
+        el.querySelector('.bar > span').style.width = Math.min(100, Math.round((n / total) * 100)) + '%';
+        var hi = el.hasAttribute('data-hi');
+        el.querySelector('.t').textContent = n >= total ? (hi ? 'पूरा ✓' : 'Complete ✓') : (hi ? n + ' / ' + total + ' पढ़े' : n + ' of ' + total + ' read');
+      });
+    }
     window.GD.onChange(paintBadge);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintBadge);
-    else paintBadge();
+    window.GD.onChange(paintChapters);
+    function paintAll() { paintBadge(); paintChapters(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintAll);
+    else paintAll();
   })();
 </script>

@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+---
+
+<Base title="Page not found | Gita Daily" description="This page doesn't exist. Read the Bhagavad Gita free instead." noindex>
+  <section class="nf">
+    <div class="wrap">
+      <div class="c-card nf-card">
+        <span class="pill pill-flame" style="align-self: flex-start">404 · PAGE NOT FOUND</span>
+        <p class="nf-verse">Even Arjuna lost his way before he found it.</p>
+        <p class="nf-sub">This page doesn't exist — but every verse of the Gita does.</p>
+        <div class="btns" style="gap: 10px">
+          <a class="btn btn-primary" href={withBase('')}>Today's verse</a>
+          <a class="btn btn-ghost" href={withBase('gita')}>Read the Gita</a>
+          <a class="btn btn-ghost" href={withBase('guides')}>Guides</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding: var(--s8) 0; }
+  .nf-card { max-width: 640px; margin: 0 auto; padding: 40px; display: flex; flex-direction: column; gap: 16px; animation: gd-card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .nf-verse { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--ink); }
+  .nf-sub { margin: 0 0 8px; color: var(--ink-soft); font-size: 1.1rem; }
+  @media (prefers-reduced-motion: reduce) { .nf-card { animation: none; } }
+</style>

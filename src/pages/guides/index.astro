@@ -117,14 +117,16 @@ const schema = [
   description="Plain-language guides to the Bhagavad Gita: what it teaches about anxiety, anger, purpose and where to begin — each with the verses to read."
   schema={schema}
 >
-  <section class="wrap prose">
+  <section class="wrap prose" style="max-width: var(--maxw)">
     <h1>Guides to the Bhagavad Gita</h1>
     <p class="updated">Short, plain-language reads — each pointing you to the verses themselves.</p>
     <div class="guide-list">
       {guides.map((g) => (
         <a class="guide-card" href={withBase(`guides/${g.slug}`)}>
+          <span class="tag">{g.title.replace(/^What the Bhagavad Gita says about /, '').replace(/^Read the Bhagavad Gita in /, 'In ').replace(/^./, (ch) => ch.toUpperCase())}</span>
           <h2>{g.title}</h2>
           <p>{g.blurb}</p>
+          <span class="go">Read the guide →</span>
         </a>
       ))}
     </div>
@@ -132,18 +134,23 @@ const schema = [
 </Base>
 
 <style>
-  .guide-list { display: grid; gap: 0; margin-top: var(--s6); }
+  .guide-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: var(--s6); }
   .guide-card {
-    display: block;
-    padding: var(--s6) 0;
-    border: 0;
-    border-top: 1.5px solid var(--line-strong);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 24px; border: 0; border-radius: 24px;
+    background: var(--surface); box-shadow: var(--card-shadow); color: var(--ink);
+    transition: transform 0.25s var(--ease-spring);
   }
-  .guide-card:hover { text-decoration: none; }
-  .guide-card:hover h2 { color: var(--accent); }
-  .guide-card h2 { margin: 0 0 var(--s2); font-size: 1.6rem; color: var(--ink); transition: color 0.15s ease; }
-  .guide-card p { margin: 0; color: var(--muted); line-height: 1.6; max-width: 62ch; }
+  .guide-card:hover { text-decoration: none; transform: translateY(-4px) rotate(-0.4deg); }
+  .guide-card .tag { align-self: flex-start; font-family: var(--display); font-weight: 800; font-size: 0.78rem; padding: 5px 11px; border-radius: 999px; }
+  .guide-card:nth-child(6n+1) .tag { background: #ffe4e6; color: #9f1239; }
+  .guide-card:nth-child(6n+2) .tag { background: #ede9fe; color: #5b21b6; }
+  .guide-card:nth-child(6n+3) .tag { background: #e0f2fe; color: #075985; }
+  .guide-card:nth-child(6n+4) .tag { background: #fce7f3; color: #9d174d; }
+  .guide-card:nth-child(6n+5) .tag { background: #ffedd5; color: #9a3412; }
+  .guide-card:nth-child(6n+6) .tag { background: #dcfce7; color: #166534; }
+  .guide-card h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; color: var(--ink); letter-spacing: -0.01em; }
+  .guide-card p { margin: 0; color: var(--ink-soft); line-height: 1.55; font-size: 0.98rem; }
+  .guide-card .go { margin-top: auto; font-family: var(--display); font-weight: 800; color: var(--accent); font-size: 0.92rem; }
+  @media (prefers-reduced-motion: reduce) { .guide-card { transition: none; } .guide-card:hover { transform: none; } }
 </style>

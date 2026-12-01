@@ -876,3 +876,11 @@ html[data-os='android'] .page-hero .btn-read { background: transparent; color: v
 .ask-card .thumb { width: 56px; height: auto; border-radius: 10px; flex: none; }
 .ask-card .row { display: flex; gap: 14px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .next-step { transition: none; } .shots img { transition: none; transform: none !important; } }
+
+/* Desktop: hero app button jumps to the QR showcase */
+.hero-app-desktop { display: none; }
+html[data-os='desktop'] .hero-app-desktop, html:not([data-os]) .hero-app-desktop { display: inline-flex; }
+html[data-os='desktop'] .page-hero .btn-read { background: transparent; color: var(--ink); border: 1.5px solid var(--line-strong); }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+#get-app { scroll-margin-top: 64px; }

@@ -884,3 +884,19 @@ html[data-os='desktop'] .page-hero .btn-read { background: transparent; color: v
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 #get-app { scroll-margin-top: 64px; }
+/* Showcase screenshots: all four visible on wider screens, swipe row on phones */
+@media (min-width: 900px) {
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; overflow: visible; padding: 10px 12px 24px; max-width: 470px; justify-self: center; }
+  .shots img { width: 100%; }
+  .shots img:nth-child(1) { transform: rotate(-2deg); }
+  .shots img:nth-child(2) { transform: rotate(2deg) translateY(28px); }
+  .shots img:nth-child(3) { transform: rotate(-1.5deg); }
+  .shots img:nth-child(4) { transform: rotate(2deg) translateY(28px); }
+  .shots img:hover { transform: rotate(0) translateY(-6px); }
+  .swipe-hint { display: none; }
+}
+@media (max-width: 899px) {
+  .shots { margin-right: calc(-1 * var(--s5)); padding-right: var(--s5); }
+  .shots img { width: 200px; }
+}
+.swipe-hint { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.3rem; color: var(--amber); margin: 4px 0 0; }

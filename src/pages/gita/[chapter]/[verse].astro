@@ -109,13 +109,17 @@ const schema = [
       data-take-hi={verse.takeawayHi ?? ''}
       data-take-ne={verse.takeawayNe ?? ''}
     >
-      {verse.takeawayEn && <span class="plain-label">In plain words</span>}
-      <Takeaway verse={verse} />
-
-      <div class="verse-actions" hidden>
+      <div class="plain-hero aurora grain">
+        <div class="tile-head" style="justify-content: space-between">
+          {verse.takeawayEn && <span class="plain-label">In plain words</span>}
+          <span class="hand">read it slowly ✿</span>
+        </div>
+        <Takeaway verse={verse} kinetic />
+        <div class="verse-actions" hidden>
         <button type="button" class="va-btn va-share">Share as image</button>
         <button type="button" class="va-btn va-copy">Copy link</button>
         <button type="button" class="va-btn va-save" aria-pressed="false"><span class="heart" aria-hidden="true">♡</span> <span class="lbl">Save</span></button>
+        </div>
       </div>
 
       <p class="sanskrit" lang="sa">{verse.sanskrit}</p>

@@ -114,7 +114,8 @@ const schema = [
     <div class="reader-head">
       <nav class="breadcrumb"><a href={withBase('')}>Home</a> › Read the Gita</nav>
       <div class="wordmark-deva">श्रीमद्भगवद्गीता</div>
-      <h1>Read the Bhagavad Gita online, free</h1>
+      <span class="hand tilt" style="font-size: 1.6rem; color: var(--accent)">pick a chapter ↓</span>
+      <h1>Read the Bhagavad Gita <span class="scribble">online, free</span></h1>
       <p>
         The complete text — all <strong>18 chapters</strong> and <strong>{totalVerses} verses</strong> —
         free to read, in the original Sanskrit with English, Hindi (हिन्दी) and Nepali (नेपाली)
@@ -127,6 +128,13 @@ const schema = [
       <p class="aka">
         <a href={withBase('gita/hindi')} lang="hi">भगवद गीता हिंदी में पढ़ें →</a>
       </p>
+    </div>
+
+    <div class="bento quick-tiles">
+      <a class="tile t-mint" href={withBase('gita/2')}><span class="k">New here?</span><span class="mid">Start with Chapter 2</span><span class="go">The Gita in miniature →</span></a>
+      <a class="tile t-violet" href={withBase('gita/hindi')} lang="hi"><span class="k">हिंदी में</span><span class="mid deva">भगवद गीता हिंदी में</span><span class="go">पढ़ें →</span></a>
+      <a class="tile t-pink" href={withBase('guides')}><span class="k">By feeling</span><span class="mid">Anxious, lost, grieving?</span><span class="go">Find your verses →</span></a>
+      <a class="tile t-ink grain" href={withBase('saved')}><span class="k">Saved</span><span class="mid">Your saved verses</span><span class="go" style="color: var(--amber)">Open →</span></a>
     </div>
 
     {sections.map((s) => (

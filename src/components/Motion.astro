@@ -1,0 +1,43 @@
+---
+// Word-by-word reveal for any element marked [data-kinetic]: the words rise in one after
+// another when it scrolls into view, once. Skipped entirely for reduced motion, and the
+// text stays fully visible if this script never runs.
+---
+
+<script is:inline>
+  (function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = document.querySelectorAll('[data-kinetic], .guide blockquote > p');
+    if (reduce || !els.length || !('IntersectionObserver' in window)) return;
+    function split(el) {
+      if (el.getAttribute('data-kinetic-done')) return;
+      var i = 0;
+      Array.prototype.slice.call(el.childNodes).forEach(function (node) {
+        if (node.nodeType !== 3) { // element: wrap it whole (keeps links, emphasis)
+          if (node.nodeType === 1) { node.classList.add('kw'); node.style.setProperty('--i', i++); }
+          return;
+        }
+        var frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var s = document.createElement('span');
+          s.className = 'kw'; s.textContent = part; s.style.setProperty('--i', i++);
+          frag.appendChild(s);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+      el.setAttribute('data-kinetic-done', '1');
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('kinetic-play'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.3 });
+    window.GDKinetic = function (el) { // re-run on an element whose text just changed
+      el.removeAttribute('data-kinetic-done'); el.classList.remove('kinetic-play');
+      split(el); void el.offsetWidth; el.classList.add('kinetic-play');
+    };
+    els.forEach(function (el) { split(el); el.classList.add('kinetic-ready'); io.observe(el); });
+  })();
+</script>

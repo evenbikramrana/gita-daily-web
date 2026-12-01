@@ -85,51 +85,96 @@ const schema = [
   description="Read the complete Bhagavad Gita free online in clear English — all 18 chapters and 701 verses in the original Sanskrit, with context for each. Also available in Hindi and Nepali. Plus a calm, mood-led way to find a verse for how you feel, and a free Android app."
   schema={schema}
 >
-  <section class="today">
+  <section class="page-hero">
     <div class="wrap">
       <div>
-        <p class="today-date reveal" data-today-date>Today's verse</p>
-        <h1 class="reveal" style="--d:80ms">Read the Bhagavad Gita, free — two minutes a day.</h1>
-        <p class="lede reveal" style="--d:160ms">
+        <span class="hand tilt greet" data-greet>welcome ✿</span>
+        <h1>Read the Bhagavad Gita, free — <span class="scribble">two minutes</span> a day.</h1>
+        <p class="lede">
           All 18 chapters in Sanskrit, English, Hindi and Nepali. One verse in plain words for how you feel today — no sign-up, just come back tomorrow.
         </p>
-        <div class="btns reveal" style="--d:220ms">
+        <div class="btns" style="margin-top: 20px">
           <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free</a>
           <a class="btn btn-ghost" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें</a>
         </div>
-        <p class="mood-pick-label reveal" style="--d:280ms">How are you today?</p>
-        <ul class="mood-pick reveal" style="--d:320ms">
-          {moods.slice(0, 6).map((m) => (
-            <li><a href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
-          ))}
-          <li><a class="more" href="#moods-h">More ↓</a></li>
-        </ul>
       </div>
+      <div class="start-here" aria-hidden="true">
+        <span class="hand">start here</span>
+        <svg width="90" height="70" viewBox="0 0 90 70"><path d="M70 6 C 50 10, 20 20, 22 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path><path d="M12 46 L22 60 L32 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+    </div>
+  </section>
 
+  <section class="section" style="padding-top: 0" aria-label="Today">
+    <div class="wrap bento">
       {pulls.length > 0 && (
-        <div class="c-card today-card reveal" style="--d:200ms">
-          <div class="head">
-            <span class="pill pill-flame" data-today-ref>TODAY · GITA {pulls[0].ref}</span>
-            <span class="meta">1 min read</span>
+        <article class="tile span2 row2 hero-tile aurora grain">
+          <div class="tile-head" style="justify-content: space-between">
+            <span class="ref-pill" data-today-ref>TODAY · GITA {pulls[0].ref}</span>
+            <span class="hand">1 min read</span>
           </div>
           <div class="today-stack" aria-live="polite">
             {pulls.map((p, i) => (
               <div class="today-verse" data-i={i} data-ref={p.ref} data-href={p.href} hidden={i !== 0}>
-                <blockquote>{p.takeaway}</blockquote>
+                <p class="say" data-kinetic>{p.takeaway}</p>
                 <p class="sa" lang="sa">{p.sanskrit}</p>
               </div>
             ))}
           </div>
-          <div class="btns" style="gap: 8px">
-            <a class="chip-btn solid" data-today-open href={pulls[0].href}>Open today's verse</a>
-            <button class="chip-btn pull-btn" type="button" hidden><span class="spin" aria-hidden="true">↻</span> Pull another</button>
+          <div class="btns" style="gap: 10px">
+            <a class="btn-light" data-today-open href={pulls[0].href}>Open today's verse</a>
+            <button class="btn-line pull-btn" type="button" hidden><span class="spin" aria-hidden="true">↻</span> Pull another</button>
           </div>
-          <div class="week-strip" aria-label="This week" data-week>
-            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => <span>{d}</span>)}
-          </div>
-          <p class="week-note" data-week-note>Read a verse today to start your streak — saved on this device.</p>
-        </div>
+        </article>
       )}
+
+      <article class="tile t-flame">
+        <span class="k">Your streak</span>
+        <span class="big" data-streak-big>0<small> days</small></span>
+        <div class="mini-week" data-week aria-label="This week">
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => <span>{d}</span>)}
+        </div>
+        <span class="hand hand-note tilt-r" data-streak-note>start today!</span>
+      </article>
+
+      <a class="tile t-mint" data-continue href={withBase('gita/2')}>
+        <span class="k">Continue reading</span>
+        <span class="mid" data-continue-title>Chapter 2 · The Yoga of Knowledge</span>
+        <span class="bar"><span data-continue-bar></span></span>
+        <span class="go" data-continue-next>Start with Chapter 2 →</span>
+      </a>
+
+      <article class="tile t-white span2">
+        <div class="tile-head">
+          <span class="mid" style="font-size: 1.3rem">How are you today?</span>
+          <span class="hand">pick one, honestly</span>
+        </div>
+        <ul class="mood-pick">
+          {moods.slice(0, 7).map((m) => (
+            <li><a href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
+          ))}
+          <li><a class="more" href="#moods-h">More ↓</a></li>
+        </ul>
+      </article>
+
+      <a class="tile t-violet" href="#journey-h">
+        <span class="k">Your journey</span>
+        <span class="big"><span data-discovered>0</span><small> / 701</small></span>
+        <span class="k">verses discovered</span>
+        <svg class="doodle-lotus" width="80" height="80" viewBox="0 0 100 100" style="right: 14px; bottom: 10px" aria-hidden="true"><path d="M50 82 C34 64 26 44 18 48 C24 68 38 78 50 82 Z M50 82 C66 64 74 44 82 48 C76 68 62 78 50 82 Z M50 82 C41 58 43 34 50 22 C57 34 59 58 50 82 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" opacity="0.5"></path></svg>
+      </a>
+
+      <a class="tile t-ink grain" href={playUrl('home')} data-cta="home" target="_blank" rel="noopener">
+        <span class="k">In your pocket</span>
+        <span class="mid">A verse every morning, with chanting audio.</span>
+        <span class="go" style="color: var(--amber)">Get the free Android app →</span>
+      </a>
+
+      <a class="tile t-pink" href={withBase('saved')}>
+        <span class="k">Saved</span>
+        <span class="mid" data-saved-line>Tap ♡ on any verse to keep it here.</span>
+        <span class="go" data-saved-count>Your saved verses →</span>
+      </a>
     </div>
   </section>
 
@@ -172,12 +217,9 @@ const schema = [
       <div class="tile violet reveal" style="--d:80ms"><h3>English · हिंदी · नेपाली</h3><p>Switch languages on any page. Nothing to install, no account needed.</p></div>
       <div class="tile flame reveal" style="--d:160ms"><h3>Free, always</h3><p>No paywall on the scripture, and no ads. A gentle guided companion is coming to the app for those who want more.</p></div>
     </div>
-    <div class="wrap">
-      <div class="app-cta reveal">
-        <h3>A verse every morning, in your pocket</h3>
-        <p>Daily reminders, chanting audio with the screen off, and your streak — in the free Gita Daily app.</p>
-        <a class="btn btn-primary" href={playUrl('home')} data-cta="home" target="_blank" rel="noopener">Get it on Google Play</a>
-      </div>
+    <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-top: var(--s7)">
+      <span class="hand" style="font-size: 1.8rem; color: var(--ink-soft)">the whole Gita is free, always. no ads, ever.</span>
+      <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free →</a>
     </div>
   </section>
 
@@ -186,10 +228,6 @@ const schema = [
       var GD = window.GD;
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Date line
-      var dl = document.querySelector('[data-today-date]');
-      if (dl) dl.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-
       // Today's verse: the same verse all day for everyone, a new one tomorrow.
       var cards = document.querySelectorAll('.today-verse');
       var refPill = document.querySelector('[data-today-ref]');
@@ -197,14 +235,14 @@ const schema = [
       var cur = 0;
       function show(i, isToday) {
         cards[cur].hidden = true; cards[i].hidden = false; cur = i;
-        var ref = cards[i].getAttribute('data-ref');
-        if (refPill) refPill.textContent = (isToday ? 'TODAY · GITA ' : 'GITA ') + ref;
+        if (refPill) refPill.textContent = (isToday ? 'TODAY · GITA ' : 'GITA ') + cards[i].getAttribute('data-ref');
         if (openBtn) openBtn.href = cards[i].getAttribute('data-href');
+        var say = cards[i].querySelector('[data-kinetic]');
+        if (say && window.GDKinetic) window.GDKinetic(say);
       }
       if (cards.length) {
         var now = new Date(), start = new Date(now.getFullYear(), 0, 0);
-        var dayOfYear = Math.floor((now - start) / 86400000);
-        show(dayOfYear % cards.length, true);
+        show(Math.floor((now - start) / 86400000) % cards.length, true);
         var btn = document.querySelector('.pull-btn');
         if (btn && cards.length > 1) {
           btn.hidden = false;
@@ -217,34 +255,56 @@ const schema = [
         }
       }
 
-      if (!GD) return;
-      // Week strip + note
-      function paintWeek() {
-        var w = GD.week(), spans = document.querySelectorAll('[data-week] span');
-        w.forEach(function (d, i) {
-          var s = spans[i]; if (!s) return;
-          s.classList.toggle('done', d.done); s.classList.toggle('today', d.isToday && !d.done);
-          s.style.setProperty('--i', i);
+      // Mood chips → GA
+      document.querySelectorAll('.mood-pick a[data-mood]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          if (window.gtag) window.gtag('event', 'mood_chip_click', { mood: a.getAttribute('data-mood'), transport_type: 'beacon' });
         });
-        var n = GD.streak(), note = document.querySelector('[data-week-note]');
-        if (note && n > 0) note.textContent = n === 1 ? 'Day 1 — come back tomorrow to keep it going. Saved on this device.' : n + ' days in a row. Saved on this device.';
-      }
-      paintWeek();
+      });
 
-      // Journey: chapter bars + discovered counter (animated when it scrolls into view)
+      if (!GD) return;
+      var st = GD.state(), streak = GD.streak();
+      var greet = document.querySelector('[data-greet]');
+      if (greet && (Object.keys(st.read).length || Object.keys(st.seen).length)) greet.textContent = 'hey, welcome back ✿';
+
+      // Streak tile
+      var big = document.querySelector('[data-streak-big]');
+      if (big) big.firstChild.textContent = streak;
+      if (big && streak === 1) big.querySelector('small').textContent = ' day';
+      var note = document.querySelector('[data-streak-note]');
+      if (note) note.textContent = streak === 0 ? 'start today!' : streak < 3 ? 'nice start!' : 'keep going!';
+      var spans = document.querySelectorAll('[data-week] span');
+      GD.week().forEach(function (d, i) {
+        if (!spans[i]) return;
+        spans[i].classList.toggle('done', d.done); spans[i].style.setProperty('--i', i);
+      });
+
+      // Continue tile: the chapter read most recently, and its first unread verse
+      var latest = null, latestAt = 0;
+      for (var r in st.read) if (st.read[r] > latestAt) { latestAt = st.read[r]; latest = r; }
+      var cont = document.querySelector('[data-continue]');
+      if (cont && latest) {
+        var ch = latest.split('.')[0], card = document.querySelector('.j-card[data-ch="' + ch + '"]');
+        var total = card ? +card.getAttribute('data-total') : 0, n = 1;
+        while (n <= total && GD.isRead(ch + '.' + n)) n++;
+        var title = card ? card.querySelector('.t').textContent : '';
+        cont.querySelector('[data-continue-title]').textContent = 'Chapter ' + ch + ' · ' + title;
+        cont.querySelector('[data-continue-bar]').style.width = Math.round((GD.chapterRead(ch) / total) * 100) + '%';
+        if (n <= total) { cont.href = cont.getAttribute('href').replace(/gita\/\d+$/, 'gita/' + ch + '/' + n); cont.querySelector('[data-continue-next]').textContent = 'Next: ' + ch + '.' + n + ' →'; }
+        else cont.querySelector('[data-continue-next]').textContent = 'Chapter complete ✓';
+      }
+
+      // Saved tile
+      var saved = Object.keys(st.saved);
+      if (saved.length) {
+        saved.sort(function (a, b) { return st.saved[b] - st.saved[a]; });
+        document.querySelector('[data-saved-line]').textContent = 'Latest: Gita ' + saved[0];
+        document.querySelector('[data-saved-count]').textContent = saved.length + (saved.length === 1 ? ' saved verse →' : ' saved verses →');
+      }
+
+      // Journey: chapter bars + discovered counters (animated when they come into view)
       var jcards = document.querySelectorAll('.j-card');
-      function paintJourney() {
-        jcards.forEach(function (c) {
-          var ch = c.getAttribute('data-ch'), total = +c.getAttribute('data-total');
-          var n = GD.chapterRead(ch), pct = Math.min(100, Math.round((n / total) * 100));
-          c.querySelector('.bar > span').style.width = pct + '%';
-          var s = c.querySelector('.s');
-          if (n === 0) s.textContent = total + ' verses · not started';
-          else if (n >= total) { s.textContent = 'Complete ✓'; c.classList.add('done'); }
-          else s.textContent = n + ' of ' + total + ' read';
-        });
-        var el = document.querySelector('[data-discovered]'), target = GD.discovered();
-        if (!el) return;
+      function countUp(el, target) {
         if (reduce || target === 0) { el.textContent = target; return; }
         var t0 = null;
         function step(ts) {
@@ -255,6 +315,19 @@ const schema = [
         }
         requestAnimationFrame(step);
       }
+      var disc = GD.discovered();
+      document.querySelectorAll('[data-discovered]').forEach(function (el) { countUp(el, disc); });
+      function paintJourney() {
+        jcards.forEach(function (c) {
+          var ch = c.getAttribute('data-ch'), total = +c.getAttribute('data-total');
+          var n = GD.chapterRead(ch), pct = Math.min(100, Math.round((n / total) * 100));
+          c.querySelector('.bar > span').style.width = pct + '%';
+          var s = c.querySelector('.s');
+          if (n === 0) s.textContent = total + ' verses · not started';
+          else if (n >= total) { s.textContent = 'Complete ✓'; c.classList.add('done'); }
+          else s.textContent = n + ' of ' + total + ' read';
+        });
+      }
       var band = document.querySelector('.journey');
       if (band && 'IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (es) {
@@ -262,13 +335,6 @@ const schema = [
         }, { threshold: 0.2 });
         io.observe(band);
       } else paintJourney();
-
-      // Mood chips → GA
-      document.querySelectorAll('.mood-pick a[data-mood]').forEach(function (a) {
-        a.addEventListener('click', function () {
-          if (window.gtag) window.gtag('event', 'mood_chip_click', { mood: a.getAttribute('data-mood'), transport_type: 'beacon' });
-        });
-      });
     })();
   </script>
 </Base>

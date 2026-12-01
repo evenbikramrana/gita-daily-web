@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import { playUrl } from '../config';
 import Analytics from '../components/Analytics.astro';
 import Progress from '../components/Progress.astro';
+import Motion from '../components/Motion.astro';
 
 export interface Props {
   title: string;
@@ -73,18 +74,18 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Noto+Serif+Devanagari:wght@400..600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600;700&family=Noto+Serif+Devanagari:wght@400..600&display=swap"
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Noto+Serif+Devanagari:wght@400..600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600;700&family=Noto+Serif+Devanagari:wght@400..600&display=swap"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Noto+Serif+Devanagari:wght@400..600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@600;700&family=Noto+Serif+Devanagari:wght@400..600&display=swap"
       />
     </noscript>
 
@@ -272,5 +273,6 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
         }
       })();
     </script>
+    <Motion />
   </body>
 </html>

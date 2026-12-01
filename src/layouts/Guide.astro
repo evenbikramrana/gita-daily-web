@@ -68,6 +68,7 @@ if (hasFaq) {
     <nav class="breadcrumb">
       <a href={withBase('')}>Home</a> › <a href={withBase('guides')}>Guides</a> › {title}
     </nav>
+    <span class="hand tilt" style="font-size: 1.6rem; color: var(--accent)">read slowly, one verse at a time ✿</span>
     <h1>{title}</h1>
     <p class="guide-byline">
       By <a href={withBase('about')}>Gita Daily</a> · Updated {new Date(dateModified ?? datePublished).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}

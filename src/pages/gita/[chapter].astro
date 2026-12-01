@@ -61,7 +61,8 @@ const schema = [
         <a href={withBase('')}>Home</a> › <a href={withBase('gita')}>Read the Gita</a> › Chapter {chapter.number}
       </nav>
       <div class="wordmark-deva">{chapter.title}</div>
-      <h1>Chapter {chapter.number} · {chapter.en}</h1>
+      <span class="hand tilt" style="font-size: 1.6rem; color: var(--accent)">start anywhere ✿</span>
+      <h1>Chapter {chapter.number} · <span class="scribble">{chapter.en}</span></h1>
       <p>
         <span data-tr="en">{chapter.theme} · {chapter.verseCount} verses</span>
         {tr && <span data-tr="hi" class="deva" lang="hi">{tr.hi.theme} · {chapter.verseCount} श्लोक</span>}
@@ -103,7 +104,7 @@ const schema = [
             </h2>
             <div class="key-cards">
               {ci.keyVerses.map((k, i) => (
-                <a class="key-card" href={withBase(`gita/${chapter.number}/${k.n}`)}>
+                <a class="key-card grain" href={withBase(`gita/${chapter.number}/${k.n}`)}>
                   <span class="n">GITA {chapter.number}.{k.n}</span>
                   <span class="t" data-tr="en">{k.note}</span>
                   {tr?.hi.notes[i] && <span class="t deva" data-tr="hi" lang="hi">{tr.hi.notes[i]}</span>}

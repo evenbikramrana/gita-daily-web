@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
 import data from '../data/gita.json';
 import { playUrl } from '../config';
 
@@ -79,14 +78,6 @@ const schema = [
   },
 ];
 
-const features = [
-  { icon: 'compass', title: 'Led by how you feel', body: 'Start from a mood — anxious, restless, grateful, lost — and meet a verse chosen for that moment.' },
-  { icon: 'book', title: 'The whole Gita, free', body: 'All 18 chapters and 701 verses, always free to read. No paywall on the scripture, ever.' },
-  { icon: 'globe', title: 'Trilingual', body: 'Read every verse in English, Hindi (हिन्दी) and Nepali (नेपाली), with context for each.' },
-  { icon: 'sun', title: 'A verse each day', body: 'A featured verse of the day, with a gentle daily reminder if you want one.' },
-  { icon: 'bookmark', title: 'Save & build a streak', body: 'Keep the verses that stay with you, and watch a quiet reading streak grow.' },
-  { icon: 'leaf', title: 'Calm by design', body: 'A warm, unhurried reading space — no ads, no noise, no pressure.' },
-];
 ---
 
 <Base
@@ -94,30 +85,69 @@ const features = [
   description="Read the complete Bhagavad Gita free online in clear English — all 18 chapters and 701 verses in the original Sanskrit, with context for each. Also available in Hindi and Nepali. Plus a calm, mood-led way to find a verse for how you feel, and a free Android app."
   schema={schema}
 >
-  <section class="hero">
+  <section class="today">
     <div class="wrap">
-      <svg class="hero-lotus reveal" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M50 78 C36 60 30 42 22 46 C26 64 38 74 50 78 Z" fill="#4E8F86" />
-        <path d="M50 78 C64 60 70 42 78 46 C74 64 62 74 50 78 Z" fill="#4E8F86" />
-        <path d="M50 78 C42 56 44 34 50 26 C56 34 58 56 50 78 Z" fill="#E5731F" />
-      </svg>
-      <span class="eyebrow reveal" style="--d:60ms">Gita Daily · श्रीमद्भगवद्गीता</span>
-      <h1 class="reveal" style="--d:180ms">Read the Bhagavad Gita, free</h1>
-      <p class="lede reveal" style="--d:240ms">
-        All 18 chapters in Sanskrit, English, Hindi and Nepali — free, no sign-up. Start from how you feel.
-      </p>
-      <div class="btns reveal" style="--d:320ms">
-        <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free</a>
-        <a class="btn btn-ghost" href={playUrl('home')} data-cta="home" target="_blank" rel="noopener">Get the app on Google Play</a>
-      </div>
-      <div class="hero-moods reveal" style="--d:380ms">
-        <p class="hero-moods-label">I'm feeling…</p>
-        <ul class="mood-chips">
+      <div>
+        <p class="today-date reveal" data-today-date>Today's verse</p>
+        <h1 class="reveal" style="--d:80ms">Read the Bhagavad Gita, free — two minutes a day.</h1>
+        <p class="lede reveal" style="--d:160ms">
+          All 18 chapters in Sanskrit, English, Hindi and Nepali. One verse in plain words for how you feel today — no sign-up, just come back tomorrow.
+        </p>
+        <div class="btns reveal" style="--d:220ms">
+          <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free</a>
+          <a class="btn btn-ghost" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें</a>
+        </div>
+        <p class="mood-pick-label reveal" style="--d:280ms">How are you today?</p>
+        <ul class="mood-pick reveal" style="--d:320ms">
           {moods.slice(0, 6).map((m) => (
-            <li><a class="mood-chip" href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
+            <li><a href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
           ))}
-          <li><a class="mood-chip mood-chip-more" href="#moods-h">More feelings ↓</a></li>
+          <li><a class="more" href="#moods-h">More ↓</a></li>
         </ul>
+      </div>
+
+      {pulls.length > 0 && (
+        <div class="c-card today-card reveal" style="--d:200ms">
+          <div class="head">
+            <span class="pill pill-flame" data-today-ref>TODAY · GITA {pulls[0].ref}</span>
+            <span class="meta">1 min read</span>
+          </div>
+          <div class="today-stack" aria-live="polite">
+            {pulls.map((p, i) => (
+              <div class="today-verse" data-i={i} data-ref={p.ref} data-href={p.href} hidden={i !== 0}>
+                <blockquote>{p.takeaway}</blockquote>
+                <p class="sa" lang="sa">{p.sanskrit}</p>
+              </div>
+            ))}
+          </div>
+          <div class="btns" style="gap: 8px">
+            <a class="chip-btn solid" data-today-open href={pulls[0].href}>Open today's verse</a>
+            <button class="chip-btn pull-btn" type="button" hidden><span class="spin" aria-hidden="true">↻</span> Pull another</button>
+          </div>
+          <div class="week-strip" aria-label="This week" data-week>
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => <span>{d}</span>)}
+          </div>
+          <p class="week-note" data-week-note>Read a verse today to start your streak — saved on this device.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="journey" aria-labelledby="journey-h">
+    <div class="wrap">
+      <div class="journey-head">
+        <h2 id="journey-h">Your journey through the Gita</h2>
+        <p class="journey-count"><strong data-discovered>0</strong> of 701 verses discovered</p>
+      </div>
+      <div class="journey-grid">
+        {data.chapters.map((c) => (
+          <a class="j-card" href={withBase(`gita/${c.number}`)} data-ch={c.number} data-total={c.verseCount}>
+            <span class="n">CH {c.number}</span>
+            <span class="t">{c.en}</span>
+            <span class="bar"><span></span></span>
+            <span class="s">{c.verseCount} verses · not started</span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -128,91 +158,113 @@ const features = [
         <h2 id="moods-h">Whatever you're feeling</h2>
         <p>Pick what's true right now — we'll show you what the Gita says about it.</p>
       </div>
-      <ul class="mood-chips reveal" style="--d:80ms">
+      <ul class="mood-pick reveal" style="--d:80ms">
         {moods.map((m) => (
-          <li><a class="mood-chip" href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
+          <li><a href={withBase(`guides/${m.slug}`)} data-mood={m.slug}>{m.label}</a></li>
         ))}
       </ul>
     </div>
   </section>
 
-  {pulls.length > 0 && (
-    <section class="verse-band pull" aria-labelledby="pull-h">
-      <div class="wrap">
-        <div class="pull-head">
-          <h2 id="pull-h" class="pull-title">Need a sign? Pull a verse.</h2>
-          <button class="btn btn-primary pull-btn" type="button" hidden>Pull another verse</button>
-        </div>
-        <div class="pull-stack" aria-live="polite">
-          {pulls.map((p, i) => (
-            <figure class="verse-hero pull-card" data-i={i} hidden={i !== 0}>
-              <p class="verse-hero-sa" lang="sa">{p.sanskrit}</p>
-              <div class="danda" aria-hidden="true">॥</div>
-              <blockquote class="verse-hero-en pull-takeaway">{p.takeaway}</blockquote>
-              <figcaption class="verse-hero-ref">
-                Bhagavad Gītā · {p.ref} · <a href={p.href}>Read the full verse →</a>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <div class="wrap"><div class="ornament reveal" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 78 C36 60 30 42 22 46 C26 64 38 74 50 78 Z" fill="currentColor"/><path d="M50 78 C64 60 70 42 78 46 C74 64 62 74 50 78 Z" fill="currentColor"/><path d="M50 78 C42 56 44 34 50 26 C56 34 58 56 50 78 Z" fill="currentColor" opacity="0.55"/></svg></div></div>
-
-  <section id="features" class="section">
-    <div class="wrap">
-      <div class="section-intro reveal">
-        <h2>What's inside</h2>
-        <p>A calm place to read the Gita — and a daily practice to keep returning to it.</p>
-      </div>
-      <div class="features">
-        {features.map((f, i) => (
-          <article class="card reveal" style={`--d:${i * 70}ms`}>
-            <span class="ic-wrap"><Icon name={f.icon} size={24} /></span>
-            <h3>{f.title}</h3>
-            <p>{f.body}</p>
-          </article>
-        ))}
-      </div>
+  <section class="section" style="padding-top: 0">
+    <div class="wrap tiles">
+      <div class="tile mint reveal"><h3>Plain words first</h3><p>Every verse opens with a one-line takeaway, then the Sanskrit and the full credited translation.</p></div>
+      <div class="tile violet reveal" style="--d:80ms"><h3>English · हिंदी · नेपाली</h3><p>Switch languages on any page. Nothing to install, no account needed.</p></div>
+      <div class="tile flame reveal" style="--d:160ms"><h3>Free, always</h3><p>No paywall on the scripture, and no ads. A gentle guided companion is coming to the app for those who want more.</p></div>
     </div>
-  </section>
-
-  <div class="wrap"><div class="ornament reveal" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 78 C36 60 30 42 22 46 C26 64 38 74 50 78 Z" fill="currentColor"/><path d="M50 78 C64 60 70 42 78 46 C74 64 62 74 50 78 Z" fill="currentColor"/><path d="M50 78 C42 56 44 34 50 26 C56 34 58 56 50 78 Z" fill="currentColor" opacity="0.55"/></svg></div></div>
-
-  <section class="section">
     <div class="wrap">
-      <div class="section-intro reveal">
-        <h2>Free, always</h2>
-        <p>
-          The Gita has been shared freely for millennia — and Gita Daily keeps it that way. The full
-          scripture is free to read forever. A gentle guided companion is on the way for those who
-          want to go deeper, but the text itself will never sit behind a paywall.
-        </p>
+      <div class="app-cta reveal">
+        <h3>A verse every morning, in your pocket</h3>
+        <p>Daily reminders, chanting audio with the screen off, and your streak — in the free Gita Daily app.</p>
+        <a class="btn btn-primary" href={playUrl('home')} data-cta="home" target="_blank" rel="noopener">Get it on Google Play</a>
       </div>
     </div>
   </section>
 
   <script is:inline>
     (function () {
-      // Pull a verse: step to a different random card each tap.
-      var btn = document.querySelector('.pull-btn');
-      var cards = document.querySelectorAll('.pull-card');
-      if (btn && cards.length > 1) {
-        btn.hidden = false;
-        var cur = 0;
-        btn.addEventListener('click', function () {
-          var next = cur;
-          while (next === cur) next = Math.floor(Math.random() * cards.length);
-          cards[cur].hidden = true;
-          cards[next].hidden = false;
-          cur = next;
-          if (window.gtag) window.gtag('event', 'verse_pull', { verse_index: next });
-        });
+      var GD = window.GD;
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Date line
+      var dl = document.querySelector('[data-today-date]');
+      if (dl) dl.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      // Today's verse: the same verse all day for everyone, a new one tomorrow.
+      var cards = document.querySelectorAll('.today-verse');
+      var refPill = document.querySelector('[data-today-ref]');
+      var openBtn = document.querySelector('[data-today-open]');
+      var cur = 0;
+      function show(i, isToday) {
+        cards[cur].hidden = true; cards[i].hidden = false; cur = i;
+        var ref = cards[i].getAttribute('data-ref');
+        if (refPill) refPill.textContent = (isToday ? 'TODAY · GITA ' : 'GITA ') + ref;
+        if (openBtn) openBtn.href = cards[i].getAttribute('data-href');
       }
-      // Mood chips → which feelings people pick (GA event mood_chip_click).
-      document.querySelectorAll('.mood-chip[data-mood]').forEach(function (a) {
+      if (cards.length) {
+        var now = new Date(), start = new Date(now.getFullYear(), 0, 0);
+        var dayOfYear = Math.floor((now - start) / 86400000);
+        show(dayOfYear % cards.length, true);
+        var btn = document.querySelector('.pull-btn');
+        if (btn && cards.length > 1) {
+          btn.hidden = false;
+          btn.addEventListener('click', function () {
+            var next = cur;
+            while (next === cur) next = Math.floor(Math.random() * cards.length);
+            show(next, false);
+            if (window.gtag) window.gtag('event', 'verse_pull', { verse_index: next });
+          });
+        }
+      }
+
+      if (!GD) return;
+      // Week strip + note
+      function paintWeek() {
+        var w = GD.week(), spans = document.querySelectorAll('[data-week] span');
+        w.forEach(function (d, i) {
+          var s = spans[i]; if (!s) return;
+          s.classList.toggle('done', d.done); s.classList.toggle('today', d.isToday && !d.done);
+          s.style.setProperty('--i', i);
+        });
+        var n = GD.streak(), note = document.querySelector('[data-week-note]');
+        if (note && n > 0) note.textContent = n === 1 ? 'Day 1 — come back tomorrow to keep it going. Saved on this device.' : n + ' days in a row. Saved on this device.';
+      }
+      paintWeek();
+
+      // Journey: chapter bars + discovered counter (animated when it scrolls into view)
+      var jcards = document.querySelectorAll('.j-card');
+      function paintJourney() {
+        jcards.forEach(function (c) {
+          var ch = c.getAttribute('data-ch'), total = +c.getAttribute('data-total');
+          var n = GD.chapterRead(ch), pct = Math.min(100, Math.round((n / total) * 100));
+          c.querySelector('.bar > span').style.width = pct + '%';
+          var s = c.querySelector('.s');
+          if (n === 0) s.textContent = total + ' verses · not started';
+          else if (n >= total) { s.textContent = 'Complete ✓'; c.classList.add('done'); }
+          else s.textContent = n + ' of ' + total + ' read';
+        });
+        var el = document.querySelector('[data-discovered]'), target = GD.discovered();
+        if (!el) return;
+        if (reduce || target === 0) { el.textContent = target; return; }
+        var t0 = null;
+        function step(ts) {
+          if (!t0) t0 = ts;
+          var k = Math.min(1, (ts - t0) / 900);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+      var band = document.querySelector('.journey');
+      if (band && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+          if (es[0].isIntersecting) { paintJourney(); io.disconnect(); }
+        }, { threshold: 0.2 });
+        io.observe(band);
+      } else paintJourney();
+
+      // Mood chips → GA
+      document.querySelectorAll('.mood-pick a[data-mood]').forEach(function (a) {
         a.addEventListener('click', function () {
           if (window.gtag) window.gtag('event', 'mood_chip_click', { mood: a.getAttribute('data-mood'), transport_type: 'beacon' });
         });

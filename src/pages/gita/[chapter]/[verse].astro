@@ -115,6 +115,7 @@ const schema = [
       <div class="verse-actions" hidden>
         <button type="button" class="va-btn va-share">Share as image</button>
         <button type="button" class="va-btn va-copy">Copy link</button>
+        <button type="button" class="va-btn va-save" aria-pressed="false"><span class="heart" aria-hidden="true">♡</span> <span class="lbl">Save</span></button>
       </div>
 
       <p class="sanskrit" lang="sa">{verse.sanskrit}</p>
@@ -129,7 +130,7 @@ const schema = [
       {verse.neBy && <p class="byline" data-tr="ne">— {verse.neBy}</p>}
 
       {verse.contextEn && (
-        <div class="context" data-tr="en"><span class="label">Context</span><p lang="en">{verse.contextEn}</p></div>
+        <div class="context" data-tr="en"><span class="label">What it means</span><p lang="en">{verse.contextEn}</p></div>
       )}
       {verse.contextHi && (
         <div class="context" data-tr="hi"><span class="label">संदर्भ</span><p class="deva" lang="hi">{verse.contextHi}</p></div>
@@ -139,11 +140,23 @@ const schema = [
       )}
     </section>
 
-    <p class="app-inline">
-      <a href={playUrl('verse-top')} data-cta="verse-top" target="_blank" rel="noopener">
-        Get a verse like this each morning — <strong>Gita Daily on Google Play</strong> →
-      </a>
-    </p>
+    <div class="reactions" data-reactions>
+      <p>Did this verse speak to you?</p>
+      <div class="row">
+        <button type="button" class="chip-btn" data-react="helped" aria-pressed="false">It helped</button>
+        <button type="button" class="chip-btn" data-react="think" aria-pressed="false">Made me think</button>
+        <button type="button" class="chip-btn" data-react="more" aria-pressed="false">More like this</button>
+      </div>
+      <p class="thanks" aria-live="polite"></p>
+    </div>
+
+    <a class="ask-card" href={playUrl('verse-ask')} data-ask target="_blank" rel="noopener">
+      <span>
+        <span class="t">Ask about this verse</span>
+        <span class="s">"How does this apply to my exam stress?" — in the Gita Daily app</span>
+      </span>
+      <span class="go">Try the guide</span>
+    </a>
 
     {relatedGuides.length > 0 && (
       <section class="related-guides" aria-label="Related guides">
@@ -158,29 +171,17 @@ const schema = [
       </section>
     )}
 
-    <div class="app-cta">
-      <h3>Carry this verse with you</h3>
-      <p>Save the verses that speak to you, get a verse each day, and read by how you feel — in the Gita Daily app.</p>
-      <a class="btn btn-primary" href={playUrl('verse')} data-cta="verse" target="_blank" rel="noopener">Get it on Google Play</a>
-    </div>
 
-    <nav class="chapter-nav">
-      {prev ? (
-        <a href={withBase(`gita/${prev.ch}/${prev.n}`)}>
-          <span class="dir">← Previous</span><span class="name">Gita {prev.ch}.{prev.n}</span>
-        </a>
-      ) : (
-        <span></span>
-      )}
-      {next ? (
-        <a class="nx" href={withBase(`gita/${next.ch}/${next.n}`)}>
-          <span class="dir">Next →</span><span class="name">Gita {next.ch}.{next.n}</span>
-        </a>
-      ) : (
-        <span></span>
-      )}
-    </nav>
   </article>
+
+  <div class="read-bar">
+    <div class="inner">
+      {prev ? <a href={withBase(`gita/${prev.ch}/${prev.n}`)} aria-label={`Previous verse, ${prev.ch}.${prev.n}`}>← {prev.ch}.{prev.n}</a> : <span></span>}
+      <button type="button" class="mark-read" data-ref={ref} aria-pressed="false"><span class="txt">Mark as read</span></button>
+      {next ? <a href={withBase(`gita/${next.ch}/${next.n}`)} aria-label={`Next verse, ${next.ch}.${next.n}`}>{next.ch}.{next.n} →</a> : <span></span>}
+    </div>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
 
   <script is:inline>
     (function () {
@@ -305,6 +306,93 @@ const schema = [
           }, 'image/png');
         });
       });
+    })();
+  </script>
+  <script is:inline>
+    (function () {
+      var GD = window.GD; if (!GD) return;
+      var btn = document.querySelector('.mark-read'); if (!btn) return;
+      var ref = btn.getAttribute('data-ref');
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var toast = document.querySelector('.toast'), tt;
+      function say(msg) {
+        if (!toast) return;
+        toast.textContent = msg; toast.classList.add('show');
+        clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+      }
+      function track(name, extra) { if (window.gtag) window.gtag('event', name, Object.assign({ verse: ref }, extra || {})); }
+      GD.markSeen(ref);
+
+      function paintRead() {
+        var on = GD.isRead(ref);
+        btn.classList.toggle('done', on);
+        btn.setAttribute('aria-pressed', String(on));
+        btn.querySelector('.txt').innerHTML = on ? '<span class="tick">✓</span> Read' : 'Mark as read';
+      }
+      function burst() {
+        if (reduce) return;
+        var b = document.createElement('span'); b.className = 'burst';
+        var colors = ['#ea580c', '#fdba74', '#2f7d72', '#5b4bc4', '#f43f5e', '#facc15'];
+        for (var i = 0; i < 18; i++) {
+          var p = document.createElement('i'), a = (Math.PI * 2 * i) / 18 + Math.random() * 0.3, d = 50 + Math.random() * 45;
+          p.style.background = colors[i % colors.length];
+          p.style.setProperty('--x', Math.cos(a) * d + 'px'); p.style.setProperty('--y', Math.sin(a) * d - 20 + 'px');
+          p.style.animationDelay = Math.random() * 60 + 'ms';
+          b.appendChild(p);
+        }
+        btn.appendChild(b); setTimeout(function () { b.remove(); }, 1000);
+      }
+      paintRead();
+      btn.addEventListener('click', function () {
+        if (GD.isRead(ref)) { GD.unmarkRead(ref); paintRead(); return; }
+        var r = GD.markRead(ref); paintRead(); burst();
+        document.querySelectorAll('[data-streak-badge]').forEach(function (b) {
+          b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+        });
+        say(r.newDay ? (r.streak > 1 ? 'Day ' + r.streak + ' in a row — keep it going' : 'Day 1 — see you tomorrow') : 'Marked as read');
+        track('verse_mark_read', { streak: r.streak });
+      });
+
+      var ask = document.querySelector('[data-ask]');
+      if (ask) ask.addEventListener('click', function () { track('get_app_click', { source: 'verse-ask', transport_type: 'beacon' }); });
+
+      // Save
+      var sv = document.querySelector('.va-save');
+      function paintSave() {
+        var on = GD.isSaved(ref);
+        sv.classList.toggle('saved', on); sv.setAttribute('aria-pressed', String(on));
+        sv.querySelector('.heart').textContent = on ? '♥' : '♡';
+        sv.querySelector('.lbl').textContent = on ? 'Saved' : 'Save';
+      }
+      if (sv) {
+        paintSave();
+        sv.addEventListener('click', function () {
+          var on = GD.toggleSave(ref); paintSave();
+          say(on ? 'Saved on this device' : 'Removed from saved');
+          if (on) track('verse_save');
+        });
+      }
+
+      // Reactions
+      var box = document.querySelector('[data-reactions]');
+      if (box) {
+        var thanks = box.querySelector('.thanks');
+        var msgs = { helped: 'Glad it helped.', think: 'Sit with it a while.', more: "We'll keep that in mind." };
+        function paintReact() {
+          var cur = GD.reaction(ref);
+          box.querySelectorAll('[data-react]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-react') === cur));
+          });
+          thanks.textContent = cur ? msgs[cur] : '';
+        }
+        paintReact();
+        box.querySelectorAll('[data-react]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var v = GD.react(ref, b.getAttribute('data-react')); paintReact();
+            if (v) track('verse_reaction', { reaction: v });
+          });
+        });
+      }
     })();
   </script>
 </Base>

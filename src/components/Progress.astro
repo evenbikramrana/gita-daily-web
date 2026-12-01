@@ -1,0 +1,107 @@
+---
+// Reading progress kept only in this browser (localStorage) — no account, nothing sent anywhere.
+// Exposes window.GD for the pages: verses seen/read, saved verses, reactions and a daily streak,
+// and fills the header's streak badge. Everything degrades to "no progress yet" if storage
+// is unavailable (private mode, blocked storage).
+---
+
+<script is:inline>
+  (function () {
+    var KEY = 'gd_progress_v1';
+    function today(d) {
+      d = d || new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function load() {
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+        return { seen: s.seen || {}, read: s.read || {}, days: s.days || [], saved: s.saved || {}, react: s.react || {} };
+      } catch (e) {
+        return { seen: {}, read: {}, days: [], saved: {}, react: {} };
+      }
+    }
+    var st = load();
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+    function addDay() {
+      var t = today();
+      if (st.days.indexOf(t) === -1) { st.days.push(t); st.days = st.days.slice(-400); return true; }
+      return false;
+    }
+    function streak() {
+      var set = {}; st.days.forEach(function (d) { set[d] = 1; });
+      var d = new Date();
+      if (!set[today(d)]) d.setDate(d.getDate() - 1); // yesterday still counts until today ends
+      var n = 0;
+      while (set[today(d)]) { n++; d.setDate(d.getDate() - 1); }
+      return n;
+    }
+    // Monday-first week of the current week: [{label, done, isToday}]
+    function week() {
+      var set = {}; st.days.forEach(function (d) { set[d] = 1; });
+      var now = new Date(), dow = (now.getDay() + 6) % 7, out = [];
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(now); d.setDate(now.getDate() - dow + i);
+        out.push({ label: 'MTWTFSS'[i], done: !!set[today(d)], isToday: i === dow });
+      }
+      return out;
+    }
+    var listeners = [];
+    function emit() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
+
+    window.GD = {
+      state: function () { return st; },
+      streak: streak,
+      week: week,
+      onChange: function (f) { listeners.push(f); },
+      markSeen: function (ref) {
+        if (!st.seen[ref]) st.seen[ref] = Date.now();
+        save(); emit();
+      },
+      isRead: function (ref) { return !!st.read[ref]; },
+      markRead: function (ref) {
+        var first = !st.read[ref];
+        st.read[ref] = st.read[ref] || Date.now();
+        st.seen[ref] = st.seen[ref] || Date.now();
+        var newDay = addDay(); save(); emit();
+        return { first: first, newDay: newDay, streak: streak() };
+      },
+      unmarkRead: function (ref) { delete st.read[ref]; save(); emit(); },
+      chapterRead: function (ch) {
+        var p = ch + '.', n = 0;
+        for (var k in st.read) if (k.indexOf(p) === 0) n++;
+        return n;
+      },
+      discovered: function () {
+        var all = {}, k;
+        for (k in st.seen) all[k] = 1;
+        for (k in st.read) all[k] = 1;
+        return Object.keys(all).length;
+      },
+      isSaved: function (ref) { return !!st.saved[ref]; },
+      toggleSave: function (ref) {
+        if (st.saved[ref]) delete st.saved[ref]; else st.saved[ref] = Date.now();
+        save(); emit(); return !!st.saved[ref];
+      },
+      reaction: function (ref) { return st.react[ref] || null; },
+      react: function (ref, v) {
+        if (st.react[ref] === v) delete st.react[ref]; else st.react[ref] = v;
+        save(); emit(); return st.react[ref] || null;
+      },
+    };
+
+    // Header badge: "Day N" once there is a streak to show.
+    function paintBadge() {
+      var n = streak();
+      document.querySelectorAll('[data-streak-badge]').forEach(function (b) {
+        if (n > 0) {
+          b.hidden = false;
+          var t = b.querySelector('[data-streak-n]');
+          if (t) t.textContent = String(n);
+        }
+      });
+    }
+    window.GD.onChange(paintBadge);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintBadge);
+    else paintBadge();
+  })();
+</script>

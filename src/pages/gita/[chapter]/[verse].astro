@@ -368,7 +368,7 @@ const schema = [
         paintSave();
         sv.addEventListener('click', function () {
           var on = GD.toggleSave(ref); paintSave();
-          say(on ? 'Saved on this device' : 'Removed from saved');
+          say(on ? 'Saved — find it under Saved in the menu' : 'Removed from saved');
           if (on) track('verse_save');
         });
       }

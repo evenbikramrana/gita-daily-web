@@ -12,8 +12,10 @@ export interface Props {
   schema?: Record<string, unknown> | Record<string, unknown>[];
   /** Page language, e.g. 'hi' for the Hindi landing page. Defaults to English. */
   lang?: string;
+  /** Keep this page out of search results (e.g. personal pages like Saved). */
+  noindex?: boolean;
 }
-const { title, description, schema, lang = 'en' } = Astro.props;
+const { title, description, schema, lang = 'en', noindex = false } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
@@ -24,6 +26,7 @@ const nav = [
   { href: withBase(''), label: 'Home' },
   { href: withBase('gita'), label: 'Read the Gita' },
   { href: withBase('guides'), label: 'Guides' },
+  { href: withBase('saved'), label: 'Saved' },
   { href: withBase('support'), label: 'Support' },
 ];
 
@@ -56,6 +59,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#E5731F" />

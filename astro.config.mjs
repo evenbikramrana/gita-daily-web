@@ -6,5 +6,5 @@ export default defineConfig({
   site: 'https://gitadaily.org',
   base: '/',
   trailingSlash: 'ignore',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/saved') })],
 });

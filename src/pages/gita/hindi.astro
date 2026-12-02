@@ -1,7 +1,7 @@
 ---
 // Hindi landing page — "भगवद गीता हिंदी में". The reader pages hold the Hindi text behind a
 // language toggle on English-language pages, so this page gives Hindi searches a real Hindi page
-// to land on. Every link opens the reader with ?lang=hi so the Hindi translation shows first.
+// to land on. Chapter and verse links go to the Hindi reading pages (/hi/gita/…).
 import Base from '../../layouts/Base.astro';
 import data from '../../data/gita.json';
 import { playUrl } from '../../config';
@@ -27,7 +27,7 @@ const picks = [
   [6, 5],
 ].map(([c, v]) => {
   const verse = chapters.find((ch) => ch.number === c)?.verses.find((x) => Number(x.number) === v);
-  return verse ? { ref: `${c}.${v}`, href: withBase(`gita/${c}/${v}?lang=hi`), verse } : null;
+  return verse ? { ref: `${c}.${v}`, href: withBase(`hi/gita/${c}/${v}/`), verse } : null;
 }).filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 const faqs = [
@@ -118,7 +118,7 @@ const schema = [
         इसे भगवत गीता, गीता जी या श्रीमद् भगवद् गीता भी कहते हैं · Bhagwat Geeta in Hindi ·
         हिंदी अनुवाद: स्वामी तेजोमयानंद
       </p>
-      <p class="aka"><a href={withBase('gita')} lang="en">Read in English →</a></p>
+      <p class="aka"><a href={withBase('hi/gita-ke-prasiddh-shlok/')}>गीता के 25 प्रसिद्ध श्लोक, अर्थ सहित →</a> · <a href={withBase('gita')} lang="en">Read in English →</a></p>
     </div>
 
     <section class="hi-picks" aria-label="शुरुआत के लिए तीन श्लोक">
@@ -147,7 +147,7 @@ const schema = [
           {chapters
             .filter((c) => c.number >= s.range[0] && c.number <= s.range[1])
             .map((c) => (
-              <a class="ch-card" href={withBase(`gita/${c.number}?lang=hi`)}>
+              <a class="ch-card" href={withBase(`hi/gita/${c.number}/`)}>
                 <span class="ch-num">{c.number}</span>
                 <span>
                   <div class="en deva">अध्याय {c.number}: {c.title}</div>

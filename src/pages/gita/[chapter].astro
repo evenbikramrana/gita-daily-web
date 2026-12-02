@@ -19,10 +19,19 @@ const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
 const prev = chapter.number > 1 ? data.chapters[chapter.number - 2] : null;
 const next = chapter.number < data.chapters.length ? data.chapters[chapter.number] : null;
 
-const title = `Bhagavad Gita Chapter ${chapter.number}: ${chapter.en} — all ${chapter.verseCount} verses`;
-const description = `Read Bhagavad Gita Chapter ${chapter.number} (${chapter.title} · ${chapter.en}) in full — original Sanskrit with English, Hindi and Nepali translations and context. ${chapter.theme}.`;
+// "Chapter N summary" is searched far more than any single verse.
+const title = `Bhagavad Gita Chapter ${chapter.number} Summary: ${chapter.en} — All ${chapter.verseCount} Verses`;
+const description = `Bhagavad Gita Chapter ${chapter.number} summary and full text (${chapter.title} · ${chapter.en}) — original Sanskrit with English, Hindi and Nepali translations and context. ${chapter.theme}.`;
 
 const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+const cPath = `gita/${chapter.number}/`;
+const alternates = [
+  { lang: 'en', href: `${site}/${cPath}` },
+  { lang: 'hi', href: `${site}/hi/${cPath}` },
+  { lang: 'ne', href: `${site}/ne/${cPath}` },
+  { lang: 'x-default', href: `${site}/${cPath}` },
+];
+
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -47,7 +56,7 @@ const schema = [
 ];
 ---
 
-<Base title={title} description={description} schema={schema}>
+<Base title={title} description={description} schema={schema} alternates={alternates}>
   <div class="read-progress" data-ch={chapter.number} data-total={chapter.verseCount}>
     <div class="wrap">
       <span class="lbl">Chapter {chapter.number} · <span data-read-n>0</span> of {chapter.verseCount} read</span>
@@ -79,11 +88,12 @@ const schema = [
         <button type="button" data-set-lang="hi" aria-pressed="false">हिन्दी</button>
         <button type="button" data-set-lang="ne" aria-pressed="false">नेपाली</button>
       </div>
+      <p class="lang-pages">Also as its own page: <a href={withBase(`hi/${cPath}`)} hreflang="hi" lang="hi">अध्याय {chapter.number} हिंदी में</a> · <a href={withBase(`ne/${cPath}`)} hreflang="ne" lang="ne">अध्याय {chapter.number} नेपालीमा</a></p>
     </div>
 
     {ci && (
       <div class="chapter-intro">
-        <span class="c-label" data-tr="en">About this chapter</span>
+        <h2 class="c-label" data-tr="en">Bhagavad Gita Chapter {chapter.number} summary</h2>
         <span class="c-label deva" data-tr="hi">इस अध्याय के बारे में</span>
         <span class="c-label deva" data-tr="ne">यस अध्यायको बारेमा</span>
         <p data-tr="en" lang="en">{ci.intro}</p>

@@ -1,0 +1,135 @@
+---
+// A verse page entirely in Hindi (/hi/gita/2/47/) or Nepali (/ne/gita/2/47/):
+// the Sanskrit, the translation, the plain-words takeaway and its meaning — so
+// people searching in Hindi or Nepali land on a page in their language.
+// hreflang ties it to the English page and the other language.
+import Base from '../../../../layouts/Base.astro';
+import AppCTA from '../../../../components/AppCTA.astro';
+import data from '../../../../data/gita.json';
+import { t, LANGS, type Lang } from '../../../../data/i18n';
+
+export function getStaticPaths() {
+  const flat: { ch: number; n: number }[] = [];
+  for (const c of data.chapters) for (const v of c.verses) flat.push({ ch: c.number, n: v.number });
+  const out: any[] = [];
+  for (const lang of LANGS)
+    data.chapters.forEach((c) =>
+      c.verses.forEach((v) => {
+        const i = flat.findIndex((f) => f.ch === c.number && f.n === v.number);
+        out.push({
+          params: { lang, chapter: String(c.number), verse: String(v.number) },
+          props: { lang, chapter: c, verse: v, prev: flat[i - 1] ?? null, next: flat[i + 1] ?? null },
+        });
+      }),
+    );
+  return out;
+}
+
+const { lang, chapter, verse, prev, next } = Astro.props as {
+  lang: Lang; chapter: any; verse: any; prev: { ch: number; n: number } | null; next: { ch: number; n: number } | null;
+};
+const s = t[lang];
+const other = s.otherLang;
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+
+const ref = `${chapter.number}.${verse.number}`;
+const take = lang === 'hi' ? verse.takeawayHi : verse.takeawayNe;
+const tr = lang === 'hi' ? verse.hi : verse.ne;
+const by = lang === 'hi' ? verse.hiBy : verse.neBy;
+const context = lang === 'hi' ? verse.contextHi : verse.contextNe;
+
+const vPath = `gita/${chapter.number}/${verse.number}/`;
+const alternates = [
+  { lang: 'en', href: `${site}/${vPath}` },
+  { lang: 'hi', href: `${site}/hi/${vPath}` },
+  { lang: 'ne', href: `${site}/ne/${vPath}` },
+  { lang: 'x-default', href: `${site}/${vPath}` },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: s.home, item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: s.readGita, item: `${site}/${s.hubHref}` },
+      { '@type': 'ListItem', position: 3, name: s.chapter(chapter.number), item: `${site}/${lang}/gita/${chapter.number}/` },
+      { '@type': 'ListItem', position: 4, name: s.verse(ref), item: `${site}/${lang}/${vPath}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: `${s.gita} ${ref}`,
+    url: `${site}/${lang}/${vPath}`,
+    inLanguage: [lang, 'sa'],
+    isPartOf: { '@type': 'CreativeWork', name: `${s.gita} — ${s.chapter(chapter.number)}: ${chapter.title}`, url: `${site}/${lang}/gita/${chapter.number}/` },
+    text: tr,
+    ...(by && by !== 'AI translation' ? { translator: { '@type': 'Person', name: by } } : {}),
+    workTranslation: { '@type': 'CreativeWork', name: `Bhagavad Gita ${ref}`, url: `${site}/${vPath}`, inLanguage: 'en' },
+  },
+];
+---
+
+<Base
+  title={s.verseTitle(ref)}
+  description={s.verseDesc(ref, take)}
+  schema={schema}
+  lang={lang}
+  image={`og/${chapter.number}/${verse.number}.jpg`}
+  imageAlt={`${s.gita} ${ref}: ${take}`}
+  alternates={alternates}
+>
+  <article class="wrap reader single-verse lang-page" lang={lang}>
+    <div class="reader-head">
+      <nav class="breadcrumb">
+        <a href={withBase('')}>{s.home}</a> › <a href={withBase(s.hubHref)}>{s.readGita}</a> ›
+        <a href={withBase(`${lang}/gita/${chapter.number}/`)}>{s.chapter(chapter.number)}</a> › {s.verse(ref)}
+      </nav>
+      <div class="wordmark-deva">{chapter.title}</div>
+      <h1 class="deva">{s.gita} {ref}</h1>
+      <p><a href={withBase(`${lang}/gita/${chapter.number}/`)}>{s.chapter(chapter.number)} · {chapter.title}</a></p>
+      <p class="lang-pages">
+        <a href={withBase(vPath)} hreflang="en" lang="en">{s.readEnglish}</a> ·
+        <a href={withBase(`${other.code}/${vPath}`)} hreflang={other.code} lang={other.code}>{other.label}</a>
+      </p>
+    </div>
+
+    <section class="verse">
+      <div class="plain-hero aurora grain">
+        <div class="tile-head"><span class="plain-label">{s.inPlainWords}</span></div>
+        <p class="takeaway deva" data-kinetic>{take}</p>
+      </div>
+
+      <p class="sanskrit" lang="sa">{verse.sanskrit}</p>
+
+      <h2 class="plain-label">{s.translation}</h2>
+      <p class="meaning deva">{tr}</p>
+      {by && <p class="byline">— {s.translator(by)}</p>}
+
+      {context && (
+        <div class="context"><h2 class="label">{s.meaningQ(ref)}</h2><p class="deva">{context}</p></div>
+      )}
+    </section>
+
+    <div class="app-cta">
+      <h3>{s.appTitle}</h3>
+      <p>{s.appSub}</p>
+      <AppCTA placement={`${lang}-verse`} size="compact" label={s.appBtn} />
+    </div>
+  </article>
+
+  <nav class="read-bar" aria-label={s.verses}>
+    <div class="inner">
+      {prev ? <a href={withBase(`${lang}/gita/${prev.ch}/${prev.n}/`)}>← {prev.ch}.{prev.n}</a> : <span></span>}
+      <a href={withBase(`${lang}/gita/${chapter.number}/`)}>{s.chapter(chapter.number)}</a>
+      {next ? <a href={withBase(`${lang}/gita/${next.ch}/${next.n}/`)}>{next.ch}.{next.n} →</a> : <span></span>}
+    </div>
+  </nav>
+</Base>
+
+<style>
+  .lang-page h2.plain-label { margin: var(--s5) 0 6px; font-size: 0.78rem; }
+</style>

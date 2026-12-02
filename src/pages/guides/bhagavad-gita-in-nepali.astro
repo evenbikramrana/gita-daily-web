@@ -1,5 +1,6 @@
 ---
 import Guide from '../../layouts/Guide.astro';
+import data from '../../data/gita.json';
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
 ---
@@ -56,6 +57,18 @@ const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
     pick wherever you feel drawn. A good single verse to sit with is
     <a href={withBase('gita/2/47')}>Bhagavad Gita 2.47</a>.
   </p>
+
+  <h2>All 18 chapters, fully in Nepali</h2>
+  <p>
+    Every chapter also has its own page written entirely in Nepali — the chapter summary, its key
+    verses, and every verse in Sanskrit with the Nepali translation. Start with
+    <a href={withBase('ne/gita/2/47/')} lang="ne">भगवद् गीता २.४७ नेपालीमा</a>, or open a chapter:
+  </p>
+  <ul class="ne-chapters">
+    {data.chapters.map((c) => (
+      <li><a href={withBase(`ne/gita/${c.number}/`)} lang="ne">अध्याय {c.number} · {c.title}</a></li>
+    ))}
+  </ul>
 
   <h2>On your phone, in Nepali</h2>
   <p>

@@ -900,3 +900,12 @@ html { scroll-behavior: smooth; }
   .shots img { width: 200px; }
 }
 .swipe-hint { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.3rem; color: var(--amber); margin: 4px 0 0; }
+
+/* AEO: the "What does X mean?" heading on verse pages reads as a label, not a big h2 */
+.context h2.label { margin: 0 0 6px; text-transform: none; letter-spacing: 0; font-size: 0.95rem; line-height: 1.35; }
+.lang-pages { font-size: 0.9rem; color: var(--muted); margin: 10px 0 0; }
+.lang-pages a { color: var(--accent); }
+.chapter-intro h2.c-label { margin-top: 0; }
+.ne-chapters { columns: 2; padding-left: 1.2em; } @media (max-width: 560px) { .ne-chapters { columns: 1; } }
+.season-pill { display: inline-block; margin-top: 16px; padding: 8px 16px; border-radius: 999px; background: var(--amber-soft, #fde9c8); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 0.92rem; border: 0; }
+.season-pill:hover { text-decoration: none; transform: translateY(-1px); }

@@ -1,0 +1,136 @@
+---
+// A chapter page entirely in Hindi (/hi/gita/2/) or Nepali (/ne/gita/2/): the
+// chapter summary, its key verses, and every verse in Sanskrit with the
+// translation — answering searches like "गीता अध्याय 2 हिंदी में".
+import Base from '../../../layouts/Base.astro';
+import AppCTA from '../../../components/AppCTA.astro';
+import data from '../../../data/gita.json';
+import { chapterIntros } from '../../../data/chapterIntros';
+import { chapterIntrosI18n } from '../../../data/chapterIntrosI18n';
+import { t, LANGS, type Lang } from '../../../data/i18n';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) =>
+    data.chapters.map((c) => ({ params: { lang, chapter: String(c.number) }, props: { lang, chapter: c } })),
+  );
+}
+
+const { lang, chapter } = Astro.props as { lang: Lang; chapter: any };
+const s = t[lang];
+const other = s.otherLang;
+const intro = chapterIntrosI18n[chapter.number]?.[lang];
+const keyVerses = chapterIntros[chapter.number]?.keyVerses ?? [];
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+const n = chapter.number;
+const prev = n > 1 ? data.chapters[n - 2] : null;
+const next = n < data.chapters.length ? data.chapters[n] : null;
+const theme = intro?.theme ?? chapter.theme;
+
+const cPath = `gita/${n}/`;
+const alternates = [
+  { lang: 'en', href: `${site}/${cPath}` },
+  { lang: 'hi', href: `${site}/hi/${cPath}` },
+  { lang: 'ne', href: `${site}/ne/${cPath}` },
+  { lang: 'x-default', href: `${site}/${cPath}` },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: s.home, item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: s.readGita, item: `${site}/${s.hubHref}` },
+      { '@type': 'ListItem', position: 3, name: s.chapter(n), item: `${site}/${lang}/${cPath}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: `${s.gita} — ${s.chapter(n)}: ${chapter.title}`,
+    url: `${site}/${lang}/${cPath}`,
+    inLanguage: [lang, 'sa'],
+    about: theme,
+    ...(intro?.intro ? { abstract: intro.intro } : {}),
+    isPartOf: { '@type': 'Book', name: s.gita, url: `${site}/${s.hubHref}` },
+  },
+];
+---
+
+<Base
+  title={s.chapterTitle(n, chapter.title, chapter.verseCount)}
+  description={s.chapterDesc(n, chapter.title, theme)}
+  schema={schema}
+  lang={lang}
+  alternates={alternates}
+>
+  <article class="wrap reader lang-page" lang={lang}>
+    <div class="reader-head">
+      <nav class="breadcrumb">
+        <a href={withBase('')}>{s.home}</a> › <a href={withBase(s.hubHref)}>{s.readGita}</a> › {s.chapter(n)}
+      </nav>
+      <div class="wordmark-deva">{chapter.title}</div>
+      <h1 class="deva">{s.gita} {s.chapter(n)} · <span class="scribble">{chapter.title}</span></h1>
+      <p class="deva">{theme} · {chapter.verseCount} {s.verses} · {s.minutes(Math.max(3, Math.round(chapter.verseCount * 0.2)))}</p>
+      <p class="lang-pages">
+        <a href={withBase(cPath)} hreflang="en" lang="en">{s.readEnglish}</a> ·
+        <a href={withBase(`${other.code}/${cPath}`)} hreflang={other.code} lang={other.code}>{other.label}</a>
+      </p>
+    </div>
+
+    {intro && (
+      <div class="chapter-intro">
+        <h2 class="c-label">{s.summary(n)}</h2>
+        <p class="deva">{intro.intro}</p>
+        <p class="intro-note">{s.aiNote} · <a href={withBase('about/#ai')}>About</a></p>
+        {keyVerses.length > 0 && (
+          <div class="key-verses">
+            <h2>{s.keyVerses}</h2>
+            <div class="key-cards">
+              {keyVerses.map((k, i) => (
+                <a class="key-card grain" href={withBase(`${lang}/gita/${n}/${k.n}/`)}>
+                  <span class="n">GITA {n}.{k.n}</span>
+                  <span class="t deva">{intro.notes[i] ?? k.note}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    )}
+
+    <h2 class="all-verses deva">{s.allVerses(n)}</h2>
+    <div class="verses">
+      {chapter.verses.map((v: any) => (
+        <section class="verse" id={`v${v.number}`}>
+          <div class="verse-top">
+            <div class="verse-num"><a href={withBase(`${lang}/gita/${n}/${v.number}/`)}>{n}.{v.number}</a></div>
+          </div>
+          <p class="takeaway deva">{lang === 'hi' ? v.takeawayHi : v.takeawayNe}</p>
+          <p class="sanskrit" lang="sa">{v.sanskrit}</p>
+          <p class="meaning deva">{lang === 'hi' ? v.hi : v.ne}</p>
+        </section>
+      ))}
+    </div>
+
+    <div class="app-cta">
+      <h3>{s.appTitle}</h3>
+      <p>{s.appSub}</p>
+      <AppCTA placement={`${lang}-chapter`} size="compact" label={s.appBtn} />
+    </div>
+  </article>
+
+  <nav class="read-bar" aria-label={s.chapter(n)}>
+    <div class="inner">
+      {prev ? <a href={withBase(`${lang}/gita/${prev.number}/`)}>← {s.chapter(prev.number)}</a> : <span></span>}
+      <a href={withBase(s.hubHref)}>{s.readGita}</a>
+      {next ? <a href={withBase(`${lang}/gita/${next.number}/`)}>{s.chapter(next.number)} →</a> : <span></span>}
+    </div>
+  </nav>
+</Base>
+
+<style>
+  .all-verses { margin: var(--s7) 0 var(--s4); }
+</style>

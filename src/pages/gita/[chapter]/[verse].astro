@@ -56,6 +56,15 @@ const description = verse.takeawayEn
   ? `Bhagavad Gita ${ref} — "${clip(verse.en, 120)}" Read the original Sanskrit with English, Hindi and Nepali translations and context.`
   : `Bhagavad Gita chapter ${chapter.number}, verse ${verse.number} — original Sanskrit with English, Hindi and Nepali translations and context.`;
 
+// Each verse also has a Hindi and a Nepali page; hreflang tells Google they're translations.
+const vPath = `gita/${chapter.number}/${verse.number}/`;
+const alternates = [
+  { lang: 'en', href: `${site}/${vPath}` },
+  { lang: 'hi', href: `${site}/hi/${vPath}` },
+  { lang: 'ne', href: `${site}/ne/${vPath}` },
+  { lang: 'x-default', href: `${site}/${vPath}` },
+];
+
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -84,7 +93,14 @@ const schema = [
 ];
 ---
 
-<Base title={title} description={description} schema={schema}>
+<Base
+  title={title}
+  description={description}
+  schema={schema}
+  image={`og/${chapter.number}/${verse.number}.jpg`}
+  imageAlt={`Bhagavad Gita ${ref}: ${verse.takeawayEn ?? ''}`}
+  alternates={alternates}
+>
   <article class="wrap reader single-verse" data-lang="en" id="reader">
     <div class="reader-head">
       <nav class="breadcrumb">
@@ -100,6 +116,7 @@ const schema = [
         <button type="button" data-set-lang="hi" aria-pressed="false">हिन्दी</button>
         <button type="button" data-set-lang="ne" aria-pressed="false">नेपाली</button>
       </div>
+      <p class="lang-pages">Also as its own page: <a href={withBase(`hi/${vPath}`)} hreflang="hi" lang="hi">हिंदी में पढ़ें</a> · <a href={withBase(`ne/${vPath}`)} hreflang="ne" lang="ne">नेपालीमा पढ्नुहोस्</a></p>
     </div>
 
     <section
@@ -136,7 +153,7 @@ const schema = [
       {verse.neBy && <p class="byline" data-tr="ne">— {verse.neBy}</p>}
 
       {verse.contextEn && (
-        <div class="context" data-tr="en"><span class="label">What it means</span><p lang="en">{verse.contextEn}</p></div>
+        <div class="context" data-tr="en"><h2 class="label">What does Bhagavad Gita {ref} mean?</h2><p lang="en">{verse.contextEn}</p></div>
       )}
       {verse.contextHi && (
         <div class="context" data-tr="hi"><span class="label">संदर्भ</span><p class="deva" lang="hi">{verse.contextHi}</p></div>

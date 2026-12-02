@@ -1,0 +1,89 @@
+---
+// The most-quoted verses, grouped by theme: Sanskrit, a credited translation,
+// a plain-English line, and a link to each verse's page. Answers "famous gita
+// quotes / best gita verses" searches and feeds every verse page link equity.
+import Guide from '../../layouts/Guide.astro';
+import data from '../../data/gita.json';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+
+const groups: { h: string; intro: string; refs: string[] }[] = [
+  { h: 'On action and results', intro: 'The heart of karma yoga: act fully, and hold the outcome lightly.', refs: ['2.47', '2.48', '3.35', '3.21', '3.27'] },
+  { h: 'On the self that does not die', intro: 'Krishna’s first answer to Arjuna’s grief: what you truly are was never born and cannot end.', refs: ['2.20', '2.22', '2.13', '2.14'] },
+  { h: 'On the mind', intro: 'How desire becomes anger, and how a restless mind is steadied.', refs: ['2.62', '2.63', '6.5', '6.6', '6.35', '6.26', '2.70'] },
+  { h: 'On devotion and trust', intro: 'The Gita’s warmest verses — on love, offering and letting go.', refs: ['4.7', '4.8', '9.22', '9.26', '12.13', '18.66'] },
+  { h: 'On choosing for yourself', intro: 'The Gita ends not with an order but with an invitation.', refs: ['11.32', '18.63', '18.78'] },
+];
+
+const get = (ref: string) => {
+  const [c, v] = ref.split('.').map(Number);
+  const verse = data.chapters[c - 1].verses.find((x) => x.number === v)!;
+  return { ref, c, v, verse };
+};
+const total = groups.reduce((n, g) => n + g.refs.length, 0);
+---
+
+<Guide
+  title={`The ${total} most famous Bhagavad Gita verses, with meaning`}
+  seoTitle={`${total} Most Famous Bhagavad Gita Quotes & Verses (With Meaning)`}
+  description={`The ${total} best-known Bhagavad Gita verses — 2.47, 2.20, 6.5, 18.66 and more — each in the original Sanskrit with a translation and a one-line meaning in plain English.`}
+  slug="famous-bhagavad-gita-verses"
+  datePublished="2026-12-02"
+  faq={[
+    {
+      q: 'What is the most famous verse of the Bhagavad Gita?',
+      a: 'Chapter 2, verse 47 — “karmaṇy-evādhikāras te mā phaleṣhu kadāchana” — is the most quoted. It says you have a right to your action but never to its fruits: give your best to the work, then let the outcome go.',
+    },
+    {
+      q: 'Which Bhagavad Gita verse helps with anxiety and stress?',
+      a: '2.47 and 2.48 (act fully, stay steady whether you win or lose) and 6.35 (the restless mind is steadied by practice and letting go) are the verses most often turned to in anxious moments.',
+    },
+    {
+      q: 'What does the Bhagavad Gita say about death?',
+      a: 'Verses 2.20 and 2.22 teach that the self is never born and never dies; like a person changing worn-out clothes, it sets aside one body and takes on another.',
+    },
+    {
+      q: 'What is the last teaching of the Bhagavad Gita?',
+      a: 'In 18.63 Krishna tells Arjuna to reflect fully on everything he has heard and then do as he chooses; 18.66 — “abandon all other supports and take refuge in me; do not grieve” — is often called the Gita’s final, highest teaching.',
+    },
+  ]}
+>
+  <p>
+    The Bhagavad Gita has 701 verses, but a few dozen carry much of its weight — they are the lines
+    people write on walls, quote in hard weeks, and return to for a lifetime. Here are the {total} most
+    famous, grouped by what they speak to. Each has the Sanskrit, a translation, and the meaning in one
+    plain line; tap any verse for the full page with Hindi and Nepali.
+  </p>
+
+  {groups.map((g) => (
+    <>
+      <h2>{g.h}</h2>
+      <p>{g.intro}</p>
+      {g.refs.map(get).map(({ ref, c, v, verse }) => (
+        <div class="fv">
+          <h3><a href={withBase(`gita/${c}/${v}/`)}>Bhagavad Gita {ref}</a></h3>
+          <p class="fv-take">{verse.takeawayEn}</p>
+          <p class="fv-sa" lang="sa">{verse.sanskrit}</p>
+          <p class="fv-en">“{verse.en}” <span class="fv-by">— {verse.enBy}</span></p>
+        </div>
+      ))}
+    </>
+  ))}
+
+  <h2>Read them in Hindi</h2>
+  <p>
+    Every verse above has its own Hindi page — for example
+    <a href={withBase('hi/gita/2/47/')} lang="hi">भगवद गीता 2.47 का अर्थ</a> — or see
+    <a href={withBase('hi/gita-ke-prasiddh-shlok/')} lang="hi">गीता के प्रसिद्ध श्लोक</a>.
+  </p>
+</Guide>
+
+<style is:global>
+  .fv { margin: var(--s4) 0; padding: 20px 24px; border-radius: 20px; background: var(--surface); box-shadow: var(--card-shadow); }
+  .fv h3 { margin: 0 0 6px; font-size: 1rem; }
+  .fv h3 a { color: var(--accent); }
+  .fv-take { font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1.35; color: var(--ink); margin: 0 0 10px; }
+  .fv-sa { font-family: 'Noto Serif Devanagari', serif; white-space: pre-line; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.7; }
+  .fv-en { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .fv-by { color: var(--muted); font-size: 0.85rem; }
+</style>

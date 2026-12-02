@@ -1,0 +1,123 @@
+---
+// Gita Jayanti — the yearly anniversary of the Gita. Evergreen URL; update the
+// year, date and plan dates each year (dates below are for 2026).
+import Guide from '../../layouts/Guide.astro';
+import AppCTA from '../../components/AppCTA.astro';
+import data from '../../data/gita.json';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+
+// 18 chapters in 18 days, finishing on Gita Jayanti (Sunday 20 December 2026).
+const start = new Date(Date.UTC(2026, 11, 3));
+const plan = data.chapters.map((c, i) => {
+  const d = new Date(start.getTime() + i * 86400000);
+  return {
+    day: i + 1,
+    date: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }),
+    c,
+    mins: Math.max(3, Math.round(c.verseCount * 0.2)),
+  };
+});
+const totalMins = plan.reduce((n, p) => n + p.mins, 0);
+---
+
+<Guide
+  title="Gita Jayanti 2026: date, meaning, and how to read the whole Gita"
+  seoTitle="Gita Jayanti 2026 Date: 20 December — Read the Gita Free"
+  description="Gita Jayanti 2026 is on Sunday, 20 December (Mokshada Ekadashi). What the day marks, how it's observed, and a free 18-day plan to read all 18 chapters of the Bhagavad Gita by Gita Jayanti."
+  slug="gita-jayanti"
+  datePublished="2026-12-02"
+  faq={[
+    {
+      q: 'When is Gita Jayanti in 2026?',
+      a: 'Gita Jayanti 2026 is on Sunday, 20 December 2026 in India. It falls on Margashirsha Shukla Ekadashi, the same day as Mokshada Ekadashi. Because the date follows the lunar calendar, some panchangs for the Americas list Saturday, 19 December — check the panchang for your city or follow your temple.',
+    },
+    {
+      q: 'What is celebrated on Gita Jayanti?',
+      a: 'Gita Jayanti marks the day on which, by tradition, Krishna spoke the Bhagavad Gita to Arjuna on the battlefield of Kurukshetra. It is often called the birthday of the Gita.',
+    },
+    {
+      q: 'How do people observe Gita Jayanti?',
+      a: 'Mostly by reading, reciting or listening to the Bhagavad Gita — some read all 18 chapters, others a single chapter or a favourite verse. Many also keep the Mokshada Ekadashi fast, and temples and Kurukshetra hold recitations, talks and festivals.',
+    },
+    {
+      q: 'How long does it take to read the whole Bhagavad Gita?',
+      a: `At a steady pace the 18 chapters and 701 verses take roughly ${Math.round(totalMins / 60)} to ${Math.round(totalMins / 60) + 1} hours. Spread over 18 days, that is about 5 to 15 minutes a day — one chapter a day.`,
+    },
+    {
+      q: 'Can I read the Bhagavad Gita online for free?',
+      a: 'Yes. Gita Daily has the complete Bhagavad Gita free online — every verse in the original Sanskrit with English, Hindi and Nepali translations and context, with no account needed.',
+    },
+  ]}
+>
+  <p>
+    <strong>Gita Jayanti 2026 is on Sunday, 20 December.</strong> It is the yearly anniversary of
+    the Bhagavad Gita — the day on which, by tradition, Krishna spoke its 700 verses to Arjuna on the
+    field of Kurukshetra. The simplest and oldest way to mark it is also the best: read the Gita.
+  </p>
+
+  <h2>Gita Jayanti 2026 date</h2>
+  <p>
+    Gita Jayanti falls on <strong>Margashirsha Shukla Ekadashi</strong> — the eleventh day of the
+    bright half of the month of Margashirsha — which is also kept as <strong>Mokshada Ekadashi</strong>.
+    In 2026 that is <strong>Sunday, 20 December</strong> in India. Because the day follows the lunar
+    calendar, its date moves each year, and some panchangs for North and South America list Saturday,
+    19 December. If you are keeping the Ekadashi fast, check the exact tithi times for your city.
+  </p>
+
+  <h2>What Gita Jayanti means</h2>
+  <p>
+    The Gita opens with a man who cannot act. Arjuna, facing his own family across a battlefield,
+    puts down his bow (<a href={withBase('gita/1/47/')}>1.47</a>). Everything that follows is Krishna's
+    answer: how to act without being crushed by the result (<a href={withBase('gita/2/47/')}>2.47</a>),
+    how to steady a restless mind (<a href={withBase('gita/6/35/')}>6.35</a>), and how to let go of
+    the weight you were never meant to carry alone (<a href={withBase('gita/18/66/')}>18.66</a>).
+    Gita Jayanti remembers the day that conversation was given — and invites you to have it again.
+  </p>
+
+  <h2>Read all 18 chapters by Gita Jayanti</h2>
+  <p>
+    One chapter a day, starting Thursday 3 December, brings you to the last chapter on Gita Jayanti
+    itself. Most days take 5 to 15 minutes. Tap a chapter to read it free — in English, or switch to
+    <a href={withBase('hi/gita/1/')} lang="hi">हिंदी</a> or <a href={withBase('ne/gita/1/')} lang="ne">नेपाली</a>.
+  </p>
+  <div class="jayanti-plan">
+    {plan.map((p) => (
+      <a class="jp-row" href={withBase(`gita/${p.c.number}/`)}>
+        <span class="jp-day">Day {p.day}<small>{p.date}</small></span>
+        <span class="jp-ch">Chapter {p.c.number} · {p.c.en}<small lang="sa">{p.c.title}</small></span>
+        <span class="jp-min">{p.c.verseCount} verses · ~{p.mins} min</span>
+      </a>
+    ))}
+  </div>
+  <p>
+    Missed a day? Read two the next day, or simply carry on — the Gita is in no hurry. Starting
+    late, many people read the short chapters (12, 15 and 14) and Chapter 2 on the day itself.
+  </p>
+
+  <h2>Keep the streak going on your phone</h2>
+  <p>
+    The free Gita Daily app tracks your reading streak, sends a gentle reminder each morning, and
+    remembers where you stopped — the easiest way to make the 18-day plan stick.
+  </p>
+  <AppCTA placement="gita-jayanti" label="Get the free app for the 18-day plan" />
+
+  <h2>Other ways to mark the day</h2>
+  <ul>
+    <li><strong>Read one chapter aloud</strong> with family — Chapter 12, on devotion, is just 20 verses.</li>
+    <li><strong>Choose one verse to carry</strong> through the day. <a href={withBase('guides/famous-bhagavad-gita-verses/')}>The most famous verses</a> are a good place to look.</li>
+    <li><strong>Keep the Mokshada Ekadashi fast</strong>, if that is your tradition, and break it on Dwadashi morning.</li>
+    <li><strong>Read the verse for how you feel</strong> — anxious, grieving, angry — with the <a href={withBase('guides/')}>Gita Daily guides</a>.</li>
+  </ul>
+</Guide>
+
+<style is:global>
+  .jayanti-plan { display: grid; gap: 8px; margin: var(--s4) 0 var(--s5); }
+  .jp-row { display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 16px; background: var(--surface); box-shadow: var(--card-shadow); color: var(--ink); border: 0; text-decoration: none; }
+  .jp-row:hover { text-decoration: none; transform: translateX(2px); }
+  .jp-row small { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+  .jp-day { font-family: var(--display); font-weight: 800; color: var(--accent); }
+  .jp-ch { font-family: var(--display); font-weight: 700; }
+  .jp-min { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 560px) { .jp-row { grid-template-columns: 70px 1fr; } .jp-min { grid-column: 2; } }
+</style>

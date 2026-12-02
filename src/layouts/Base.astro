@@ -15,13 +15,18 @@ export interface Props {
   lang?: string;
   /** Keep this page out of search results (e.g. personal pages like Saved). */
   noindex?: boolean;
+  /** Page-specific share image path (e.g. 'og/2/47.png'); defaults to og.png. */
+  image?: string;
+  imageAlt?: string;
+  /** Language versions of this page, for hreflang: [{ lang: 'hi', href: 'https://…' }]. */
+  alternates?: { lang: string; href: string }[];
 }
-const { title, description, schema, lang = 'en', noindex = false } = Astro.props;
+const { title, description, schema, lang = 'en', noindex = false, image, imageAlt, alternates = [] } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(withBase('og.png'), Astro.site).href;
+const ogImage = new URL(withBase(image ?? 'og.png'), Astro.site).href;
 
 const nav = [
   { href: withBase(''), label: 'Home' },
@@ -65,6 +70,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#E5731F" />
     <meta name="generator" content={Astro.generator} />
@@ -100,8 +106,8 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="Gita Daily — the Bhagavad Gita, for how you feel" />
+    <meta property="og:image:type" content={ogImage.endsWith('.jpg') ? 'image/jpeg' : 'image/png'} />
+    <meta property="og:image:alt" content={imageAlt ?? "Gita Daily — the Bhagavad Gita, for how you feel"} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />

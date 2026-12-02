@@ -1,0 +1,88 @@
+---
+// "गीता के प्रसिद्ध श्लोक" — the most famous verses, fully in Hindi (Sanskrit, Hindi
+// translation, plain-Hindi meaning). The Hindi twin of /guides/famous-bhagavad-gita-verses/.
+import Base from '../../layouts/Base.astro';
+import AppCTA from '../../components/AppCTA.astro';
+import data from '../../data/gita.json';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+
+const groups: { h: string; refs: string[] }[] = [
+  { h: 'कर्म और फल पर', refs: ['2.47', '2.48', '3.35', '3.21', '3.27'] },
+  { h: 'अमर आत्मा पर', refs: ['2.20', '2.22', '2.13', '2.14'] },
+  { h: 'मन पर', refs: ['2.62', '2.63', '6.5', '6.6', '6.35', '6.26', '2.70'] },
+  { h: 'भक्ति और विश्वास पर', refs: ['4.7', '4.8', '9.22', '9.26', '12.13', '18.66'] },
+  { h: 'अपना मार्ग चुनने पर', refs: ['11.32', '18.63', '18.78'] },
+];
+const get = (ref: string) => {
+  const [c, v] = ref.split('.').map(Number);
+  return { ref, c, v, verse: data.chapters[c - 1].verses.find((x) => x.number === v)! };
+};
+const total = groups.reduce((n, g) => n + g.refs.length, 0);
+const url = `${site}/hi/gita-ke-prasiddh-shlok/`;
+const faq = [
+  { q: 'गीता का सबसे प्रसिद्ध श्लोक कौन-सा है?', a: 'अध्याय 2 का श्लोक 47 — "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन" — सबसे प्रसिद्ध है। इसका अर्थ है: तुम्हारा अधिकार केवल कर्म करने में है, उसके फल में कभी नहीं।' },
+  { q: 'मन को शांत करने के लिए गीता का कौन-सा श्लोक पढ़ें?', a: 'अध्याय 6 का श्लोक 35 — चंचल मन अभ्यास और वैराग्य से वश में होता है — और 2.14, जो कहता है कि सुख-दुख आते-जाते रहते हैं, उन्हें सहन करो।' },
+  { q: 'आत्मा के बारे में गीता क्या कहती है?', a: 'श्लोक 2.20 और 2.22 के अनुसार आत्मा न जन्म लेती है, न मरती है; जैसे मनुष्य पुराने वस्त्र छोड़कर नए पहनता है, वैसे ही आत्मा पुराना शरीर छोड़कर नया धारण करती है।' },
+];
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'Article', headline: `गीता के ${total} प्रसिद्ध श्लोक अर्थ सहित`, url, inLanguage: 'hi',
+    datePublished: '2026-12-02', author: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'Gita Daily', url: `${site}/about/` },
+    publisher: { '@type': 'Organization', name: 'Gita Daily', url: `${site}/`, logo: { '@type': 'ImageObject', url: `${site}/og.png` } },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+const alternates = [
+  { lang: 'hi', href: url },
+  { lang: 'en', href: `${site}/guides/famous-bhagavad-gita-verses/` },
+  { lang: 'x-default', href: `${site}/guides/famous-bhagavad-gita-verses/` },
+];
+---
+
+<Base
+  title={`गीता के ${total} प्रसिद्ध श्लोक अर्थ सहित (हिंदी में) | Gita Daily`}
+  description={`भगवद गीता के ${total} सबसे प्रसिद्ध श्लोक — कर्मण्येवाधिकारस्ते (2.47), आत्मा अमर है (2.20), उद्धरेदात्मनात्मानं (6.5) और अधिक — संस्कृत, हिंदी अनुवाद और सरल अर्थ के साथ।`}
+  schema={schema}
+  lang="hi"
+  alternates={alternates}
+>
+  <article class="wrap prose guide" lang="hi">
+    <nav class="breadcrumb">
+      <a href={withBase('')}>होम</a> › <a href={withBase('gita/hindi/')}>गीता हिंदी में</a> › प्रसिद्ध श्लोक
+    </nav>
+    <h1 class="deva">गीता के {total} प्रसिद्ध श्लोक, अर्थ सहित</h1>
+    <p class="guide-byline">Gita Daily · <a href={withBase('guides/famous-bhagavad-gita-verses/')} lang="en" hreflang="en">Read in English</a></p>
+    <p>
+      भगवद गीता में 701 श्लोक हैं, पर कुछ श्लोक ऐसे हैं जिन्हें लोग जीवन भर याद रखते हैं — कठिन समय में
+      पढ़ते हैं, दीवारों पर लिखते हैं। यहाँ {total} सबसे प्रसिद्ध श्लोक विषय के अनुसार दिए गए हैं — हर एक मूल संस्कृत,
+      हिंदी अनुवाद और एक पंक्ति के सरल अर्थ के साथ। किसी भी श्लोक पर टैप करके पूरा पेज पढ़ें।
+    </p>
+
+    {groups.map((g) => (
+      <>
+        <h2>{g.h}</h2>
+        {g.refs.map(get).map(({ ref, c, v, verse }) => (
+          <div class="fv">
+            <h3><a href={withBase(`hi/gita/${c}/${v}/`)}>भगवद गीता {ref}</a></h3>
+            <p class="fv-take">{verse.takeawayHi}</p>
+            <p class="fv-sa" lang="sa">{verse.sanskrit}</p>
+            <p class="fv-en">{verse.hi} <span class="fv-by">— {verse.hiBy}</span></p>
+          </div>
+        ))}
+      </>
+    ))}
+
+    <section class="faq">
+      <h2>आम सवाल</h2>
+      {faq.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </section>
+
+    <div class="app-cta">
+      <h3>हर सुबह एक श्लोक</h3>
+      <p>Gita Daily ऐप रोज़ एक श्लोक भेजता है और आपके पसंदीदा श्लोक सहेजता है। मुफ़्त।</p>
+      <AppCTA placement="hi-famous" size="compact" label="मुफ़्त ऐप डाउनलोड करें" />
+    </div>
+  </article>
+</Base>

@@ -67,6 +67,10 @@ Plain-language explainers, each citing specific verses:
 ${guides.map((g) => `- [${g.title}](${SITE}/guides/${g.slug})`).join('\n')}
 - [All guides](${SITE}/guides)
 
+## Full text for AI tools
+- [llms-full.txt](${SITE}/llms-full.txt): every verse in one plain-text file — Sanskrit, English translation (with translator), a plain-English takeaway and context, and the verse's URL.
+- Hindi verse pages: ${SITE}/hi/gita/{chapter}/{verse}/ · Nepali verse pages: ${SITE}/ne/gita/{chapter}/{verse}/
+
 ## About & policies
 - [Home](${SITE}/): about Gita Daily and the app.
 - [Support & FAQ](${SITE}/support): common questions about the app and reading the Gita.

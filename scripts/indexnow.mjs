@@ -33,11 +33,30 @@ if (!urls.length) {
   process.exit(0);
 }
 
-for (let i = 0; i < urls.length; i += 10000) {
-  const res = await fetch('https://api.indexnow.org/indexnow', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: HOST, key: KEY, keyLocation: `https://${HOST}/${KEY}.txt`, urlList: urls.slice(i, i + 10000) }),
-  });
-  console.log(`IndexNow: submitted ${Math.min(10000, urls.length - i)} URLs → HTTP ${res.status}`);
+// The engines check the key file on the live site. Right after a deploy the CDN can
+// still serve the old site, so wait for the key to be live, and retry on 403/429.
+const keyUrl = `https://${HOST}/${KEY}.txt`;
+for (let i = 0; i < 10; i++) {
+  const r = await fetch(keyUrl, { cache: 'no-store' }).catch(() => null);
+  if (r?.ok && (await r.text()).trim() === KEY) break;
+  console.log('IndexNow: key file not live yet; waiting 30s…');
+  await new Promise((ok) => setTimeout(ok, 30000));
 }
+
+let failed = false;
+for (let i = 0; i < urls.length; i += 10000) {
+  const body = JSON.stringify({ host: HOST, key: KEY, keyLocation: keyUrl, urlList: urls.slice(i, i + 10000) });
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const res = await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body,
+    });
+    console.log(`IndexNow: submitted ${Math.min(10000, urls.length - i)} URLs → HTTP ${res.status} (attempt ${attempt})`);
+    if (res.ok) break;
+    if (attempt === 4 || ![403, 429, 500, 502, 503].includes(res.status)) { failed = true; break; }
+    await new Promise((ok) => setTimeout(ok, attempt * 60000));
+  }
+}
+// Fail the job (shown red in Actions) without affecting the deploy, which has already finished.
+if (failed) process.exit(1);

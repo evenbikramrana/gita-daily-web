@@ -11,8 +11,10 @@ export interface Props {
   dateModified?: string;
   /** Optional FAQ — rendered on-page and as FAQPage structured data (AEO). */
   faq?: { q: string; a: string }[];
+  /** Optional search-result title (the <title> tag); the on-page H1 stays `title`. */
+  seoTitle?: string;
 }
-const { title, description, slug, datePublished, dateModified, faq } = Astro.props;
+const { title, description, slug, datePublished, dateModified, faq, seoTitle } = Astro.props;
 const hasFaq = Array.isArray(faq) && faq.length > 0;
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
@@ -63,7 +65,7 @@ if (hasFaq) {
 }
 ---
 
-<Base title={`${title} — Gita Daily`} description={description} schema={schema}>
+<Base title={seoTitle ?? `${title} — Gita Daily`} description={description} schema={schema}>
   <article class="wrap prose guide">
     <nav class="breadcrumb">
       <a href={withBase('')}>Home</a> › <a href={withBase('guides')}>Guides</a> › {title}

@@ -82,7 +82,7 @@ const schema = [
 ---
 
 <Base
-  title="Read the Bhagavad Gita in English — Free, Complete | Gita Daily"
+  title="Gita Daily: Read the Bhagavad Gita Free in English & Hindi"
   description="Read the complete Bhagavad Gita free online in clear English — all 18 chapters and 701 verses in the original Sanskrit, with context for each. Also available in Hindi and Nepali. Plus a calm, mood-led way to find a verse for how you feel, and a free Android app."
   schema={schema}
 >
@@ -318,7 +318,7 @@ const schema = [
         var title = card ? card.querySelector('.t').textContent : '';
         cont.querySelector('[data-continue-title]').textContent = 'Chapter ' + ch + ' · ' + title;
         cont.querySelector('[data-continue-bar]').style.width = Math.round((GD.chapterRead(ch) / total) * 100) + '%';
-        if (n <= total) { cont.href = cont.getAttribute('href').replace(/gita\/\d+$/, 'gita/' + ch + '/' + n); cont.querySelector('[data-continue-next]').textContent = 'Next: ' + ch + '.' + n + ' →'; }
+        if (n <= total) { cont.href = cont.getAttribute('href').replace(/gita\/\d+\/?$/, 'gita/' + ch + '/' + n + '/'); cont.querySelector('[data-continue-next]').textContent = 'Next: ' + ch + '.' + n + ' →'; }
         else cont.querySelector('[data-continue-next]').textContent = 'Chapter complete ✓';
       }
 

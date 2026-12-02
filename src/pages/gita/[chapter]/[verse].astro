@@ -47,7 +47,8 @@ const clip = (s: string, n = 155) => {
   return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).trim() + '…';
 };
 
-const title = `Bhagavad Gita ${ref}: meaning, Sanskrit & translation`;
+// The bare number ("2.47", "BG 2.47") is how most people search for a verse.
+const title = `Bhagavad Gita ${ref} Meaning (BG ${ref}) – Sanskrit & English`;
 // Lead with the takeaway — the plain-language line people are searching for.
 const description = verse.takeawayEn
   ? `Bhagavad Gita ${ref}: ${verse.takeawayEn} Read the Sanskrit with English, Hindi and Nepali translations and context.`

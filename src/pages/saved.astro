@@ -73,7 +73,7 @@ for (const c of data.chapters) {
           var v = idx[ref], parts = ref.split('.');
           var li = el('li', 'saved-item');
           li.style.setProperty('--i', Math.min(i, 12));
-          var a = el('a', 'saved-link'); a.href = root + 'gita/' + parts[0] + '/' + parts[1];
+          var a = el('a', 'saved-link'); a.href = root + 'gita/' + parts[0] + '/' + parts[1] + '/';
           a.appendChild(el('span', 'ref', 'GITA ' + ref));
           var take = (lang === 'hi' && v.th) || (lang === 'ne' && v.tn) || v.t || v.s;
           var tk = el('span', 'take' + (take !== v.t ? ' deva' : ''), take);

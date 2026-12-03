@@ -18,6 +18,6 @@ export const SUPPORT = {
   paymentPageUrl: '',
   paypalMeUrl: '',
   paypalAmounts: [3, 5, 11], // USD
-  buyMeACoffeeUrl: '',
+  buyMeACoffeeUrl: 'https://buymeacoffee.com/gitadaily',
   amounts: [21, 51, 108, 251],
 };

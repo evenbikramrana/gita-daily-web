@@ -1,0 +1,238 @@
+---
+// Free Bhagavad Gita PDF — English, Hindi and Nepali editions (public/pdf/, built by
+// scripts/pdf/). Answers the many "bhagavad gita pdf / geeta pdf in hindi" searches.
+// Free with no sign-up; after the download starts we offer an optional "pay what you feel"
+// (only when src/data/support.ts is filled in) and the app.
+import Base from '../layouts/Base.astro';
+import AppCTA from '../components/AppCTA.astro';
+import QRCode from 'qrcode';
+import { statSync } from 'node:fs';
+import { SUPPORT } from '../data/support';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+
+const size = (f: string) => {
+  try {
+    return (statSync(`public/pdf/${f}`).size / 1e6).toFixed(1) + ' MB';
+  } catch {
+    return '';
+  }
+};
+const editions = [
+  {
+    lang: 'en', file: 'bhagavad-gita-english.pdf', pages: 163, label: 'English', native: 'English',
+    title: 'The Bhagavad Gita in English',
+    inside: 'Sanskrit · Swami Sivananda’s English translation · every verse in plain words, with its meaning · chapter introductions',
+  },
+  {
+    lang: 'hi', file: 'bhagavad-gita-hindi.pdf', pages: 125, label: 'Hindi', native: 'हिंदी',
+    title: 'श्रीमद्भगवद्गीता — सरल हिंदी अर्थ सहित',
+    inside: 'मूल संस्कृत श्लोक · हर श्लोक का सरल हिंदी भाव और अर्थ · हर अध्याय का सार',
+  },
+  {
+    lang: 'ne', file: 'bhagavad-gita-nepali.pdf', pages: 165, label: 'Nepali', native: 'नेपाली',
+    title: 'श्रीमद्भगवद्गीता — नेपाली अनुवाद र अर्थसहित',
+    inside: 'मूल संस्कृत श्लोक · नेपाली अनुवाद · हरेक श्लोकको सरल भाव र अर्थ · अध्यायको सार',
+  },
+].map((e) => ({ ...e, size: size(e.file) }));
+
+const hasSupport = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl);
+const upiBase = SUPPORT.upiId
+  ? `upi://pay?pa=${encodeURIComponent(SUPPORT.upiId)}&pn=${encodeURIComponent(SUPPORT.payeeName)}&cu=INR&tn=${encodeURIComponent('Gita PDF')}`
+  : '';
+const upiQr = upiBase ? await QRCode.toString(upiBase, { type: 'svg', margin: 1, color: { dark: '#1d1a2e', light: '#ffffff' } }) : '';
+
+const faq = [
+  { q: 'Is the Bhagavad Gita PDF really free?', a: 'Yes. All three PDFs are free to download, with no sign-up. If it helps you, you can choose to contribute what you feel after downloading — it is entirely optional.' },
+  { q: 'Which translation is in the English PDF?', a: 'The English translation by Swami Sivananda (Divine Life Society), with the original Sanskrit for all 701 verses. Under each verse, Gita Daily adds a one-line plain-words summary and a short meaning, written with the help of AI.' },
+  { q: 'Is there a Bhagavad Gita PDF in Hindi?', a: 'Yes — the Hindi edition has every verse in Sanskrit with a simple Hindi summary (सरल भाव) and meaning (अर्थ), plus each chapter’s सार. The full Hindi translation by Swami Tejomayananda can be read free on gitadaily.org.' },
+  { q: 'Is there a Bhagavad Gita PDF in Nepali?', a: 'Yes — the Nepali edition has every verse in Sanskrit with a Nepali translation, a plain-words line and its meaning, all AI-assisted, plus a summary of each chapter.' },
+  { q: 'Can I print or share the PDF?', a: 'Yes, for personal and non-commercial use — print it, share it with family, study groups or a satsang. Please don’t sell it.' },
+  { q: 'Can I read the Gita without downloading?', a: 'Yes — every chapter and verse is free to read online at gitadaily.org, in English, Hindi and Nepali, and the free Gita Daily app sends one verse each morning.' },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    name: 'The Bhagavad Gita — free PDF (Gita Daily)',
+    url: `${site}/bhagavad-gita-pdf/`,
+    inLanguage: ['en', 'hi', 'ne', 'sa'],
+    bookFormat: 'https://schema.org/EBook',
+    isAccessibleForFree: true,
+    numberOfPages: 163,
+    publisher: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'Gita Daily' },
+    workExample: editions.map((e) => ({
+      '@type': 'Book', name: e.title, inLanguage: e.lang, bookFormat: 'https://schema.org/EBook',
+      encodingFormat: 'application/pdf', url: `${site}/pdf/${e.file}`, numberOfPages: e.pages,
+    })),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Base
+  title="Bhagavad Gita PDF — Free Download in English, Hindi & Nepali | Gita Daily"
+  description="Download the Bhagavad Gita (Geeta) PDF free — all 18 chapters and 701 verses in Sanskrit, in English (Swami Sivananda), Hindi (सरल अर्थ सहित) and Nepali. No sign-up."
+  schema={schema}
+>
+  <section class="wrap pdf-page">
+    <nav class="breadcrumb"><a href={withBase('')}>Home</a> › <a href={withBase('gita/')}>Read the Gita</a> › PDF</nav>
+    <span class="hand tilt pdf-hand">free, no sign-up ✿</span>
+    <h1>Bhagavad Gita PDF — <span class="scribble">free download</span></h1>
+    <p class="lead">
+      All 18 chapters and 701 verses in the original Sanskrit, in <strong>English</strong>, <strong lang="hi">हिंदी</strong>
+      and <strong lang="ne">नेपाली</strong>. Every verse comes with a line in plain words and what it means — made for
+      reading on your phone or printing at home.
+    </p>
+    <p class="lead deva" lang="hi">श्रीमद्भगवद्गीता PDF हिंदी और नेपाली में — मूल संस्कृत श्लोक, सरल अर्थ सहित, मुफ़्त डाउनलोड करें।</p>
+
+    <div class="pdf-grid">
+      {editions.map((e) => (
+        <article class="pdf-card" lang={e.lang}>
+          <div class="pdf-thumbs" aria-hidden="true">
+            <img src={withBase(`pdf/preview/${e.lang}-cover.webp`)} width="210" height="297" alt="" loading="lazy" />
+            <img src={withBase(`pdf/preview/${e.lang}-page.webp`)} width="210" height="297" alt="" loading="lazy" />
+          </div>
+          <span class="pdf-lang">{e.native}</span>
+          <h2>{e.title}</h2>
+          <p class="pdf-inside">{e.inside}</p>
+          <p class="pdf-meta">PDF · {e.pages} pages · {e.size}</p>
+          <a class="btn btn-primary pdf-dl" href={withBase(`pdf/${e.file}`)} download data-pdf={e.lang}>
+            ⤓ Download {e.label} PDF
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="pdf-read">
+      <p>Prefer to read online? Every verse is free on the site — <a href={withBase('gita/')}>read the Gita online</a> ·
+        <a href={withBase('gita/hindi/')} lang="hi">हिंदी में पढ़ें</a> ·
+        <a href={withBase('guides/bhagavad-gita-in-nepali/')} lang="ne">नेपालीमा पढ्नुहोस्</a></p>
+    </div>
+
+    <h2>What's inside</h2>
+    <ul class="pdf-list">
+      <li><strong>The complete Gita</strong> — all 18 chapters, 701 verses, in Devanagari Sanskrit.</li>
+      <li><strong>A translation you can trust</strong> — Swami Sivananda's English translation in the English edition; an AI-assisted Nepali translation in the Nepali edition.</li>
+      <li><strong>Every verse in plain words</strong> — one line to carry with you, and a short meaning, written by Gita Daily with AI assistance (see <a href={withBase('about/#ai')}>how we work</a>).</li>
+      <li><strong>An introduction to every chapter</strong> — what happens in it and why it matters.</li>
+      <li><strong>Made to print</strong> — A4, clear type, page numbers; fine on a phone too.</li>
+    </ul>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      {faq.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </section>
+  </section>
+
+  <!-- After a download starts: thank you, an optional contribution (if set up), and the app -->
+  <div class="vsheet-backdrop pdf-thanks" data-thanks hidden>
+    <div class="vsheet" role="dialog" aria-modal="true" aria-labelledby="pdf-thanks-t">
+      <div class="vsheet-grip" aria-hidden="true"></div>
+      <button class="vsheet-close" type="button" data-thanks-close aria-label="Close">×</button>
+      <p class="vsheet-ref">Your PDF is downloading 🙏</p>
+      <h2 class="vsheet-take" id="pdf-thanks-t">{hasSupport ? 'Pay what you feel — if you wish' : 'Read it a little every day'}</h2>
+
+      {hasSupport && (
+        <div class="pwyw" data-pwyw>
+          <p class="pwyw-p">The PDF is free and always will be. If it helps you, an offering of any amount keeps Gita Daily free for everyone. Completely optional.</p>
+          {upiBase && (
+            <>
+              <div class="pwyw-amounts only-mobile-pay">
+                {SUPPORT.amounts.map((a) => (
+                  <a class="pwyw-amt" href={`${upiBase}&am=${a}`} data-pay={a}>₹{a}</a>
+                ))}
+                <a class="pwyw-amt other" href={upiBase} data-pay="other">Other</a>
+              </div>
+              <div class="pwyw-qr only-desktop-pay">
+                <div class="qr" set:html={upiQr} />
+                <p>Scan with any UPI app (GPay, PhonePe, Paytm…) and enter what you wish.<br /><span class="upi-id">{SUPPORT.upiId}</span></p>
+              </div>
+            </>
+          )}
+          {SUPPORT.paymentPageUrl && (
+            <a class="btn btn-ghost pwyw-card" href={SUPPORT.paymentPageUrl} target="_blank" rel="noopener" data-pay="page">Pay by card, UPI or wallet →</a>
+          )}
+        </div>
+      )}
+
+      <div class="pdf-app">
+        <p>The <strong>Gita Daily app</strong> sends one verse each morning, keeps your streak and saves your favourites — the easiest way to actually finish the Gita.</p>
+        <AppCTA placement="pdf-download" size="compact" />
+      </div>
+      <button class="link-btn pdf-nothanks" type="button" data-thanks-close>{hasSupport ? 'No thanks, just the PDF' : 'Close'}</button>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var sheet = document.querySelector('[data-thanks]');
+      var gtag = function () { if (window.gtag) window.gtag.apply(null, arguments); };
+      function open() {
+        sheet.hidden = false;
+        requestAnimationFrame(function () { sheet.classList.add('open'); });
+        document.documentElement.style.overflow = 'hidden';
+      }
+      function close() {
+        sheet.classList.remove('open');
+        document.documentElement.style.overflow = '';
+        setTimeout(function () { sheet.hidden = true; }, 260);
+      }
+      document.querySelectorAll('[data-pdf]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          gtag('event', 'pdf_download', { language: a.getAttribute('data-pdf') });
+          setTimeout(open, 700); // let the download start first
+        });
+      });
+      sheet.querySelectorAll('[data-thanks-close]').forEach(function (b) { b.addEventListener('click', close); });
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+      sheet.querySelectorAll('[data-pay]').forEach(function (a) {
+        a.addEventListener('click', function () { gtag('event', 'pdf_support_click', { amount: a.getAttribute('data-pay') }); });
+      });
+    })();
+  </script>
+</Base>
+
+<style is:global>
+  .pdf-page { max-width: 1040px; padding: var(--s6) 0 var(--s8); }
+  .pdf-hand { display: inline-block; color: var(--accent); font-size: 1.4rem; margin-top: 8px; }
+  .pdf-page h1 { font-size: clamp(2.1rem, 5.5vw, 3.4rem); letter-spacing: -0.03em; margin: 6px 0 12px; }
+  .pdf-page .lead { max-width: 720px; color: var(--ink-soft); }
+  .pdf-page .lead.deva { font-family: var(--deva); }
+  .pdf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: var(--s6) 0 var(--s5); }
+  @media (max-width: 900px) { .pdf-grid { grid-template-columns: 1fr; } }
+  .pdf-card { display: flex; flex-direction: column; background: var(--surface); border-radius: 24px; box-shadow: var(--card-shadow); padding: 18px; }
+  .pdf-thumbs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .pdf-thumbs img { width: 50%; height: auto; aspect-ratio: 210 / 297; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.12); background: #fff; }
+  .pdf-thumbs img + img { transform: rotate(2deg); }
+  .pdf-lang { align-self: flex-start; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); background: var(--chip); padding: 4px 10px; border-radius: 999px; }
+  .pdf-card h2 { font-size: 1.2rem; margin: 10px 0 6px; line-height: 1.3; }
+  .pdf-card[lang='hi'] h2, .pdf-card[lang='ne'] h2, .pdf-card[lang='hi'] .pdf-inside, .pdf-card[lang='ne'] .pdf-inside { font-family: var(--deva); }
+  .pdf-inside { font-size: 0.88rem; color: var(--ink-soft); margin: 0 0 8px; flex: 1; }
+  .pdf-meta { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
+  .pdf-dl { justify-content: center; }
+  .pdf-read { background: var(--accent-soft); border-radius: 18px; padding: 14px 18px; margin-bottom: var(--s6); }
+  .pdf-read p { margin: 0; }
+  .pdf-list { padding-left: 1.2em; max-width: 760px; }
+  .pdf-list li { margin: 8px 0; }
+  .pwyw-p { color: var(--ink-soft); margin: 0 0 14px; }
+  .pwyw-amounts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pwyw-amt { flex: 1 1 64px; text-align: center; padding: 12px 0; border-radius: 14px; background: var(--paper); border: 1.5px solid var(--line); font-family: var(--display); font-weight: 700; color: var(--ink); text-decoration: none; }
+  .pwyw-amt:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .pwyw-qr { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .pwyw-qr .qr { width: 132px; flex: none; background: #fff; border-radius: 12px; padding: 6px; }
+  .pwyw-qr .qr svg { width: 100%; height: auto; display: block; }
+  .pwyw-qr p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+  .upi-id { font-weight: 700; color: var(--ink); }
+  .pwyw-card { margin-bottom: 8px; }
+  html:not([data-os='desktop']) .only-desktop-pay { display: none; }
+  html[data-os='desktop'] .only-mobile-pay { display: none; }
+  .pdf-app { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pdf-app p { color: var(--ink-soft); margin: 0 0 12px; font-size: 0.92rem; }
+  html[data-os='ios'] .pdf-app { display: none; }
+  .pdf-nothanks { display: block; margin: 14px auto 0; color: var(--muted); }
+</style>

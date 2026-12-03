@@ -993,3 +993,7 @@ html.is-pwa .site-header { padding-top: env(safe-area-inset-top); }
 @media (prefers-reduced-motion: reduce) { .vsheet, .vsheet-backdrop { transition: none; } }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
 .link-btn:hover { text-decoration: underline; }
+.site-footer .footer-bmc { background: #ffdd00; color: #0d0c22 !important; padding: 4px 12px; border-radius: 999px; font-weight: 700; }
+.site-footer .footer-bmc:hover { background: #ffe433; text-decoration: none; }
+.site-footer .nav { flex-wrap: wrap; row-gap: 10px; }
+.site-footer .nav a { white-space: nowrap; }

@@ -16,7 +16,7 @@ export const SUPPORT = {
   upiId: '8327207836@yescred',
   payeeName: 'Gita Daily',
   paymentPageUrl: '',
-  paypalMeUrl: '',
+  paypalMeUrl: 'https://paypal.me/bikramrana49',
   paypalAmounts: [3, 5, 11], // USD
   buyMeACoffeeUrl: 'https://buymeacoffee.com/gitadaily',
   amounts: [21, 51, 108, 251],

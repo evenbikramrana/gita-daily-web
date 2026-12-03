@@ -10,7 +10,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/saved') && !page.includes('/account'),
+      filter: (page) => !/\/(saved|account|offline)\//.test(page),
       // <lastmod> = the last commit that changed the page's own sources (needs full git history in CI).
       serialize(item) {
         const d = lastCommitDate(sourcesFor(new URL(item.url).pathname));

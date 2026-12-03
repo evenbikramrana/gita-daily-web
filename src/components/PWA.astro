@@ -1,0 +1,96 @@
+---
+// Installable web app (PWA): registers the service worker, and offers installing the site
+// only where the native app isn't the better choice:
+//  - Android: nothing new — the manifest points Chrome at the Play Store app instead
+//    (prefer_related_applications), and the existing app banner stays.
+//  - iPhone/iPad: there's no iOS app yet, so after a little reading Safari users get a
+//    one-time tip to "Add to Home Screen" (and after tapping an iOS "tell us" button).
+//  - Computers: an "Install" option appears in the footer when the browser supports it.
+// GA events: pwa_installed, pwa_launch, pwa_ios_tip_shown, pwa_install_click.
+---
+
+<div class="ios-tip" data-ios-tip hidden role="dialog" aria-labelledby="ios-tip-t">
+  <button class="ios-tip-x" type="button" data-ios-tip-close aria-label="Close">×</button>
+  <img src="/icons/apple-touch-icon.png" width="44" height="44" alt="" />
+  <div>
+    <p class="ios-tip-t" id="ios-tip-t">Put Gita Daily on your Home Screen</p>
+    <p class="ios-tip-s">
+      Tap <svg viewBox="0 0 24 24" width="16" height="16" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>Share</strong>, then <strong>Add to Home Screen</strong>. It opens like an app — and verses you've read work offline.
+    </p>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var gtag = function () { if (window.gtag) window.gtag.apply(null, arguments); };
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (standalone) {
+      document.documentElement.classList.add('is-pwa');
+      try { if (!sessionStorage.getItem('pwa_l')) { sessionStorage.setItem('pwa_l', '1'); gtag('event', 'pwa_launch'); } } catch (e) {}
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    }
+
+    // Computers: offer "Install" when the browser allows it.
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      if (document.documentElement.getAttribute('data-os') !== 'desktop') return; // phones: the Play app
+      deferred = e;
+      document.querySelectorAll('[data-pwa-install]').forEach(function (b) { b.hidden = false; });
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-pwa-install]');
+      if (!b || !deferred) return;
+      gtag('event', 'pwa_install_click');
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; b.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function () { gtag('event', 'pwa_installed'); });
+
+    // iPhone/iPad in Safari: a one-time Add-to-Home-Screen tip.
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    var isSafari = isIOS && !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
+    var tip = document.querySelector('[data-ios-tip]');
+    if (!isSafari || standalone || !tip) return;
+    var KEY = 'gd_ios_tip';
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    st.views = (st.views || 0) + 1;
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    function show(why) {
+      if (st.closedAt && Date.now() - st.closedAt < 30 * 864e5) return;
+      tip.hidden = false;
+      requestAnimationFrame(function () { tip.classList.add('in'); });
+      gtag('event', 'pwa_ios_tip_shown', { reason: why });
+    }
+    tip.querySelector('[data-ios-tip-close]').addEventListener('click', function () {
+      tip.classList.remove('in');
+      setTimeout(function () { tip.hidden = true; }, 250);
+      st.closedAt = Date.now();
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    });
+    // After the third page, or right after tapping an iPhone "tell us" button.
+    if (st.views >= 3) setTimeout(function () { show('views'); }, 4000);
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a.ios-interest')) setTimeout(function () { show('ios_interest'); }, 600);
+    });
+  })();
+</script>
+
+<style is:global>
+  .ios-tip { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 80; display: flex; gap: 12px; align-items: flex-start; padding: 16px 44px 16px 16px; border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 14px 44px rgba(0, 0, 0, 0.22); transform: translateY(140%); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ios-tip[hidden] { display: none; }
+  .ios-tip.in { transform: none; }
+  .ios-tip img { border-radius: 11px; flex: none; }
+  .ios-tip-t { font-family: var(--display); font-weight: 700; margin: 0 0 4px; }
+  .ios-tip-s { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--ink-soft); }
+  .ios-tip-s svg { vertical-align: -3px; color: #0a84ff; }
+  .ios-tip-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--chip); color: var(--ink); font-size: 1.2rem; cursor: pointer; }
+  /* Installed: no "get the app" nags inside the installed web app on computers/iPhone */
+  html.is-pwa .app-banner { display: none !important; }
+</style>

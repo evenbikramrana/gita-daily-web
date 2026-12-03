@@ -1,0 +1,53 @@
+---
+// Shown by the service worker when you're offline and open a page you haven't read before.
+// Lists the pages this device has saved, so there's always somewhere to go.
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="You're offline — Gita Daily" description="You're offline. Pages you've already read on Gita Daily are still here." noindex>
+  <section class="wrap offline-page">
+    <span class="hand tilt" style="font-size: 1.5rem; color: var(--accent)">no signal, no problem ✿</span>
+    <h1>You're offline</h1>
+    <p class="lead">This page isn't saved on your device yet. These are — read on:</p>
+    <ul class="off-list" data-offline-list><li class="muted">Looking…</li></ul>
+    <p class="muted small">Tip: on any chapter page, tap <strong>Save chapter for offline</strong> to keep all its verses on this device.</p>
+  </section>
+  <script is:inline>
+    (function () {
+      var ul = document.querySelector('[data-offline-list]');
+      if (!('caches' in window)) { ul.innerHTML = '<li><a href="/">Home</a></li>'; return; }
+      caches.keys().then(function (keys) {
+        var pages = keys.filter(function (k) { return k.indexOf('gd-pages') === 0; });
+        return Promise.all(pages.map(function (k) { return caches.open(k).then(function (c) { return c.keys(); }); }));
+      }).then(function (lists) {
+        var seen = {}, items = [];
+        [].concat.apply([], lists || []).forEach(function (req) {
+          var u = new URL(req.url);
+          if (seen[u.pathname] || /offline|account/.test(u.pathname) || /\.\w+$/.test(u.pathname)) return;
+          seen[u.pathname] = 1;
+          var m = u.pathname.match(/^\/(?:(hi|ne)\/)?gita\/(\d+)(?:\/(\d+))?\/?$/);
+          var label = m ? (m[3] ? 'Gita ' + m[2] + '.' + m[3] : 'Chapter ' + m[2]) + (m[1] ? ' (' + (m[1] === 'hi' ? 'हिंदी' : 'नेपाली') + ')' : '')
+            : ({ '/': 'Home', '/gita/': 'Read the Gita', '/saved/': 'Saved verses' })[u.pathname] || u.pathname.replace(/^\/|\/$/g, '').replace(/[-/]/g, ' ');
+          items.push({ href: u.pathname, label: label, sort: m ? +m[2] * 1000 + +(m[3] || 0) : -1 });
+        });
+        items.sort(function (a, b) { return a.sort - b.sort; });
+        ul.textContent = '';
+        items.forEach(function (it) {
+          var li = document.createElement('li'), a = document.createElement('a');
+          a.href = it.href; a.textContent = it.label; li.appendChild(a); ul.appendChild(li);
+        });
+        if (!items.length) ul.innerHTML = '<li class="muted">Nothing saved yet — once you’re back online, the pages you read are kept here.</li>';
+      });
+    })();
+  </script>
+</Base>
+
+<style>
+  .offline-page { max-width: 640px; padding: var(--s7) 0 var(--s8); }
+  .offline-page h1 { margin: 6px 0 8px; }
+  .off-list { columns: 2; padding-left: 1.2em; margin: var(--s4) 0 var(--s5); }
+  .off-list li { margin: 6px 0; text-transform: capitalize; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.88rem; }
+  @media (max-width: 560px) { .off-list { columns: 1; } }
+</style>

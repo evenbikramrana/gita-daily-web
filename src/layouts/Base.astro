@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import { playUrl } from '../config';
 import Analytics from '../components/Analytics.astro';
 import Progress from '../components/Progress.astro';
+import PWA from '../components/PWA.astro';
 import Motion from '../components/Motion.astro';
 
 export interface Props {
@@ -72,7 +73,14 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
     <link rel="canonical" href={canonical} />
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#E5731F" />
+    <link rel="manifest" href={withBase('manifest.webmanifest')} />
+    <link rel="apple-touch-icon" href={withBase('icons/apple-touch-icon.png')} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Gita Daily" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#fff8ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0b10" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Brand fonts (same as the app): Bricolage Grotesque + Noto Serif Devanagari.
@@ -142,6 +150,15 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
             <a class="account-link" href={withBase('account/')} data-account-link rel="nofollow">
               <span class="dot" aria-hidden="true"></span><span data-account-label>Sign in</span>
             </a>
+            {/* Only in the full-screen phone menu */}
+            <div class="nav-extra">
+              <a class="btn btn-primary nav-app" data-cta href="https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=gitadaily.org&utm_medium=website&utm_campaign=menu" target="_blank" rel="noopener"><span class="go">Get the free app</span></a>
+              <div class="nav-langs">
+                <a href={withBase('gita/hindi/')} lang="hi">हिंदी में पढ़ें</a>
+                <a href={withBase('guides/bhagavad-gita-in-nepali/')} lang="ne">नेपालीमा पढ्नुहोस्</a>
+              </div>
+              <p class="nav-word" lang="sa">श्रीमद्भगवद्गीता</p>
+            </div>
           </nav>
           <button class="icon-btn theme-toggle" type="button" aria-label="Switch light or dark theme">
             <Icon name="sun" size={20} class="i-light" />
@@ -186,9 +203,11 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
           <a href={withBase('about')}>About</a>
           <a href={withBase('privacy')}>Privacy</a>
           <a href={withBase('support')}>Support</a>
+          <button class="pwa-install" type="button" data-pwa-install hidden>⤓ Install web app</button>
         </nav>
       </div>
     </footer>
+    <PWA />
 
     <script is:inline>
       (function () {
@@ -211,15 +230,26 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
         var mb = document.querySelector('.menu-btn');
         var nav = document.getElementById('site-nav');
         if (mb && nav) {
-          mb.addEventListener('click', function () {
-            var open = nav.classList.toggle('open');
+          // Full-screen menu on phones: locks page scroll, closes on a link, Escape or back.
+          function setMenu(open) {
+            nav.classList.toggle('open', open);
+            document.documentElement.classList.toggle('menu-open', open);
             mb.setAttribute('aria-expanded', String(open));
-          });
+            if (open) { var first = nav.querySelector('a'); if (first) first.focus({ preventScroll: true }); }
+          }
+          mb.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
           nav.addEventListener('click', function (e) {
-            if (e.target.tagName === 'A') {
-              nav.classList.remove('open');
-              mb.setAttribute('aria-expanded', 'false');
-            }
+            if (e.target.closest && e.target.closest('a')) setMenu(false);
+          });
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); mb.focus(); }
+          });
+          window.addEventListener('resize', function () { if (window.innerWidth >= 760 && nav.classList.contains('open')) setMenu(false); });
+          // Mark the current section
+          var here = location.pathname;
+          nav.querySelectorAll(':scope > a').forEach(function (a) {
+            var p = new URL(a.href).pathname;
+            if (p === '/' ? here === '/' : here.indexOf(p.replace(/\/$/, '')) === 0) a.setAttribute('aria-current', 'page');
           });
         }
 

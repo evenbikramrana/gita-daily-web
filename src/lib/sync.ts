@@ -242,6 +242,24 @@ function makeAccount() {
       } catch {}
     },
     syncNow: () => schedule(0),
+    /** Call the app's backend as the signed-in user (e.g. GET /auth/me). */
+    async api(path: string, init: RequestInit = {}) {
+      const c = await sb();
+      const { data } = await c.auth.getSession();
+      if (!data.session) throw new Error('Not signed in');
+      const res = await fetch(`${API}${path}`, {
+        ...init,
+        headers: { 'Content-Type': 'application/json', ...(init.headers || {}), Authorization: `Bearer ${data.session.access_token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    },
+    /** Permanently delete the account and everything stored with it (same as in the app). */
+    async deleteAccount() {
+      await this.api('/auth/me', { method: 'DELETE' });
+      await this.signOut();
+    },
   };
 }
 

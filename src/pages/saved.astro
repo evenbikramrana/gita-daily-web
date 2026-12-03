@@ -29,25 +29,50 @@ for (const c of data.chapters) {
   noindex
 >
   <section class="saved-page">
-    <div class="wrap">
+    <div class="wrap journal-wrap">
       <nav class="breadcrumb"><a href={withBase('')}>Home</a> › Saved</nav>
-      <span class="hand tilt" style="font-size: 1.6rem; color: var(--accent)">your little collection ✿</span>
-      <h1>Saved <span class="scribble">verses</span></h1>
-      <p class="saved-sub">
-        <span data-sync-note>Kept on this device only — <a href={withBase('account/')}>sign in to sync with the app</a>.</span>
-        <span data-saved-count></span>
+      <h1>Saved verses</h1>
+      <p class="j-count" data-saved-count></p>
+      <p class="j-sync" data-sync-note>
+        Kept in this browser — <a href={withBase('account/')}>sign in to keep them in the app too</a>.
       </p>
 
-      <div class="saved-empty" data-saved-empty hidden>
-        <p class="t">Nothing saved yet.</p>
-        <p>Tap <strong>♡ Save</strong> on any verse to keep it here.</p>
-        <a class="btn btn-primary" href={withBase('gita/2/47')}>Start with Gita 2.47</a>
+      <div class="j-empty" data-saved-empty hidden>
+        <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" fill="var(--accent-soft)" />
+          <path d="M60 92 C40 70 34 50 26 54 C30 74 44 86 60 92 Z" fill="var(--teal)" opacity=".75" />
+          <path d="M60 92 C80 70 86 50 94 54 C90 74 76 86 60 92 Z" fill="var(--teal)" opacity=".75" />
+          <path d="M60 92 C50 66 52 40 60 30 C68 40 70 66 60 92 Z" fill="var(--accent)" />
+        </svg>
+        <p class="t">Nothing saved yet</p>
+        <p>Tap the heart on any verse and it will rest here.</p>
+        <a class="btn btn-primary" href={withBase('gita/2/47/')}>Start with Gita 2.47</a>
       </div>
 
-      <ul class="saved-list" data-saved-list></ul>
-      <noscript><p>Turn on JavaScript to see the verses saved on this device.</p></noscript>
+      <div class="journal" data-saved-list></div>
+      <noscript><p>Turn on JavaScript to see the verses you've saved.</p></noscript>
     </div>
   </section>
+
+  <!-- Verse sheet: tap an entry to see it whole, like the app -->
+  <div class="vsheet-backdrop" data-sheet hidden>
+    <div class="vsheet" role="dialog" aria-modal="true" aria-labelledby="vsheet-ref">
+      <div class="vsheet-grip" aria-hidden="true"></div>
+      <p class="vsheet-ref" id="vsheet-ref" data-sheet-ref></p>
+      <p class="vsheet-take" data-sheet-take></p>
+      <p class="vsheet-sa" lang="sa" data-sheet-sa></p>
+      <p class="vsheet-mean" data-sheet-mean></p>
+      <p class="vsheet-by" data-sheet-by></p>
+      <div class="vsheet-actions">
+        <a class="btn btn-primary" data-sheet-open href="#">Open full verse →</a>
+        <button class="btn btn-ghost vsheet-heart" type="button" data-sheet-remove aria-label="Remove from saved">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+          Saved
+        </button>
+      </div>
+      <button class="vsheet-close" type="button" data-sheet-close aria-label="Close">×</button>
+    </div>
+  </div>
 
   <script type="application/json" id="verse-index" set:html={JSON.stringify(index)} />
   <script is:inline define:vars={{ root: withBase('') }}>
@@ -58,6 +83,19 @@ for (const c of data.chapters) {
       try { idx = JSON.parse(document.getElementById('verse-index').textContent); } catch (e) {}
       var lang = 'en';
       try { lang = localStorage.getItem('gita_lang') || 'en'; } catch (e) {}
+      var deva = lang === 'hi' || lang === 'ne';
+      var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY = 864e5;
+
+      // Chapter files with the meanings, fetched only for chapters that have saves.
+      var chapters = {};
+      function chapter(n) {
+        if (!chapters[n]) chapters[n] = fetch(root + 'data/ch/' + n + '.json').then(function (r) { return r.json(); }).catch(function () { return null; });
+        return chapters[n];
+      }
+      function meaningOf(c, v) {
+        return (lang === 'hi' && c.hi) || (lang === 'ne' && c.ne) || c.en || '';
+      }
+      function clean(t) { return String(t || '').replace(/\s*\n\s*/g, ' ').trim(); }
 
       function el(tag, cls, text) {
         var e = document.createElement(tag);
@@ -65,42 +103,98 @@ for (const c of data.chapters) {
         if (text != null) e.textContent = text;
         return e;
       }
+
       function paint() {
         var saved = GD ? GD.state().saved : {};
         var refs = Object.keys(saved).filter(function (r) { return idx[r]; })
           .sort(function (a, b) { return saved[b] - saved[a]; });
         list.textContent = '';
         empty.hidden = refs.length > 0;
-        count.textContent = refs.length ? refs.length + (refs.length === 1 ? ' verse.' : ' verses.') : '';
-        refs.forEach(function (ref, i) {
-          var v = idx[ref], parts = ref.split('.');
-          var li = el('li', 'saved-item');
-          li.style.setProperty('--i', Math.min(i, 12));
-          var a = el('a', 'saved-link'); a.href = root + 'gita/' + parts[0] + '/' + parts[1] + '/';
-          a.appendChild(el('span', 'ref', 'GITA ' + ref));
-          var take = (lang === 'hi' && v.th) || (lang === 'ne' && v.tn) || v.t || v.s;
-          var tk = el('span', 'take' + (take !== v.t ? ' deva' : ''), take);
-          a.appendChild(tk);
-          a.appendChild(el('span', 'sa', v.s));
-          a.appendChild(el('span', 'meta', v.ch + ' · saved ' + new Date(saved[ref]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })));
-          li.appendChild(a);
-          var rm = el('button', 'chip-btn rm', 'Remove');
-          rm.type = 'button';
-          rm.setAttribute('aria-label', 'Remove Gita ' + ref + ' from saved');
-          rm.addEventListener('click', function () {
-            li.classList.add('leaving');
-            setTimeout(function () { GD.toggleSave(ref); }, 220);
+        count.textContent = refs.length ? refs.length + (refs.length === 1 ? ' verse kept' : ' verses kept') : '';
+        var now = Date.now(), groups = [['This week', []], ['This month', []], ['Earlier', []]];
+        refs.forEach(function (r) {
+          var age = now - saved[r];
+          groups[age < 7 * DAY ? 0 : age < 31 * DAY ? 1 : 2][1].push(r);
+        });
+        var gi = 0;
+        groups.forEach(function (g) {
+          if (!g[1].length) return;
+          var sec = el('section', 'j-group');
+          sec.style.setProperty('--g', gi++);
+          sec.appendChild(el('h2', 'j-title', g[0]));
+          g[1].forEach(function (ref, i) {
+            var v = idx[ref], d = new Date(saved[ref]);
+            var row = el('button', 'j-entry');
+            row.type = 'button';
+            row.setAttribute('aria-label', 'Bhagavad Gita ' + ref);
+            var dc = el('span', 'j-date');
+            dc.appendChild(el('span', 'j-day', String(d.getDate())));
+            dc.appendChild(el('span', 'j-mon', MONTHS[d.getMonth()]));
+            if (i < g[1].length - 1) dc.appendChild(el('span', 'j-thread'));
+            row.appendChild(dc);
+            var body = el('span', 'j-body');
+            body.appendChild(el('span', 'j-ref', 'Bhagavad Gita ' + ref));
+            var take = (lang === 'hi' && v.th) || (lang === 'ne' && v.tn) || v.t || v.s;
+            body.appendChild(el('span', 'j-line' + (deva && take !== v.t ? ' deva' : ''), take));
+            var mean = el('span', 'j-mean' + (deva ? ' deva' : ''));
+            body.appendChild(mean);
+            row.appendChild(body);
+            var parts = ref.split('.');
+            chapter(parts[0]).then(function (c) { if (c && c.v[parts[1]]) mean.textContent = clean(meaningOf(c.v[parts[1]])); });
+            row.addEventListener('click', function () { openSheet(ref); });
+            sec.appendChild(row);
           });
-          li.appendChild(rm);
-          list.appendChild(li);
+          list.appendChild(sec);
         });
       }
+
+      // ---- verse sheet ----
+      var sheet = document.querySelector('[data-sheet]'), current = null, lastFocus = null;
+      function q(s) { return sheet.querySelector(s); }
+      function openSheet(ref) {
+        current = ref; lastFocus = document.activeElement;
+        var v = idx[ref], parts = ref.split('.');
+        q('[data-sheet-ref]').textContent = 'Bhagavad Gita ' + ref + ' · ' + v.ch;
+        q('[data-sheet-take]').textContent = (lang === 'hi' && v.th) || (lang === 'ne' && v.tn) || v.t;
+        q('[data-sheet-take]').classList.toggle('deva', deva);
+        q('[data-sheet-sa]').textContent = v.s;
+        q('[data-sheet-mean]').textContent = '';
+        q('[data-sheet-by]').textContent = '';
+        q('[data-sheet-open]').href = root + (lang === 'hi' || lang === 'ne' ? lang + '/' : '') + 'gita/' + parts[0] + '/' + parts[1] + '/';
+        chapter(parts[0]).then(function (c) {
+          var x = c && c.v[parts[1]];
+          if (!x || current !== ref) return;
+          q('[data-sheet-sa]').textContent = x.sa;
+          q('[data-sheet-mean]').textContent = clean(meaningOf(x));
+          q('[data-sheet-mean]').classList.toggle('deva', deva);
+          q('[data-sheet-by]').textContent = lang === 'en' && x.enBy ? '— ' + x.enBy : '';
+        });
+        sheet.hidden = false;
+        requestAnimationFrame(function () { sheet.classList.add('open'); });
+        document.documentElement.style.overflow = 'hidden';
+        q('[data-sheet-close]').focus();
+      }
+      function closeSheet() {
+        sheet.classList.remove('open');
+        document.documentElement.style.overflow = '';
+        setTimeout(function () { sheet.hidden = true; }, 260);
+        if (lastFocus) lastFocus.focus();
+        current = null;
+      }
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+      q('[data-sheet-close]').addEventListener('click', closeSheet);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+      q('[data-sheet-remove]').addEventListener('click', function () {
+        var ref = current; closeSheet();
+        if (ref && GD) setTimeout(function () { GD.toggleSave(ref); }, 200);
+      });
+
       paint();
       if (GD) GD.onChange(paint);
       // Signed in: say where these come from.
       function syncNote() {
         var n = document.querySelector('[data-sync-note]');
-        if (n && GD && GD.state().server) n.textContent = 'Synced with your Gita Daily app account.';
+        if (n && GD && GD.state().server) n.textContent = '✓ Synced with your Gita Daily app account';
       }
       syncNote();
       if (GD) GD.onChange(syncNote);
@@ -109,26 +203,58 @@ for (const c of data.chapters) {
 </Base>
 
 <style is:global>
+  /* Saved — the app's journal: saves grouped by when they were kept, a date column
+     joined by a faint thread, the reference in teal, the line to carry, its meaning. */
   .saved-page { padding: var(--s6) 0 var(--s8); }
-  .saved-page h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); margin: 8px 0 6px; letter-spacing: -0.04em; }
-  .saved-sub { color: var(--muted); margin: 0 0 var(--s6); }
-  .saved-empty { background: var(--surface); border-radius: 28px; box-shadow: var(--card-shadow); padding: 32px; max-width: 560px; }
-  .saved-empty[hidden] { display: none; }
-  .saved-empty .t { font-family: var(--display); font-weight: 800; font-size: 1.4rem; margin: 0 0 6px; }
-  .saved-empty p { margin: 0 0 var(--s4); color: var(--ink-soft); }
-  .saved-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
-  .saved-item { position: relative; background: var(--surface); border-radius: 24px; box-shadow: var(--card-shadow); animation: gd-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 50ms); transition: opacity 0.22s ease, transform 0.22s ease; }
-  .saved-item.leaving { opacity: 0; transform: scale(0.94); }
-  .saved-link { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px 64px; color: var(--ink); border-radius: 24px; transition: transform 0.25s var(--ease-spring); }
-  .saved-link:hover { text-decoration: none; transform: translateY(-3px); }
-  .saved-link .ref { font-family: var(--display); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.08em; color: var(--accent); }
-  .saved-link .take { font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; }
-  .saved-link .take.deva { font-family: var(--deva); font-weight: 600; line-height: 1.6; }
-  .saved-link .sa { font-family: var(--deva); color: var(--muted); font-size: 0.98rem; }
-  .saved-link .meta { font-size: 0.85rem; color: var(--muted); }
-  .saved-item .rm { position: absolute; left: 24px; bottom: 18px; padding: 7px 14px; font-size: 0.85rem; }
-  @media (prefers-reduced-motion: reduce) {
-    .saved-item { animation: none; transition: none; }
-    .saved-link:hover { transform: none; }
+  .journal-wrap { max-width: 680px; }
+  .saved-page h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 8px 0 4px; letter-spacing: -0.03em; }
+  .j-count { font-size: 0.9rem; font-weight: 600; color: var(--muted); margin: 0; min-height: 1.2em; }
+  .j-sync { font-size: 0.85rem; color: var(--muted); margin: 4px 0 var(--s4); }
+  .j-sync a { color: var(--accent); }
+  .j-group { animation: gd-card-in 0.4s ease both; animation-delay: calc(var(--g) * 60ms); }
+  .j-title { font-family: var(--sans); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); margin: 28px 0 4px; }
+  .j-entry { display: flex; gap: 16px; width: 100%; padding: 14px 0; background: none; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; border-radius: 12px; transition: opacity .15s; }
+  .j-entry:hover .j-line { color: var(--accent); }
+  .j-entry:active { opacity: 0.6; }
+  .j-date { position: relative; width: 40px; flex: none; display: flex; flex-direction: column; align-items: center; }
+  .j-day { font-family: var(--display); font-weight: 600; font-size: 1.25rem; line-height: 1.5rem; color: var(--ink); }
+  .j-mon { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .j-thread { position: absolute; top: 48px; bottom: -22px; width: 2px; background: var(--line); border-radius: 2px; }
+  .j-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .j-ref { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; color: var(--teal); }
+  .j-line { font-family: var(--display); font-weight: 600; font-size: 1.08rem; line-height: 1.45; color: var(--ink); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: color .15s; }
+  .j-line.deva { font-family: var(--deva); font-size: 1rem; line-height: 1.75; }
+  .j-mean { font-size: 0.86rem; line-height: 1.55; color: var(--muted); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 1.3em; }
+  .j-mean.deva { font-family: var(--deva); font-size: 0.82rem; line-height: 1.75; }
+  .j-mean:empty { min-height: 0; }
+
+  .j-empty { text-align: center; padding: var(--s7) var(--s4); max-width: 420px; margin: 0 auto; }
+  .j-empty[hidden] { display: none; }
+  .j-empty .t { font-family: var(--display); font-weight: 700; font-size: 1.35rem; margin: 14px 0 6px; }
+  .j-empty p { color: var(--muted); margin: 0 0 var(--s5); }
+
+  /* Verse sheet (bottom sheet on phones, centred card on wide screens) */
+  .vsheet-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(15, 12, 20, 0); display: flex; align-items: flex-end; justify-content: center; transition: background .25s ease; }
+  .vsheet-backdrop[hidden] { display: none; }
+  .vsheet-backdrop.open { background: rgba(15, 12, 20, 0.45); }
+  .vsheet { position: relative; width: min(640px, 100%); max-height: 86vh; overflow-y: auto; background: var(--surface); border-radius: 28px 28px 0 0; padding: 14px 24px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.18); transform: translateY(100%); transition: transform .3s cubic-bezier(.22,1,.36,1); }
+  .vsheet-backdrop.open .vsheet { transform: none; }
+  @media (min-width: 760px) {
+    .vsheet-backdrop { align-items: center; }
+    .vsheet { border-radius: 28px; transform: translateY(24px) scale(.98); opacity: 0; transition: transform .3s cubic-bezier(.22,1,.36,1), opacity .2s; }
+    .vsheet-backdrop.open .vsheet { opacity: 1; }
+    .vsheet-grip { display: none; }
   }
+  .vsheet-grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 16px; }
+  .vsheet-ref { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em; color: var(--teal); margin: 0 0 8px; padding-right: 40px; }
+  .vsheet-take { color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.4rem; line-height: 1.35; margin: 0 0 16px; }
+  .vsheet-take.deva { font-family: var(--deva); font-size: 1.2rem; line-height: 1.7; }
+  .vsheet-sa { font-family: var(--deva); white-space: pre-line; color: var(--ink-soft); background: var(--paper); border-radius: 16px; padding: 14px 16px; line-height: 1.8; margin: 0 0 14px; }
+  .vsheet-mean { color: var(--ink-soft); line-height: 1.65; margin: 0; }
+  .vsheet-mean.deva { font-family: var(--deva); line-height: 1.85; }
+  .vsheet-by { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; min-height: 1em; }
+  .vsheet-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .vsheet-heart { color: #c2364a; gap: 8px; }
+  .vsheet-close { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--paper); color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .vsheet, .vsheet-backdrop { transition: none; } .j-group { animation: none; } }
 </style>

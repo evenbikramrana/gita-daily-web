@@ -88,6 +88,7 @@ const schema = [
         <button type="button" data-set-lang="hi" aria-pressed="false">हिन्दी</button>
         <button type="button" data-set-lang="ne" aria-pressed="false">नेपाली</button>
       </div>
+      <button class="chip-btn save-offline" type="button" data-save-offline hidden>⤓ Save chapter for offline</button>
       <p class="lang-pages">Also as its own page: <a href={withBase(`hi/${cPath}`)} hreflang="hi" lang="hi">अध्याय {chapter.number} हिंदी में</a> · <a href={withBase(`ne/${cPath}`)} hreflang="ne" lang="ne">अध्याय {chapter.number} नेपालीमा</a></p>
     </div>
 
@@ -230,6 +231,44 @@ const schema = [
       }
       paint();
       GD.onChange(paint);
+    })();
+  </script>
+  <script is:inline>
+    // "Save chapter for offline": ask the service worker to keep this chapter and all its verse pages.
+    (function () {
+      var btn = document.querySelector('[data-save-offline]');
+      if (!btn || !('serviceWorker' in navigator)) return;
+      var KEY = 'gd_offline_chapters', ch = location.pathname.split('/')[2];
+      var done = {};
+      try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+      navigator.serviceWorker.ready.then(function () {
+        btn.hidden = false;
+        if (done[ch]) btn.textContent = '✓ Saved for offline';
+      });
+      btn.addEventListener('click', function () {
+        var sw = navigator.serviceWorker.controller;
+        if (!sw) { btn.textContent = 'Reload the page once, then try again'; return; }
+        var urls = [location.pathname];
+        document.querySelectorAll('a[href]').forEach(function (a) {
+          var u = new URL(a.href, location.href);
+          if (u.origin === location.origin && new RegExp('^/gita/' + ch + '/\\d+/?$').test(u.pathname) && urls.indexOf(u.pathname) < 0) urls.push(u.pathname);
+        });
+        var id = 'ch' + ch + Date.now();
+        btn.disabled = true; btn.textContent = 'Saving…';
+        navigator.serviceWorker.addEventListener('message', function onMsg(e) {
+          var d = e.data || {};
+          if (d.type !== 'cache-progress' || d.id !== id) return;
+          btn.textContent = 'Saving ' + d.done + ' / ' + d.total + '…';
+          if (d.done >= d.total) {
+            btn.textContent = '✓ Saved for offline'; btn.disabled = false;
+            done[ch] = Date.now();
+            try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (err) {}
+            navigator.serviceWorker.removeEventListener('message', onMsg);
+            if (window.gtag) window.gtag('event', 'chapter_saved_offline', { chapter: ch });
+          }
+        });
+        sw.postMessage({ type: 'cache-urls', urls: urls, id: id });
+      });
     })();
   </script>
 </Base>

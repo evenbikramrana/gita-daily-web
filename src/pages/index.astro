@@ -101,7 +101,25 @@ const schema = [
           <a class="btn btn-ghost" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें</a>
         </div>
         {/* Seasonal: remove after Gita Jayanti (20 Dec 2026). */}
-        <a class="season-pill" href={withBase('guides/gita-jayanti/')}>🪔 Gita Jayanti is Sun 20 Dec — read all 18 chapters in 18 days →</a>
+        <a class="season-pill" data-jayanti href={withBase('guides/gita-jayanti/')}>🪔 Gita Jayanti is Sun 20 Dec — read all 18 chapters in 18 days →</a>
+        <script is:inline>
+          // The pill follows the 18-day plan (3–20 Dec 2026): a countdown and today's chapter,
+          // "today is Gita Jayanti" on the day, and it disappears afterwards.
+          (function () {
+            var a = document.querySelector('[data-jayanti]');
+            if (!a) return;
+            var now = new Date(), d0 = new Date(2026, 11, 3), jd = new Date(2026, 11, 20);
+            var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var day = Math.round((today - d0) / 864e5) + 1; // 1..18 during the plan
+            var left = Math.round((jd - today) / 864e5);
+            if (left < 0) { a.remove(); return; }
+            if (left === 0) { a.textContent = '🪔 Today is Gita Jayanti — read Chapter 18 →'; a.href = '/gita/18/'; return; }
+            if (day >= 1) {
+              a.textContent = '🪔 ' + left + (left === 1 ? ' day' : ' days') + ' to Gita Jayanti · Day ' + day + ' of 18: read Chapter ' + day + ' →';
+              a.href = '/gita/' + day + '/';
+            }
+          })();
+        </script>
       </div>
       <div class="start-here" aria-hidden="true">
         <span class="hand">start here</span>

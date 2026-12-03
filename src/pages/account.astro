@@ -1,0 +1,203 @@
+---
+// Sign in to sync with the app. Optional: the site works fully without it.
+// Same accounts as the Gita Daily app (Supabase Auth: Google, or email + password).
+// Personal page — kept out of search results and the sitemap.
+import Base from '../layouts/Base.astro';
+import AppCTA from '../components/AppCTA.astro';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+---
+
+<Base
+  title="Sync with the app — Gita Daily"
+  description="Sign in with your Gita Daily account to keep your saved verses, reading progress and streak in sync between this website and the app."
+  noindex
+>
+  <section class="wrap account-page">
+    <!-- Signed out -->
+    <div class="acc-card grain" data-acc="out" hidden>
+      <span class="plain-label">Optional</span>
+      <h1>Sync with the app</h1>
+      <p class="acc-lead">
+        Sign in with your <strong>Gita Daily app account</strong> and your saved verses, reading progress and
+        streak follow you between this website and your phone. No account? Create one here and it works in the
+        app too.
+      </p>
+
+      <button class="btn btn-google" type="button" data-google>
+        <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="acc-or"><span>or with email</span></div>
+
+      <form class="acc-form" data-email-form>
+        <label>Email <input type="email" name="email" autocomplete="email" required /></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" minlength="6" required /></label>
+        <div class="acc-actions">
+          <button class="btn btn-primary" type="submit" data-mode-btn>Sign in</button>
+          <button class="link-btn" type="button" data-toggle-mode>New here? Create an account</button>
+        </div>
+        <button class="link-btn small" type="button" data-forgot>Forgot password?</button>
+      </form>
+
+      <form class="acc-form" data-code-form hidden>
+        <p>We emailed a 6-digit code to <strong data-code-email></strong>. Enter it to finish creating your account.</p>
+        <label>Code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
+        <button class="btn btn-primary" type="submit">Confirm</button>
+      </form>
+
+      <p class="acc-msg" data-msg role="status" aria-live="polite"></p>
+      <p class="acc-fine">
+        Signed out, everything stays in this browser only. Signed in, we store your saved verses, chapter progress
+        and streak with your account — see the <a href={withBase('privacy/')}>privacy policy</a>.
+      </p>
+    </div>
+
+    <!-- Signed in -->
+    <div class="acc-card grain" data-acc="in" hidden>
+      <span class="plain-label">Synced <span class="hand">with the app ✓</span></span>
+      <h1>You're in sync</h1>
+      <p class="acc-lead">Signed in as <strong data-email></strong>.</p>
+      <div class="acc-stats">
+        <div><b data-stat-streak>0</b><span>day streak</span></div>
+        <div><b data-stat-saved>0</b><span>saved verses</span></div>
+        <div><b data-stat-chapters>0</b><span>chapters started</span></div>
+      </div>
+      <p class="acc-sync" data-sync-line>Syncing…</p>
+      <div class="acc-actions">
+        <a class="btn btn-ghost" href={withBase('saved/')}>See saved verses</a>
+        <button class="link-btn" type="button" data-signout>Sign out</button>
+      </div>
+    </div>
+
+    <div class="acc-card acc-app" data-acc="app" hidden>
+      <h2>Same account in the app</h2>
+      <p>Sign in to the Gita Daily app with the same Google account or email, and your streak and saved verses are already there — plus a daily verse reminder and the AI companion.</p>
+      <AppCTA placement="account-sync" size="compact" />
+    </div>
+
+    <noscript><p>Sign-in needs JavaScript. Everything else on Gita Daily works without it.</p></noscript>
+  </section>
+</Base>
+
+<script>
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T | null;
+  const msg = (t: string, bad = false) => {
+    const m = $('[data-msg]');
+    if (m) { m.textContent = t; m.classList.toggle('bad', bad); }
+  };
+  const friendly = (e: any) => {
+    const t = String(e?.message || e || 'Something went wrong');
+    if (/invalid login/i.test(t)) return 'That email and password don’t match. If you signed up in the app with Google, use Continue with Google.';
+    if (/already registered/i.test(t)) return 'That email already has an account — sign in instead.';
+    if (/token has expired|invalid/i.test(t)) return 'That code didn’t work. Check the latest email and try again.';
+    return t;
+  };
+
+  function whenReady(f: () => void) {
+    if (window.GDAccount) f();
+    else setTimeout(() => whenReady(f), 50);
+  }
+
+  whenReady(() => {
+    const acc = window.GDAccount!;
+    let mode: 'in' | 'up' = 'in';
+    let pendingEmail = '';
+    // Wake Supabase on this page even with no session, so the Google return (?code=) is handled.
+    acc.syncNow();
+
+    function paint(s: ReturnType<typeof acc.status>) {
+      const signedIn = !!s.user;
+      $('[data-acc="out"]')!.hidden = signedIn;
+      $('[data-acc="in"]')!.hidden = !signedIn;
+      $('[data-acc="app"]')!.hidden = !signedIn;
+      if (!signedIn) return;
+      $('[data-email]')!.textContent = s.user!.email || 'your account';
+      const st = window.GD?.state();
+      $('[data-stat-streak]')!.textContent = String(window.GD?.streak() ?? 0);
+      $('[data-stat-saved]')!.textContent = String(st ? Object.keys(st.saved).length : 0);
+      $('[data-stat-chapters]')!.textContent = String(st?.server?.progress?.length ?? 0);
+      $('[data-sync-line]')!.textContent =
+        s.state === 'syncing' ? 'Syncing…' :
+        s.state === 'synced' ? 'Synced just now with your app account.' :
+        s.state === 'offline' ? 'You’re offline — changes will sync when you’re back.' :
+        s.state === 'error' ? 'Couldn’t reach the server; we’ll retry. (' + (s.error || '') + ')' : '';
+    }
+    acc.onStatus(paint);
+    window.GD?.onChange(() => paint(acc.status()));
+
+    $('[data-google]')!.addEventListener('click', async () => {
+      try { msg('Opening Google…'); await acc.signInWithGoogle(); } catch (e) { msg(friendly(e), true); }
+    });
+
+    $('[data-toggle-mode]')!.addEventListener('click', () => {
+      mode = mode === 'in' ? 'up' : 'in';
+      $('[data-mode-btn]')!.textContent = mode === 'in' ? 'Sign in' : 'Create account';
+      $('[data-toggle-mode]')!.textContent = mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in';
+      ($('[data-email-form] [name=password]') as HTMLInputElement).autocomplete = mode === 'in' ? 'current-password' : 'new-password';
+      msg('');
+    });
+
+    $<HTMLFormElement>('[data-email-form]')!.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target as HTMLFormElement);
+      const email = String(f.get('email')).trim(), password = String(f.get('password'));
+      try {
+        msg(mode === 'in' ? 'Signing in…' : 'Creating your account…');
+        if (mode === 'in') { await acc.signInWithPassword(email, password); msg(''); return; }
+        const { needsCode } = await acc.signUp(email, password);
+        if (needsCode) {
+          pendingEmail = email;
+          $('[data-code-email]')!.textContent = email;
+          $('[data-email-form]')!.hidden = true;
+          $('[data-code-form]')!.hidden = false;
+          msg('');
+        }
+      } catch (err) { msg(friendly(err), true); }
+    });
+
+    $<HTMLFormElement>('[data-code-form]')!.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = String(new FormData(e.target as HTMLFormElement).get('code')).trim();
+      try { msg('Confirming…'); await acc.verifyCode(pendingEmail, code); msg(''); } catch (err) { msg(friendly(err), true); }
+    });
+
+    $('[data-forgot]')!.addEventListener('click', async () => {
+      const email = ($('[data-email-form] [name=email]') as HTMLInputElement).value.trim();
+      if (!email) return msg('Enter your email above first.', true);
+      try { await acc.resetPassword(email); msg('If that email has an account, a reset link is on its way.'); } catch (err) { msg(friendly(err), true); }
+    });
+
+    $('[data-signout]')!.addEventListener('click', async () => {
+      await acc.signOut();
+      msg('Signed out. Your progress stays in this browser.');
+    });
+  });
+</script>
+
+<style>
+  .account-page { max-width: 560px; padding-top: var(--s7); padding-bottom: var(--s8); display: grid; gap: var(--s5); }
+  .acc-card { position: relative; border-radius: 28px; padding: 32px 28px; background: var(--surface); box-shadow: var(--card-shadow); overflow: hidden; }
+  .acc-card h1 { margin: 6px 0 10px; font-size: clamp(1.8rem, 5vw, 2.4rem); }
+  .acc-lead { color: var(--ink-soft); margin: 0 0 var(--s5); }
+  .btn-google { width: 100%; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid rgba(0,0,0,.12); }
+  .acc-or { display: flex; align-items: center; gap: 12px; margin: var(--s5) 0 var(--s4); color: var(--muted); font-size: .85rem; }
+  .acc-or::before, .acc-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .acc-form { display: grid; gap: 12px; }
+  .acc-form[hidden], .acc-card[hidden] { display: none; }
+  .acc-form label { display: grid; gap: 4px; font-weight: 600; font-size: .9rem; }
+  .acc-form input { font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .acc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+  .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .link-btn.small { font-size: .85rem; justify-self: start; font-weight: 500; }
+  .acc-msg { min-height: 1.4em; margin: var(--s4) 0 0; color: var(--ink-soft); }
+  .acc-msg.bad { color: #dc2626; }
+  .acc-fine { font-size: .82rem; color: var(--muted); margin: var(--s4) 0 0; }
+  .acc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 var(--s4); }
+  .acc-stats div { background: var(--paper); border-radius: 16px; padding: 14px; text-align: center; }
+  .acc-stats b { display: block; font-family: var(--display); font-size: 1.8rem; line-height: 1; }
+  .acc-stats span { font-size: .78rem; color: var(--muted); }
+  .acc-sync { font-size: .9rem; color: var(--muted); }
+  .acc-app h2 { margin-top: 0; }
+</style>

@@ -139,6 +139,9 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
           </span>
           <nav class="nav" id="site-nav">
             {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+            <a class="account-link" href={withBase('account/')} data-account-link rel="nofollow">
+              <span class="dot" aria-hidden="true"></span><span data-account-label>Sign in</span>
+            </a>
           </nav>
           <button class="icon-btn theme-toggle" type="button" aria-label="Switch light or dark theme">
             <Icon name="sun" size={20} class="i-light" />
@@ -285,5 +288,9 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
       })();
     </script>
     <Motion />
-  </body>
+      <script>
+      // Optional sign-in to sync with the app. Does nothing for signed-out readers.
+      import '../lib/sync';
+    </script>
+</body>
 </html>

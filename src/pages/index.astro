@@ -293,44 +293,55 @@ const schema = [
       });
 
       if (!GD) return;
-      var st = GD.state(), streak = GD.streak();
-      var greet = document.querySelector('[data-greet]');
-      if (greet && (Object.keys(st.read).length || Object.keys(st.seen).length)) greet.textContent = 'hey, welcome back ✿';
+      // Streak, continue and saved tiles — repainted when progress changes (e.g. after
+      // signing in, when the account's saves and progress arrive).
+      function paintTiles() {
+        var st = GD.state(), streak = GD.streak();
+        var greet = document.querySelector('[data-greet]');
+        if (greet && (Object.keys(st.read).length || Object.keys(st.seen).length)) greet.textContent = 'hey, welcome back ✿';
 
-      // Streak tile
-      var big = document.querySelector('[data-streak-big]');
-      if (big) big.firstChild.textContent = streak;
-      if (big && streak === 1) big.querySelector('small').textContent = ' day';
-      var note = document.querySelector('[data-streak-note]');
-      if (note) note.textContent = streak === 0 ? 'start today!' : streak < 3 ? 'nice start!' : 'keep going!';
-      var spans = document.querySelectorAll('[data-week] span');
-      GD.week().forEach(function (d, i) {
-        if (!spans[i]) return;
-        spans[i].classList.toggle('done', d.done); spans[i].style.setProperty('--i', i);
-      });
+        // Streak tile
+        var big = document.querySelector('[data-streak-big]');
+        if (big) big.firstChild.textContent = streak;
+        if (big && streak === 1) big.querySelector('small').textContent = ' day';
+        var note = document.querySelector('[data-streak-note]');
+        if (note) note.textContent = streak === 0 ? 'start today!' : streak < 3 ? 'nice start!' : 'keep going!';
+        var spans = document.querySelectorAll('[data-week] span');
+        GD.week().forEach(function (d, i) {
+          if (!spans[i]) return;
+          spans[i].classList.toggle('done', d.done); spans[i].style.setProperty('--i', i);
+        });
 
-      // Continue tile: the chapter read most recently, and its first unread verse
-      var latest = null, latestAt = 0;
-      for (var r in st.read) if (st.read[r] > latestAt) { latestAt = st.read[r]; latest = r; }
-      var cont = document.querySelector('[data-continue]');
-      if (cont && latest) {
-        var ch = latest.split('.')[0], card = document.querySelector('.j-card[data-ch="' + ch + '"]');
-        var total = card ? +card.getAttribute('data-total') : 0, n = 1;
-        while (n <= total && GD.isRead(ch + '.' + n)) n++;
-        var title = card ? card.querySelector('.t').textContent : '';
-        cont.querySelector('[data-continue-title]').textContent = 'Chapter ' + ch + ' · ' + title;
-        cont.querySelector('[data-continue-bar]').style.width = Math.round((GD.chapterRead(ch) / total) * 100) + '%';
-        if (n <= total) { cont.href = cont.getAttribute('href').replace(/gita\/\d+\/?$/, 'gita/' + ch + '/' + n + '/'); cont.querySelector('[data-continue-next]').textContent = 'Next: ' + ch + '.' + n + ' →'; }
-        else cont.querySelector('[data-continue-next]').textContent = 'Chapter complete ✓';
+        // Continue tile: the chapter read most recently, and its first unread verse
+        var latest = null, latestAt = 0;
+        for (var r in st.read) if (st.read[r] > latestAt) { latestAt = st.read[r]; latest = r; }
+        // Signed in: the account's most recent chapter (maybe read in the app) if it's newer.
+        var sp = st.server && st.server.progress && st.server.progress[0];
+        var startN = 1;
+        if (sp && Date.parse(sp.updatedAt) > latestAt) { latest = sp.chapter + '.' + sp.lastVerse; startN = sp.lastVerse + 1; }
+        var cont = document.querySelector('[data-continue]');
+        if (cont && latest) {
+          var ch = latest.split('.')[0], card = document.querySelector('.j-card[data-ch="' + ch + '"]');
+          var total = card ? +card.getAttribute('data-total') : 0, n = startN;
+          while (n <= total && GD.isRead(ch + '.' + n)) n++;
+          var title = card ? card.querySelector('.t').textContent : '';
+          cont.querySelector('[data-continue-title]').textContent = 'Chapter ' + ch + ' · ' + title;
+          cont.querySelector('[data-continue-bar]').style.width = Math.round((GD.chapterRead(ch) / total) * 100) + '%';
+          if (n <= total) { cont.href = cont.getAttribute('href').replace(/gita\/\d+\/?$/, 'gita/' + ch + '/' + n + '/'); cont.querySelector('[data-continue-next]').textContent = 'Next: ' + ch + '.' + n + ' →'; }
+          else cont.querySelector('[data-continue-next]').textContent = 'Chapter complete ✓';
+        }
+
+        // Saved tile
+        var saved = Object.keys(st.saved);
+        if (saved.length) {
+          saved.sort(function (a, b) { return st.saved[b] - st.saved[a]; });
+          document.querySelector('[data-saved-line]').textContent = 'Latest: Gita ' + saved[0];
+          document.querySelector('[data-saved-count]').textContent = saved.length + (saved.length === 1 ? ' saved verse →' : ' saved verses →');
+        }
       }
-
-      // Saved tile
-      var saved = Object.keys(st.saved);
-      if (saved.length) {
-        saved.sort(function (a, b) { return st.saved[b] - st.saved[a]; });
-        document.querySelector('[data-saved-line]').textContent = 'Latest: Gita ' + saved[0];
-        document.querySelector('[data-saved-count]').textContent = saved.length + (saved.length === 1 ? ' saved verse →' : ' saved verses →');
-      }
+      paintTiles();
+      GD.onChange(paintTiles);
+      var st = GD.state();
 
       // Journey: chapter bars + discovered counters (animated when they come into view)
       var jcards = document.querySelectorAll('.j-card');

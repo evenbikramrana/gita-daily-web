@@ -1,8 +1,12 @@
 ---
-// Reading progress kept only in this browser (localStorage) — no account, nothing sent anywhere.
+// Reading progress kept in this browser (localStorage). Nothing is sent anywhere unless the reader
+// signs in to sync with the app (see Sync.astro): then saved verses, chapter progress and the
+// streak are merged with their Gita Daily account, and the account's state is stored here as
+// `server`.
 // Exposes window.GD for the pages: verses seen/read, saved verses, reactions and a daily streak,
 // and fills the header's streak badge. Everything degrades to "no progress yet" if storage
 // is unavailable (private mode, blocked storage).
+// Changes the account cares about are announced as a `gd:change` event for the sync script.
 ---
 
 <script is:inline>
@@ -15,9 +19,9 @@
     function load() {
       try {
         var s = JSON.parse(localStorage.getItem(KEY) || '{}');
-        return { seen: s.seen || {}, read: s.read || {}, days: s.days || [], saved: s.saved || {}, react: s.react || {} };
+        return { seen: s.seen || {}, read: s.read || {}, days: s.days || [], saved: s.saved || {}, react: s.react || {}, server: s.server || null };
       } catch (e) {
-        return { seen: {}, read: {}, days: [], saved: {}, react: {} };
+        return { seen: {}, read: {}, days: [], saved: {}, react: {}, server: null };
       }
     }
     var st = load();
@@ -33,7 +37,17 @@
       if (!set[today(d)]) d.setDate(d.getDate() - 1); // yesterday still counts until today ends
       var n = 0;
       while (set[today(d)]) { n++; d.setDate(d.getDate() - 1); }
+      // Signed in: the account's streak (which counts app days too) wins if it's higher and alive.
+      var sv = st.server && st.server.streak;
+      if (sv && sv.current > n && sv.lastSeenDate) {
+        var last = String(sv.lastSeenDate).slice(0, 10), y = new Date();
+        y.setDate(y.getDate() - 1);
+        if (last >= today(y)) n = sv.current;
+      }
       return n;
+    }
+    function announce(detail) {
+      try { window.dispatchEvent(new CustomEvent('gd:change', { detail: detail })); } catch (e) {}
     }
     // Monday-first week of the current week: [{label, done, isToday}]
     function week() {
@@ -63,6 +77,7 @@
         st.read[ref] = st.read[ref] || Date.now();
         st.seen[ref] = st.seen[ref] || Date.now();
         var newDay = addDay(); save(); emit();
+        announce({ type: 'read', ref: ref });
         return { first: first, newDay: newDay, streak: streak() };
       },
       unmarkRead: function (ref) { delete st.read[ref]; save(); emit(); },
@@ -80,12 +95,28 @@
       isSaved: function (ref) { return !!st.saved[ref]; },
       toggleSave: function (ref) {
         if (st.saved[ref]) delete st.saved[ref]; else st.saved[ref] = Date.now();
-        save(); emit(); return !!st.saved[ref];
+        save(); emit();
+        announce({ type: 'save', ref: ref, saved: !!st.saved[ref] });
+        return !!st.saved[ref];
       },
       reaction: function (ref) { return st.react[ref] || null; },
       react: function (ref, v) {
         if (st.react[ref] === v) delete st.react[ref]; else st.react[ref] = v;
         save(); emit(); return st.react[ref] || null;
+      },
+      /** Apply the signed-in account's state (from the sync script). `pending` = save/unsave changes not yet sent. */
+      applyServer: function (data, pending) {
+        pending = pending || {};
+        if (!data) { st.server = null; save(); emit(); return; }
+        var saved = {};
+        (data.bookmarks || []).forEach(function (b) {
+          saved[b.ref] = st.saved[b.ref] || Date.parse(b.savedAt) || Date.now();
+        });
+        (pending.add || []).forEach(function (r) { saved[r] = st.saved[r] || Date.now(); });
+        (pending.remove || []).forEach(function (r) { delete saved[r]; });
+        st.saved = saved;
+        st.server = { streak: data.streak || null, progress: data.progress || [], at: Date.now() };
+        save(); emit();
       },
     };
 

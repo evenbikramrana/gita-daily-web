@@ -25,7 +25,7 @@ for (const c of data.chapters) {
 
 <Base
   title="Your saved verses | Gita Daily"
-  description="The Bhagavad Gita verses you have saved on this device."
+  description="The Bhagavad Gita verses you have saved — on this device, or synced with the Gita Daily app."
   noindex
 >
   <section class="saved-page">
@@ -33,7 +33,10 @@ for (const c of data.chapters) {
       <nav class="breadcrumb"><a href={withBase('')}>Home</a> › Saved</nav>
       <span class="hand tilt" style="font-size: 1.6rem; color: var(--accent)">your little collection ✿</span>
       <h1>Saved <span class="scribble">verses</span></h1>
-      <p class="saved-sub">Kept on this device only — no account needed. <span data-saved-count></span></p>
+      <p class="saved-sub">
+        <span data-sync-note>Kept on this device only — <a href={withBase('account/')}>sign in to sync with the app</a>.</span>
+        <span data-saved-count></span>
+      </p>
 
       <div class="saved-empty" data-saved-empty hidden>
         <p class="t">Nothing saved yet.</p>
@@ -94,6 +97,13 @@ for (const c of data.chapters) {
       }
       paint();
       if (GD) GD.onChange(paint);
+      // Signed in: say where these come from.
+      function syncNote() {
+        var n = document.querySelector('[data-sync-note]');
+        if (n && GD && GD.state().server) n.textContent = 'Synced with your Gita Daily app account.';
+      }
+      syncNote();
+      if (GD) GD.onChange(syncNote);
     })();
   </script>
 </Base>

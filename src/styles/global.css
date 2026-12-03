@@ -918,3 +918,8 @@ html { scroll-behavior: smooth; }
   .fv-sa { font-family: 'Noto Serif Devanagari', serif; white-space: pre-line; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.7; }
   .fv-en { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
   .fv-by { color: var(--muted); font-size: 0.85rem; }
+
+/* Header "Sign in" / "Synced" link (account sync with the app) */
+.account-link { display: inline-flex; align-items: center; gap: 6px; }
+.account-link .dot { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--teal, #4e8f86); }
+.account-link.is-synced .dot { display: inline-block; }

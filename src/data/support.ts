@@ -6,10 +6,18 @@
 //    proper receipts). Phones open the UPI app with the amount filled in; computers show a QR.
 //  - paymentPageUrl: a Razorpay Payment Page (or Payment Link) set to "customer decides amount",
 //    for cards and wallets as well as UPI, with automatic receipts.
-// While both are empty the offer is simply not shown.
+//  - paypalMeUrl: a PayPal.me link (e.g. https://paypal.me/gitadaily) for readers outside India.
+//    PayPal India accounts can only receive payments from abroad, so it's shown only to visitors
+//    whose device isn't on India time; Indian visitors see UPI instead.
+//  - buyMeACoffeeUrl: your Buy Me a Coffee page (e.g. https://buymeacoffee.com/gitadaily) —
+//    cards from anywhere; shown to everyone as an extra way to give.
+// While all are empty the offer is simply not shown.
 export const SUPPORT = {
-  upiId: '',
+  upiId: '8327207836@yescred',
   payeeName: 'Gita Daily',
   paymentPageUrl: '',
+  paypalMeUrl: '',
+  paypalAmounts: [3, 5, 11], // USD
+  buyMeACoffeeUrl: '',
   amounts: [21, 51, 108, 251],
 };

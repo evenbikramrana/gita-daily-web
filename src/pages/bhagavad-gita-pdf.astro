@@ -37,7 +37,8 @@ const editions = [
   },
 ].map((e) => ({ ...e, size: size(e.file) }));
 
-const hasSupport = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl);
+const hasSupport = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl || SUPPORT.paypalMeUrl || SUPPORT.buyMeACoffeeUrl);
+const paypal = SUPPORT.paypalMeUrl.replace(/\/$/, '');
 const upiBase = SUPPORT.upiId
   ? `upi://pay?pa=${encodeURIComponent(SUPPORT.upiId)}&pn=${encodeURIComponent(SUPPORT.payeeName)}&cu=INR&tn=${encodeURIComponent('Gita PDF')}`
   : '';
@@ -153,8 +154,22 @@ const schema = [
               </div>
             </>
           )}
+          {paypal && (
+            <div class="pwyw-paypal" data-abroad hidden>
+              <p class="pwyw-sub">Outside India? Pay with PayPal:</p>
+              <div class="pwyw-amounts">
+                {SUPPORT.paypalAmounts.map((a) => (
+                  <a class="pwyw-amt" href={`${paypal}/${a}USD`} target="_blank" rel="noopener" data-pay={`paypal-${a}`}>${a}</a>
+                ))}
+                <a class="pwyw-amt other" href={paypal} target="_blank" rel="noopener" data-pay="paypal-other">Other</a>
+              </div>
+            </div>
+          )}
           {SUPPORT.paymentPageUrl && (
             <a class="btn btn-ghost pwyw-card" href={SUPPORT.paymentPageUrl} target="_blank" rel="noopener" data-pay="page">Pay by card, UPI or wallet →</a>
+          )}
+          {SUPPORT.buyMeACoffeeUrl && (
+            <a class="btn pwyw-bmc" href={SUPPORT.buyMeACoffeeUrl} target="_blank" rel="noopener" data-pay="bmc">☕ Buy me a coffee</a>
           )}
         </div>
       )}
@@ -190,6 +205,24 @@ const schema = [
       sheet.querySelectorAll('[data-thanks-close]').forEach(function (b) { b.addEventListener('click', close); });
       sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
+      // Readers abroad get PayPal (and don't need UPI); readers in India get UPI.
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var inIndia = tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta';
+      var pp = sheet.querySelector('[data-abroad]');
+      if (pp && !inIndia) {
+        pp.hidden = false;
+        sheet.querySelectorAll('.pwyw-amounts.only-mobile-pay, .pwyw-qr').forEach(function (el) { el.hidden = true; });
+      }
+      if (!inIndia) sheet.querySelectorAll('.pwyw-amounts.only-mobile-pay, .pwyw-qr').forEach(function (el) { el.hidden = true; }); // UPI is India-only
+      // Nothing payable for this reader? Then just the thank-you and the app.
+      var box = sheet.querySelector('[data-pwyw]');
+      var payable = box && [].some.call(box.querySelectorAll('[data-pay]'), function (a) { var h = a.closest('[hidden]'); return !h || h === sheet; });
+      if (box && !payable) {
+        box.hidden = true;
+        var h = sheet.querySelector('#pdf-thanks-t'); if (h) h.textContent = 'Read it a little every day';
+        var nt = sheet.querySelector('.pdf-nothanks'); if (nt) nt.textContent = 'Close';
+      }
       sheet.querySelectorAll('[data-pay]').forEach(function (a) {
         a.addEventListener('click', function () { gtag('event', 'pdf_support_click', { amount: a.getAttribute('data-pay') }); });
       });
@@ -229,6 +262,10 @@ const schema = [
   .pwyw-qr p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
   .upi-id { font-weight: 700; color: var(--ink); }
   .pwyw-card { margin-bottom: 8px; }
+  .pwyw-bmc { background: #ffdd00; color: #0d0c22; border: 0; margin: 0 8px 8px 0; font-weight: 700; }
+  .pwyw-bmc:hover { background: #ffe433; color: #0d0c22; text-decoration: none; }
+  .pwyw-sub { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); margin: 0 0 8px; }
+  .pwyw-paypal[hidden], .pwyw-qr[hidden], .pwyw-amounts[hidden], [data-pwyw][hidden] { display: none; }
   html:not([data-os='desktop']) .only-desktop-pay { display: none; }
   html[data-os='desktop'] .only-mobile-pay { display: none; }
   .pdf-app { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }

@@ -1,0 +1,85 @@
+---
+// "Pay what you feel" options, used after a PDF download and on the Support page.
+// Readers in India (by device time zone) get UPI — amount buttons on phones, a QR on
+// computers; readers abroad get PayPal (if set); everyone gets Buy Me a Coffee / a payment
+// page (if set). Configure in src/data/support.ts. If nothing applies to this reader, the
+// box marks itself data-empty so the page can say something else instead.
+import QRCode from 'qrcode';
+import { SUPPORT } from '../data/support';
+
+interface Props {
+  intro?: string;
+  placement: string; // for analytics, e.g. 'pdf' or 'support-page'
+  tn?: string; // UPI note shown in the payer's app
+}
+const { intro, placement, tn = 'Gita Daily' } = Astro.props;
+const paypal = SUPPORT.paypalMeUrl.replace(/\/$/, '');
+const upiBase = SUPPORT.upiId
+  ? `upi://pay?pa=${encodeURIComponent(SUPPORT.upiId)}&pn=${encodeURIComponent(SUPPORT.payeeName)}&cu=INR&tn=${encodeURIComponent(tn)}`
+  : '';
+const upiQr = upiBase ? await QRCode.toString(upiBase, { type: 'svg', margin: 1, color: { dark: '#1d1a2e', light: '#ffffff' } }) : '';
+const any = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl || SUPPORT.paypalMeUrl || SUPPORT.buyMeACoffeeUrl);
+---
+
+{any && (
+  <div class="pwyw" data-pwyw data-placement={placement}>
+    {intro && <p class="pwyw-p">{intro}</p>}
+    {upiBase && (
+      <div data-india>
+        <div class="pwyw-amounts only-mobile-pay">
+          {SUPPORT.amounts.map((a) => (
+            <a class="pwyw-amt" href={`${upiBase}&am=${a}`} data-pay={`upi-${a}`}>₹{a}</a>
+          ))}
+          <a class="pwyw-amt other" href={upiBase} data-pay="upi-other">Other</a>
+        </div>
+        <div class="pwyw-qr only-desktop-pay">
+          <div class="qr" set:html={upiQr} />
+          <p>Scan with any UPI app (GPay, PhonePe, Paytm…) and enter what you wish.<br /><span class="upi-id">{SUPPORT.upiId}</span></p>
+        </div>
+      </div>
+    )}
+    {paypal && (
+      <div class="pwyw-paypal" data-abroad hidden>
+        <p class="pwyw-sub">Outside India? Pay with PayPal:</p>
+        <div class="pwyw-amounts">
+          {SUPPORT.paypalAmounts.map((a) => (
+            <a class="pwyw-amt" href={`${paypal}/${a}USD`} target="_blank" rel="noopener" data-pay={`paypal-${a}`}>${a}</a>
+          ))}
+          <a class="pwyw-amt other" href={paypal} target="_blank" rel="noopener" data-pay="paypal-other">Other</a>
+        </div>
+      </div>
+    )}
+    <div class="pwyw-row">
+      {SUPPORT.buyMeACoffeeUrl && (
+        <a class="btn pwyw-bmc" href={SUPPORT.buyMeACoffeeUrl} target="_blank" rel="noopener" data-pay="bmc">☕ Buy me a coffee</a>
+      )}
+      {SUPPORT.paymentPageUrl && (
+        <a class="btn btn-ghost pwyw-card" href={SUPPORT.paymentPageUrl} target="_blank" rel="noopener" data-pay="page">Pay by card, UPI or wallet →</a>
+      )}
+    </div>
+  </div>
+)}
+
+<script is:inline>
+  (function () {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var inIndia = tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta';
+    document.querySelectorAll('[data-pwyw]:not([data-ready])').forEach(function (box) {
+      box.setAttribute('data-ready', '');
+      // UPI only works in India; PayPal is for readers abroad.
+      box.querySelectorAll('[data-india]').forEach(function (el) { el.hidden = !inIndia; });
+      box.querySelectorAll('[data-abroad]').forEach(function (el) { el.hidden = inIndia; });
+      var payable = [].some.call(box.querySelectorAll('[data-pay]'), function (a) {
+        for (var n = a.parentElement; n && n !== box; n = n.parentElement) if (n.hidden) return false;
+        return true;
+      });
+      if (!payable) { box.hidden = true; box.setAttribute('data-empty', ''); }
+      box.querySelectorAll('[data-pay]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          if (window.gtag) window.gtag('event', 'support_click', { method: a.getAttribute('data-pay'), placement: box.getAttribute('data-placement') });
+        });
+      });
+    });
+  })();
+</script>

@@ -997,3 +997,28 @@ html.is-pwa .site-header { padding-top: env(safe-area-inset-top); }
 .site-footer .footer-bmc:hover { background: #ffe433; text-decoration: none; }
 .site-footer .nav { flex-wrap: wrap; row-gap: 10px; }
 .site-footer .nav a { white-space: nowrap; }
+
+/* Pay-what-you-feel options (SupportBox) */
+.pwyw-p { color: var(--ink-soft); margin: 0 0 14px; }
+.pwyw-amounts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pwyw-amt { flex: 1 1 64px; text-align: center; padding: 12px 0; border-radius: 14px; background: var(--paper); border: 1.5px solid var(--line); font-family: var(--display); font-weight: 700; color: var(--ink); text-decoration: none; }
+.pwyw-amt:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.pwyw-qr { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.pwyw-qr .qr { width: 132px; flex: none; background: #fff; border-radius: 12px; padding: 6px; }
+.pwyw-qr .qr svg { width: 100%; height: auto; display: block; }
+.pwyw-qr p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+.upi-id { font-weight: 700; color: var(--ink); }
+.pwyw-card { margin-bottom: 8px; }
+.pwyw-bmc { background: #ffdd00; color: #0d0c22; border: 0; margin: 0 8px 8px 0; font-weight: 700; }
+.pwyw-bmc:hover { background: #ffe433; color: #0d0c22; text-decoration: none; }
+.pwyw-sub { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); margin: 0 0 8px; }
+.pwyw-paypal[hidden], .pwyw-qr[hidden], .pwyw-amounts[hidden], [data-pwyw][hidden] { display: none; }
+html:not([data-os='desktop']) .only-desktop-pay { display: none; }
+html[data-os='desktop'] .only-mobile-pay { display: none; }
+
+.pwyw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pwyw[hidden], [data-india][hidden] { display: none; }
+.pdf-link { display: inline-block; margin: 14px 12px 0 0; font-weight: 700; font-size: 0.92rem; color: var(--accent); }
+.ch-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.ch-tools .chip-btn { text-decoration: none; }
+.nav-extra .nav-bmc { align-self: center; background: #ffdd00; color: #0d0c22; padding: 10px 20px; border-radius: 999px; font-weight: 800; text-transform: none; letter-spacing: 0; font-size: 0.95rem; }

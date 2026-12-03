@@ -34,6 +34,7 @@ const nav = [
   { href: withBase(''), label: 'Home' },
   { href: withBase('gita'), label: 'Read the Gita' },
   { href: withBase('guides'), label: 'Guides' },
+  { href: withBase('bhagavad-gita-pdf/'), label: 'Free PDF' },
   { href: withBase('saved'), label: 'Saved' },
   { href: withBase('support'), label: 'Support' },
 ];
@@ -154,6 +155,10 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
             {/* Only in the full-screen phone menu */}
             <div class="nav-extra">
               <a class="btn btn-primary nav-app" data-cta href="https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=gitadaily.org&utm_medium=website&utm_campaign=menu" target="_blank" rel="noopener"><span class="go">Get the free app</span></a>
+              {SUPPORT.buyMeACoffeeUrl && (
+                <a class="nav-bmc" href={SUPPORT.buyMeACoffeeUrl} target="_blank" rel="noopener"
+                  onclick="window.gtag && gtag('event', 'support_click', { method: 'bmc', placement: 'menu' })">☕ Buy me a coffee</a>
+              )}
               <div class="nav-langs">
                 <a href={withBase('gita/hindi/')} lang="hi">हिंदी में पढ़ें</a>
                 <a href={withBase('guides/bhagavad-gita-in-nepali/')} lang="ne">नेपालीमा पढ्नुहोस्</a>

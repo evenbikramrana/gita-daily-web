@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SUPPORT } from '../data/support';
 import data from '../data/gita.json';
 import { playUrl } from '../config';
 import AppCTA from '../components/AppCTA.astro';
@@ -101,6 +102,7 @@ const schema = [
           <a class="btn btn-ghost" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें</a>
         </div>
         {/* Seasonal: remove after Gita Jayanti (20 Dec 2026). */}
+        <a class="pdf-link" href={withBase('bhagavad-gita-pdf/')}>⤓ Free Gita PDF — English · हिंदी · नेपाली</a>
         <a class="season-pill" data-jayanti href={withBase('guides/gita-jayanti/')}>🪔 Gita Jayanti is Sun 20 Dec — read all 18 chapters in 18 days →</a>
         <script is:inline>
           // The pill follows the 18-day plan (3–20 Dec 2026): a countdown and today's chapter,
@@ -263,7 +265,7 @@ const schema = [
     <div class="wrap tiles">
       <div class="tile mint reveal"><h3>Plain words first</h3><p>Every verse opens with a one-line takeaway, then the Sanskrit and the full credited translation.</p></div>
       <div class="tile violet reveal" style="--d:80ms"><h3>English · हिंदी · नेपाली</h3><p>Switch languages on any page. Nothing to install, no account needed.</p></div>
-      <div class="tile flame reveal" style="--d:160ms"><h3>Free, always</h3><p>No paywall on the scripture, and no ads. A gentle guided companion is coming to the app for those who want more.</p></div>
+      <div class="tile flame reveal" style="--d:160ms"><h3>Free, always</h3><p>No paywall on the scripture, and no ads. <a href={withBase('bhagavad-gita-pdf/')}>Download the free PDF</a>{SUPPORT.buyMeACoffeeUrl && <>, or <a href={SUPPORT.buyMeACoffeeUrl} target="_blank" rel="noopener">buy us a coffee ☕</a> if it helps you</>}.</p></div>
     </div>
     <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-top: var(--s7)">
       <span class="hand" style="font-size: 1.8rem; color: var(--ink-soft)">the whole Gita is free, always. no ads, ever.</span>

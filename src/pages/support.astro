@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import SupportBox from '../components/SupportBox.astro';
 const email = 'hello@gitadaily.org';
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
@@ -62,6 +63,19 @@ const schema = [
       </div>
     </div>
 
+    <div class="give-card reveal" id="give">
+      <span class="cc-icon" aria-hidden="true">🪷</span>
+      <div class="give-body">
+        <p class="cc-title">Support Gita Daily</p>
+        <p class="cc-body">
+          The Gita stays free here — no ads, no paywall. If it has helped you, an offering of any amount
+          helps keep it that way. Entirely optional, and gratefully received.
+          Also: <a href={withBase('bhagavad-gita-pdf/')}>download the free Gita PDF</a>.
+        </p>
+        <SupportBox placement="support-page" tn="Support Gita Daily" />
+      </div>
+    </div>
+
     <h2 class="faq-title reveal">Frequently asked questions</h2>
     <div class="faq-grid">
       {faqs.map((f, i) => (
@@ -84,6 +98,9 @@ const schema = [
 </Base>
 
 <style>
+  .give-card { display: flex; gap: 16px; align-items: flex-start; background: var(--surface); border-radius: 24px; box-shadow: var(--card-shadow); padding: 22px; margin: var(--s5) 0; border: 2px solid #ffdd00; }
+  .give-card .cc-icon { font-size: 1.6rem; line-height: 1; }
+  .give-body { flex: 1; min-width: 0; }
   .support {
     max-width: var(--content);
     padding-top: var(--s7);

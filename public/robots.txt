@@ -4,6 +4,10 @@ User-agent: *
 Allow: /
 Disallow: /?s=
 Disallow: /search/
+# Personal / app-only pages — no public content, keep them out of crawling.
+Disallow: /account
+Disallow: /saved
+Disallow: /offline
 
 # AI search, assistants and training crawlers — explicitly allowed.
 # OpenAI
@@ -36,5 +40,9 @@ User-agent: LinkedInBot
 # DuckDuckGo
 User-agent: DuckAssistBot
 Allow: /
+# Same personal / app-only pages (groups aren't additive — these must be repeated here).
+Disallow: /account
+Disallow: /saved
+Disallow: /offline
 
 Sitemap: https://gitadaily.org/sitemap-index.xml

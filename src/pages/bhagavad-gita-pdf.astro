@@ -1,8 +1,9 @@
 ---
 // Free Bhagavad Gita PDF — English, Hindi and Nepali editions (public/pdf/, built by
 // scripts/pdf/). Answers the many "bhagavad gita pdf / geeta pdf in hindi" searches.
-// Free with no sign-up; after the download starts we offer an optional "pay what you feel"
-// (only when src/data/support.ts is filled in) and the app.
+// Free with no sign-up. When "pay what you feel" is set up (src/data/support.ts), clicking a
+// download first opens an optional contribution (never a gate — the PDF still downloads free
+// from that sheet); otherwise the file downloads straight away. The app is offered either way.
 import Base from '../layouts/Base.astro';
 import AppCTA from '../components/AppCTA.astro';
 import SupportBox from '../components/SupportBox.astro';
@@ -96,7 +97,7 @@ const schema = [
           <h2>{e.title}</h2>
           <p class="pdf-inside">{e.inside}</p>
           <p class="pdf-meta">PDF · {e.pages} pages · {e.size}</p>
-          <a class="btn btn-primary pdf-dl" href={withBase(`pdf/${e.file}`)} download data-pdf={e.lang}>
+          <a class="btn btn-primary pdf-dl" href={withBase(`pdf/${e.file}`)} download data-pdf={e.lang} data-label={e.label}>
             ⤓ Download {e.label} PDF
           </a>
         </article>
@@ -124,33 +125,44 @@ const schema = [
     </section>
   </section>
 
-  <!-- After a download starts: thank you, an optional contribution (if set up), and the app -->
+  <!-- Support-first (no gate): the PDF is always free; we offer an optional contribution, then the download. -->
   <div class="vsheet-backdrop pdf-thanks" data-thanks hidden>
     <div class="vsheet" role="dialog" aria-modal="true" aria-labelledby="pdf-thanks-t">
       <div class="vsheet-grip" aria-hidden="true"></div>
       <button class="vsheet-close" type="button" data-thanks-close aria-label="Close">×</button>
-      <p class="vsheet-ref">Your PDF is downloading 🙏</p>
-      <h2 class="vsheet-take" id="pdf-thanks-t">{hasSupport ? 'Pay what you feel — if you wish' : 'Read it a little every day'}</h2>
+      <p class="vsheet-ref" data-thanks-ref>The Bhagavad Gita PDF is free 🙏</p>
+      <h2 class="vsheet-take" id="pdf-thanks-t">{hasSupport ? 'Give what you feel — if you wish' : 'Read it a little every day'}</h2>
 
       <SupportBox
         placement="pdf"
         tn="Gita PDF"
-        intro="The PDF is free and always will be. If it helps you, an offering of any amount keeps Gita Daily free for everyone. Completely optional."
+        intro="The PDF is free and always will be. If it helps you, an offering of any amount keeps Gita Daily free for everyone — completely optional."
       />
+
+      <button class="btn btn-primary pdf-do-dl" type="button" data-do-download hidden>⤓ Download the PDF</button>
 
       <div class="pdf-app">
         <p>The <strong>Gita Daily app</strong> sends one verse each morning, keeps your streak and saves your favourites — the easiest way to actually finish the Gita.</p>
         <AppCTA placement="pdf-download" size="compact" />
       </div>
-      <button class="link-btn pdf-nothanks" type="button" data-thanks-close>{hasSupport ? 'No thanks, just the PDF' : 'Close'}</button>
+      <button class="link-btn pdf-nothanks" type="button" data-thanks-close>{hasSupport ? 'Maybe later' : 'Close'}</button>
     </div>
   </div>
 
   <script is:inline>
     (function () {
       var sheet = document.querySelector('[data-thanks]');
+      if (!sheet) return;
+      var refEl = sheet.querySelector('[data-thanks-ref]');
+      var dlBtn = sheet.querySelector('[data-do-download]');
+      var noThanks = sheet.querySelector('.pdf-nothanks');
+      var box = sheet.querySelector('[data-pwyw]');
+      // Does this reader have any contribution option? (SupportBox marks itself data-empty if not.)
+      var supported = !!(box && !box.hasAttribute('data-empty'));
+      var pending = null;
       var gtag = function () { if (window.gtag) window.gtag.apply(null, arguments); };
-      function open() {
+
+      function openSheet() {
         sheet.hidden = false;
         requestAnimationFrame(function () { sheet.classList.add('open'); });
         document.documentElement.style.overflow = 'hidden';
@@ -160,21 +172,46 @@ const schema = [
         document.documentElement.style.overflow = '';
         setTimeout(function () { sheet.hidden = true; }, 260);
       }
+      function doDownload(href, lang) {
+        var t = document.createElement('a');
+        t.href = href; t.setAttribute('download', ''); t.rel = 'noopener';
+        document.body.appendChild(t); t.click(); t.remove();
+        gtag('event', 'pdf_download', { language: lang });
+      }
+      function showDownloading() {
+        if (refEl) refEl.textContent = 'Your PDF is downloading 🙏';
+        if (dlBtn) dlBtn.hidden = true;
+        if (noThanks) noThanks.textContent = supported ? 'Done' : 'Close';
+      }
+
       document.querySelectorAll('[data-pdf]').forEach(function (a) {
-        a.addEventListener('click', function () {
-          gtag('event', 'pdf_download', { language: a.getAttribute('data-pdf') });
-          setTimeout(open, 700); // let the download start first
+        a.addEventListener('click', function (e) {
+          var lang = a.getAttribute('data-pdf');
+          e.preventDefault();
+          if (supported) {
+            // Offer giving first — the file still downloads free from the sheet (no gate).
+            pending = { href: a.href, lang: lang, label: a.getAttribute('data-label') || '' };
+            if (refEl) refEl.textContent = 'The Bhagavad Gita PDF is free 🙏';
+            if (dlBtn) { dlBtn.hidden = false; dlBtn.textContent = '⤓ Download the ' + (pending.label ? pending.label + ' ' : '') + 'PDF'; }
+            if (noThanks) noThanks.textContent = 'Maybe later';
+            openSheet();
+          } else {
+            // No contribution options for this reader — download now, thank afterwards.
+            doDownload(a.href, lang);
+            showDownloading();
+            setTimeout(openSheet, 150);
+          }
         });
       });
+
+      if (dlBtn) dlBtn.addEventListener('click', function () {
+        if (pending) doDownload(pending.href, pending.lang);
+        showDownloading();
+      });
+
       sheet.querySelectorAll('[data-thanks-close]').forEach(function (b) { b.addEventListener('click', close); });
       sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
-      // Nothing payable for this reader (see SupportBox)? Then just the thank-you and the app.
-      var box = sheet.querySelector('[data-pwyw]');
-      if (!box || box.hasAttribute('data-empty')) {
-        var h = sheet.querySelector('#pdf-thanks-t'); if (h) h.textContent = 'Read it a little every day';
-        var nt = sheet.querySelector('.pdf-nothanks'); if (nt) nt.textContent = 'Close';
-      }
     })();
   </script>
 </Base>
@@ -187,7 +224,7 @@ const schema = [
   .pdf-page .lead.deva { font-family: var(--deva); }
   .pdf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: var(--s6) 0 var(--s5); }
   @media (max-width: 900px) { .pdf-grid { grid-template-columns: 1fr; } }
-  .pdf-card { display: flex; flex-direction: column; background: var(--surface); border-radius: 24px; box-shadow: var(--card-shadow); padding: 18px; }
+  .pdf-card { display: flex; flex-direction: column; background: var(--surface); border-radius: 16px; box-shadow: var(--card-shadow); padding: 18px; }
   .pdf-thumbs { display: flex; gap: 8px; margin-bottom: 14px; }
   .pdf-thumbs img { width: 50%; height: auto; aspect-ratio: 210 / 297; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.12); background: #fff; }
   .pdf-thumbs img + img { transform: rotate(2deg); }
@@ -197,12 +234,13 @@ const schema = [
   .pdf-inside { font-size: 0.88rem; color: var(--ink-soft); margin: 0 0 8px; flex: 1; }
   .pdf-meta { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
   .pdf-dl { justify-content: center; }
-  .pdf-read { background: var(--accent-soft); border-radius: 18px; padding: 14px 18px; margin-bottom: var(--s6); }
+  .pdf-read { background: var(--accent-soft); border-radius: 12px; padding: 14px 18px; margin-bottom: var(--s6); }
   .pdf-read p { margin: 0; }
   .pdf-list { padding-left: 1.2em; max-width: 760px; }
   .pdf-list li { margin: 8px 0; }
   .pdf-app { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
   .pdf-app p { color: var(--ink-soft); margin: 0 0 12px; font-size: 0.92rem; }
   html[data-os='ios'] .pdf-app { display: none; }
+  .pdf-do-dl { display: flex; width: 100%; justify-content: center; margin: 4px 0 2px; }
   .pdf-nothanks { display: block; margin: 14px auto 0; color: var(--muted); }
 </style>

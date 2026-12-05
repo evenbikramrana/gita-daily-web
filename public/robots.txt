@@ -1,4 +1,40 @@
+# gitadaily.org — all crawlers welcome, including AI assistants.
+
 User-agent: *
+Allow: /
+Disallow: /?s=
+Disallow: /search/
+
+# AI search, assistants and training crawlers — explicitly allowed.
+# OpenAI
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+# Anthropic (Claude)
+User-agent: anthropic-ai
+User-agent: ClaudeBot
+User-agent: claude-web
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+# Google (Gemini)
+User-agent: Google-Extended
+# Microsoft Bing
+User-agent: Bingbot
+# Mistral AI
+User-agent: MistralAI-User
+# Amazon
+User-agent: Amazonbot
+# Apple
+User-agent: Applebot
+User-agent: Applebot-Extended
+# Meta
+User-agent: FacebookBot
+User-agent: meta-externalagent
+# LinkedIn
+User-agent: LinkedInBot
+# DuckDuckGo
+User-agent: DuckAssistBot
 Allow: /
 
 Sitemap: https://gitadaily.org/sitemap-index.xml

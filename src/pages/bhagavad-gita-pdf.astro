@@ -104,6 +104,16 @@ const schema = [
       ))}
     </div>
 
+    <aside class="pdf-appcard" aria-labelledby="pdf-app-t">
+      <div class="pdf-appcard-text">
+        <span class="pdf-appcard-kicker">Free app · English, <span lang="hi">हिंदी</span>, <span lang="ne">नेपाली</span></span>
+        <h2 id="pdf-app-t">163 pages, or one verse a day</h2>
+        <p>A whole book is hard to start. The Gita Daily app brings you one verse each morning in plain words,
+          chants it in Sanskrit, keeps your place and your streak — so you actually reach Chapter 18.</p>
+      </div>
+      <AppCTA placement="pdf-inline" />
+    </aside>
+
     <div class="pdf-read">
       <p>Prefer to read online? Every verse is free on the site — <a href={withBase('gita/')}>read the Gita online</a> ·
         <a href={withBase('gita/hindi/')} lang="hi">हिंदी में पढ़ें</a> ·
@@ -178,8 +188,16 @@ const schema = [
         document.body.appendChild(t); t.click(); t.remove();
         gtag('event', 'pdf_download', { language: lang });
       }
+      var appBlock = sheet.querySelector('.pdf-app');
+      var title = sheet.querySelector('#pdf-thanks-t');
       function showDownloading() {
         if (refEl) refEl.textContent = 'Your PDF is downloading 🙏';
+        // They have the book now — the app is what helps them read it, so it leads.
+        if (appBlock && title && !/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          title.after(appBlock);
+          appBlock.classList.add('lead-app');
+          title.textContent = 'Read it a little every day';
+        }
         if (dlBtn) dlBtn.hidden = true;
         if (noThanks) noThanks.textContent = supported ? 'Done' : 'Close';
       }
@@ -234,6 +252,12 @@ const schema = [
   .pdf-inside { font-size: 0.88rem; color: var(--ink-soft); margin: 0 0 8px; flex: 1; }
   .pdf-meta { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
   .pdf-dl { justify-content: center; }
+  .pdf-appcard { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--card-shadow); padding: 20px 22px; margin: 0 0 var(--s5); }
+  .pdf-appcard-text { flex: 1 1 340px; }
+  .pdf-appcard-kicker { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; color: var(--teal); }
+  .pdf-appcard h2 { font-size: 1.35rem; margin: 6px 0 6px; }
+  .pdf-appcard p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .pdf-app.lead-app { margin-top: 4px; padding-top: 0; border-top: 0; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
   .pdf-read { background: var(--accent-soft); border-radius: 12px; padding: 14px 18px; margin-bottom: var(--s6); }
   .pdf-read p { margin: 0; }
   .pdf-list { padding-left: 1.2em; max-width: 760px; }

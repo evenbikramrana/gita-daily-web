@@ -4,6 +4,8 @@ import Takeaway from '../../../components/Takeaway.astro';
 import data from '../../../data/gita.json';
 import { playUrl } from '../../../config';
 import AppCTA from '../../../components/AppCTA.astro';
+import Reflect from '../../../components/Reflect.astro';
+import ChantPlayer from '../../../components/ChantPlayer.astro';
 import { verseGuides } from '../../../data/verseGuides';
 import { guides } from '../../guides/index.astro';
 
@@ -142,6 +144,8 @@ const schema = [
       </div>
 
       <p class="sanskrit" lang="sa">{verse.sanskrit}</p>
+      {/* Members only: the chant of this verse. */}
+      <ChantPlayer chapter={chapter.number} from={verse.number} to={verse.number} label="Listen to the chant" />
 
       <span class="plain-label">Full translation</span>
       {verse.en && <p class="meaning" data-tr="en" lang="en">{verse.en}</p>}
@@ -173,6 +177,8 @@ const schema = [
       <p class="thanks" aria-live="polite"></p>
     </div>
 
+    {/* Members only: reflect with the companion (replaces the app card below for them). */}
+    <Reflect chapter={chapter.number} verse={verse.number} ref={ref} />
     <a class="ask-card" href={playUrl('verse-ask')} data-ask target="_blank" rel="noopener">
       <span class="row">
         <img class="thumb" src={withBase('app/shot-reflect.webp')} width="56" height="100" alt="" loading="lazy" />

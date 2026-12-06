@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Takeaway from '../../components/Takeaway.astro';
 import data from '../../data/gita.json';
 import { playUrl } from '../../config';
+import ChantPlayer from '../../components/ChantPlayer.astro';
 import { chapterIntros } from '../../data/chapterIntros';
 import { chapterIntrosI18n } from '../../data/chapterIntrosI18n';
 
@@ -88,6 +89,8 @@ const schema = [
         <button type="button" data-set-lang="hi" aria-pressed="false">हिन्दी</button>
         <button type="button" data-set-lang="ne" aria-pressed="false">नेपाली</button>
       </div>
+      {/* Members only: the whole chapter chanted, following along on the page. */}
+      <ChantPlayer chapter={chapter.number} from={1} to={chapter.verseCount} label="Listen to the chapter" />
       <div class="ch-tools">
         <button class="chip-btn save-offline" type="button" data-save-offline hidden>⤓ Save chapter for offline</button>
         <a class="chip-btn" href={withBase('bhagavad-gita-pdf/')}>📄 Whole Gita as PDF</a>

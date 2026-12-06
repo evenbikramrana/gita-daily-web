@@ -1,0 +1,245 @@
+---
+// Reflect on a verse with the companion — members only.
+// Hidden for everyone else (the "Talk this verse through · Get the app" card stays as it was).
+// The backend refuses reflections from readers without the companion, so this can't be
+// unlocked from the page.
+interface Props {
+  chapter: number;
+  verse: number;
+  ref: string;
+}
+const { chapter, verse, ref } = Astro.props;
+---
+
+<button type="button" class="reflect-card" data-reflect-open data-chapter={chapter} data-verse={verse} data-ref={ref} hidden>
+  <span class="rc-icon" aria-hidden="true">✿</span>
+  <span>
+    <span class="t">Reflect on {ref}</span>
+    <span class="s">Talk this verse through with your companion</span>
+  </span>
+  <span class="go" aria-hidden="true">›</span>
+</button>
+
+<div class="reflect-sheet" data-reflect-sheet hidden role="dialog" aria-modal="true" aria-labelledby="reflect-title">
+  <div class="rs-scrim" data-reflect-close></div>
+  <div class="rs-panel">
+    <div class="rs-head">
+      <div>
+        <p class="rs-kicker">Your companion</p>
+        <h2 class="rs-title" id="reflect-title">Reflect on {ref}</h2>
+      </div>
+      <button type="button" class="rs-x" data-reflect-close aria-label="Close">×</button>
+    </div>
+    <div class="rs-thread" data-reflect-thread aria-live="polite"></div>
+    <p class="rs-error" data-reflect-error role="status" hidden></p>
+    <form class="rs-form" data-reflect-form>
+      <textarea data-reflect-input rows="2" maxlength="1500" placeholder="Say what's on your mind…" aria-label="Your reply"></textarea>
+      <button type="submit" class="rs-send" data-reflect-send aria-label="Send">↑</button>
+    </form>
+    <p class="rs-note">The companion is a gentle guide, not a therapist. If you're in crisis, please reach out to someone you trust or a local helpline.</p>
+  </div>
+</div>
+
+<script>
+  import '../lib/companion';
+
+  const open = document.querySelector<HTMLButtonElement>('[data-reflect-open]');
+  const sheet = document.querySelector<HTMLElement>('[data-reflect-sheet]');
+  const thread = document.querySelector<HTMLElement>('[data-reflect-thread]');
+  const form = document.querySelector<HTMLFormElement>('[data-reflect-form]');
+  const input = document.querySelector<HTMLTextAreaElement>('[data-reflect-input]');
+  const send = document.querySelector<HTMLButtonElement>('[data-reflect-send]');
+  const errorLine = document.querySelector<HTMLElement>('[data-reflect-error]');
+  const gtag = (...a: any[]) => (window as any).gtag?.(...a);
+
+  if (open && sheet && thread && form && input && send && errorLine) {
+    const C = window.GDCompanion!;
+    let reflectionId: string | null = null;
+    let busy = false;
+    let lastFocus: Element | null = null;
+
+    // Only members see the companion. Everyone else keeps the page as it was.
+    C.member().then((m) => {
+      if (!m) return;
+      open.hidden = false;
+      document.querySelectorAll<HTMLElement>('[data-ask]').forEach((a) => (a.hidden = true));
+    });
+
+    const render = (messages: { role: string; text: string }[]) => {
+      thread.textContent = '';
+      for (const m of messages) {
+        const p = document.createElement('p');
+        p.className = m.role === 'user' ? 'rs-msg me' : 'rs-msg';
+        p.textContent = m.text;
+        thread.appendChild(p);
+      }
+      thread.scrollTop = thread.scrollHeight;
+    };
+    const typing = (on: boolean) => {
+      thread.querySelector('.rs-typing')?.remove();
+      if (on) {
+        const t = document.createElement('p');
+        t.className = 'rs-msg rs-typing';
+        t.setAttribute('aria-label', 'The companion is writing');
+        t.innerHTML = '<span></span><span></span><span></span>';
+        thread.appendChild(t);
+        thread.scrollTop = thread.scrollHeight;
+      }
+    };
+    const fail = (e: unknown) => {
+      const s = String((e as Error)?.message || '');
+      errorLine.textContent = /403/.test(s)
+        ? "You've reflected deeply today. Let it settle, and come back tomorrow."
+        : /401|Not signed in/.test(s)
+          ? 'Please sign in again to continue.'
+          : "Couldn't reach the companion just now. Please try again.";
+      errorLine.hidden = false;
+    };
+    const call = async (body: Record<string, unknown>) => {
+      busy = true;
+      send.disabled = true;
+      errorLine.hidden = true;
+      typing(true);
+      try {
+        const res = await C.api('/companion/reflect', { method: 'POST', body: JSON.stringify(body) });
+        reflectionId = res.reflectionId;
+        typing(false);
+        render(res.messages || []);
+      } catch (e) {
+        typing(false);
+        fail(e);
+      } finally {
+        busy = false;
+        send.disabled = false;
+      }
+    };
+
+    const show = () => {
+      lastFocus = document.activeElement;
+      sheet.hidden = false;
+      document.documentElement.classList.add('rs-open');
+      gtag('event', 'web_reflect_open', { ref: open.dataset.ref });
+      if (!reflectionId) {
+        call({ chapter: Number(open.dataset.chapter), verse: Number(open.dataset.verse), language: C.lang() });
+      }
+      setTimeout(() => input.focus(), 60);
+    };
+    const hide = () => {
+      sheet.hidden = true;
+      document.documentElement.classList.remove('rs-open');
+      (lastFocus as HTMLElement | null)?.focus?.();
+    };
+
+    open.addEventListener('click', show);
+    sheet.querySelectorAll('[data-reflect-close]').forEach((b) => b.addEventListener('click', hide));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sheet.hidden) hide();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text || busy || !reflectionId) return;
+      // Show the reader's words at once, then wait for the reply.
+      const mine = document.createElement('p');
+      mine.className = 'rs-msg me';
+      mine.textContent = text;
+      thread.appendChild(mine);
+      input.value = '';
+      gtag('event', 'web_reflect_reply');
+      call({ reflectionId, message: text });
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  .reflect-card {
+    max-width: 760px;
+    width: 100%;
+    margin: var(--s6) 0 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    background: var(--ink-block);
+    color: var(--on-ink);
+    border: 0;
+    border-radius: 16px;
+    padding: 22px 26px;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 0.25s var(--ease-spring);
+  }
+  .reflect-card:hover { transform: translateY(-3px); }
+  .reflect-card[hidden] { display: none; }
+  .rc-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.3rem;
+  }
+  .reflect-card .t { display: block; font-family: var(--display); font-weight: 800; font-size: 1.1rem; }
+  .reflect-card .s { display: block; color: var(--on-ink-soft); font-size: 0.95rem; }
+  .reflect-card .go { margin-left: auto; font-size: 1.6rem; color: var(--on-ink-soft); }
+
+  .reflect-sheet { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
+  .reflect-sheet[hidden] { display: none; }
+  .rs-scrim { position: absolute; inset: 0; background: rgba(10, 8, 20, 0.45); }
+  .rs-panel {
+    position: relative;
+    width: min(640px, 100%);
+    max-height: min(88vh, 760px);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 22px 22px 0 0;
+    padding: 18px 20px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+  }
+  @media (min-width: 720px) {
+    .reflect-sheet { align-items: center; }
+    .rs-panel { border-radius: 22px; }
+  }
+  .rs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .rs-kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .rs-title { margin: 2px 0 0; font-family: var(--display); font-size: 1.3rem; }
+  .rs-x { border: 0; background: var(--chip); color: var(--ink); width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; }
+  .rs-thread { flex: 1; overflow-y: auto; padding: 16px 2px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
+  .rs-msg { margin: 0; max-width: 88%; padding: 12px 15px; border-radius: 16px 16px 16px 4px; background: var(--chip); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); line-height: 1.55; white-space: pre-wrap; }
+  .rs-msg.me { border-color: transparent; }
+  .rs-msg.me { align-self: flex-end; background: var(--accent); color: #fff; border-radius: 16px 16px 4px 16px; }
+  .rs-typing { display: inline-flex; gap: 5px; width: auto; }
+  .rs-typing span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.35; animation: rs-dot 1.1s infinite ease-in-out; }
+  .rs-typing span:nth-child(2) { animation-delay: 0.15s; }
+  .rs-typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes rs-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 0.8; } }
+  @media (prefers-reduced-motion: reduce) { .rs-typing span { animation: none; } }
+  .rs-error { margin: 0 0 8px; color: var(--accent); font-size: 0.95rem; }
+  .rs-error[hidden] { display: none; }
+  .rs-form { display: flex; gap: 10px; align-items: flex-end; }
+  .rs-form textarea {
+    flex: 1;
+    resize: none;
+    font: inherit;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .rs-send { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+  .rs-send:disabled { opacity: 0.5; cursor: default; }
+  .rs-note { margin: 10px 2px 0; font-size: 0.8rem; color: var(--ink-soft, var(--muted)); }
+  html.rs-open { overflow: hidden; }
+</style>

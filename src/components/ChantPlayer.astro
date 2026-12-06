@@ -1,0 +1,144 @@
+---
+// The Sanskrit chant — members only. On a chapter page it plays the whole chapter, verse by
+// verse, following along on the page; on a verse page it plays that verse.
+// Hidden for everyone else.
+interface Props {
+  chapter: number;
+  /** First and last verse to play: the whole chapter, or a single verse. */
+  from: number;
+  to: number;
+  label: string;
+}
+const { chapter, from, to, label } = Astro.props;
+---
+
+<div class="chant" data-chant data-chapter={chapter} data-from={from} data-to={to} hidden>
+  <button type="button" class="chant-btn" data-chant-toggle aria-pressed="false">
+    <span class="chant-ic" data-chant-icon aria-hidden="true">▶</span>
+    <span data-chant-label>{label}</span>
+  </button>
+  <span class="chant-now" data-chant-now aria-live="polite"></span>
+</div>
+
+<script>
+  import '../lib/companion';
+
+  document.querySelectorAll<HTMLElement>('[data-chant]').forEach((box) => {
+    const C = window.GDCompanion!;
+    const toggle = box.querySelector<HTMLButtonElement>('[data-chant-toggle]')!;
+    const icon = box.querySelector<HTMLElement>('[data-chant-icon]')!;
+    const now = box.querySelector<HTMLElement>('[data-chant-now]')!;
+    const label = box.querySelector<HTMLElement>('[data-chant-label]')!;
+    const baseLabel = label.textContent || '';
+    const chapter = Number(box.dataset.chapter);
+    const from = Number(box.dataset.from);
+    const to = Number(box.dataset.to);
+    const gtag = (...a: any[]) => (window as any).gtag?.(...a);
+
+    C.member().then((m) => {
+      if (m) box.hidden = false;
+    });
+
+    const audio = new Audio();
+    audio.preload = 'auto';
+    let verse = from;
+    let started = false;
+    const urls = new Map<number, string>();
+
+    const urlFor = async (v: number): Promise<string | null> => {
+      if (urls.has(v)) return urls.get(v)!;
+      try {
+        const { url } = await C.api(`/companion/audio/${chapter}/${v}`);
+        urls.set(v, url);
+        return url;
+      } catch {
+        return null; // no chant for this verse yet — skip it
+      }
+    };
+    const mark = (v: number | null) => {
+      document.querySelectorAll('.verse.chanting').forEach((el) => el.classList.remove('chanting'));
+      if (v == null || from === to) return;
+      const el = document.getElementById(`v${v}`);
+      if (el) {
+        el.classList.add('chanting');
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    const setPlaying = (on: boolean) => {
+      toggle.setAttribute('aria-pressed', String(on));
+      icon.textContent = on ? '❚❚' : '▶';
+      label.textContent = on ? 'Pause' : started ? 'Resume' : baseLabel;
+    };
+
+    const play = async (v: number) => {
+      for (; v <= to; v++) {
+        const url = await urlFor(v);
+        if (!url) continue;
+        verse = v;
+        audio.src = url;
+        mark(v);
+        now.textContent = from === to ? '' : `${chapter}.${v}`;
+        try {
+          await audio.play();
+          setPlaying(true);
+          if (v + 1 <= to) urlFor(v + 1); // fetch the next verse's link ahead of time
+        } catch {
+          setPlaying(false);
+        }
+        return;
+      }
+      // Reached the end.
+      started = false;
+      verse = from;
+      mark(null);
+      now.textContent = '';
+      setPlaying(false);
+    };
+
+    audio.addEventListener('ended', () => play(verse + 1));
+    toggle.addEventListener('click', () => {
+      if (!audio.paused) {
+        audio.pause();
+        setPlaying(false);
+        return;
+      }
+      if (started && audio.src) {
+        audio.play().then(() => setPlaying(true)).catch(() => {});
+        return;
+      }
+      started = true;
+      gtag('event', 'web_chant_play', { chapter, single: from === to ? 1 : 0 });
+      play(from);
+    });
+  });
+</script>
+
+<style is:global>
+  .chant { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; }
+  .chant[hidden] { display: none; }
+  .chant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 10px 18px 10px 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: inherit;
+    font-weight: 700;
+  }
+  .chant-ic {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+  }
+  .chant-now { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .verse.chanting { box-shadow: inset 4px 0 0 var(--accent); padding-left: 14px; transition: box-shadow 0.3s ease; }
+</style>

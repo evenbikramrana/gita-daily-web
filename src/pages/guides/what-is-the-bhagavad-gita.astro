@@ -1,0 +1,92 @@
+---
+// Answers "what is the bhagavad gita" directly: a short answer first (for
+// search snippets and answer engines), then the essentials in plain words.
+import Guide from '../../layouts/Guide.astro';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+---
+
+<Guide
+  title="What is the Bhagavad Gita? A plain answer"
+  seoTitle="What Is the Bhagavad Gita? Meaning, Story & Teachings Explained Simply"
+  description="What is the Bhagavad Gita? A 700-verse conversation between Krishna and the warrior Arjuna, from the Mahabharata. Who wrote it, what it teaches, and where to start reading."
+  slug="what-is-the-bhagavad-gita"
+  datePublished="2026-12-07"
+  faq={[
+    {
+      q: 'What is the Bhagavad Gita in simple words?',
+      a: 'It is a conversation between the warrior Arjuna and Krishna, his charioteer and guide, on the eve of a great war. Arjuna loses heart and refuses to fight; Krishna answers his doubts with teachings on how to act rightly, steady the mind and live without fear.',
+    },
+    {
+      q: 'Who wrote the Bhagavad Gita?',
+      a: 'Tradition credits the sage Vyasa, the author of the Mahabharata, the epic the Gita belongs to. Within the story, the dialogue is narrated by Sanjaya to the blind king Dhritarashtra.',
+    },
+    {
+      q: 'How many chapters and verses are in the Bhagavad Gita?',
+      a: '18 chapters and about 700 verses. Some editions, including the one on Gita Daily, count 701, because they include Arjuna’s question that opens Chapter 13.',
+    },
+    {
+      q: 'Is the Bhagavad Gita only for Hindus?',
+      a: 'It is a sacred Hindu text, but its questions — how to act when every choice costs something, how to face fear and loss — are human ones. People of every faith and none read it for guidance.',
+    },
+    {
+      q: 'What is the main message of the Bhagavad Gita?',
+      a: 'Do your duty fully and well, without clinging to the result (verse 2.47). Around that sit its other teachings: the self is not destroyed when the body dies, a steady mind is the ground of peace, and love and trust carry a person through.',
+    },
+  ]}
+>
+  <p class="answer">
+    <strong>The Bhagavad Gita (“Song of God”) is a 700-verse conversation between the warrior Arjuna and Krishna,
+    his charioteer and guide, set on a battlefield just before war. Arjuna loses heart and refuses to fight;
+    Krishna’s answers, on how to act rightly, steady the mind and live without fear, make up one of the most
+    read spiritual texts in the world.</strong>
+  </p>
+
+  <h2>Where it comes from</h2>
+  <p>
+    The Gita is part of the Mahabharata, India’s great epic, in its sixth book (the Bhishma Parva). It is written
+    in Sanskrit verse and is usually dated to the last few centuries BCE. Tradition credits the sage Vyasa. Though
+    it sits inside a much longer story, it reads as a complete work on its own, which is how most people meet it.
+  </p>
+
+  <h2>The story in one paragraph</h2>
+  <p>
+    Two branches of one royal family, the Pandavas and the Kauravas, are about to go to war at Kurukshetra.
+    Arjuna, the Pandavas’ greatest archer, asks Krishna to drive his chariot between the armies. Seeing his
+    teachers, cousins and elders on the other side, he collapses: he would rather die than fight them
+    (<a href={withBase('gita/1/47/')}>1.47</a>). The rest of the Gita is Krishna’s reply, over 17 more chapters,
+    until Arjuna stands up again, his doubts gone (<a href={withBase('gita/18/73/')}>18.73</a>).
+  </p>
+
+  <h2>What it teaches</h2>
+  <ul>
+    <li><strong>Act, but let go of the result.</strong> You have a right to your work, never to its fruits (<a href={withBase('gita/2/47/')}>2.47</a>). This is karma yoga, the path of action.</li>
+    <li><strong>You are more than your body.</strong> The self is never born and never dies (<a href={withBase('gita/2/20/')}>2.20</a>), which is Krishna’s first answer to Arjuna’s grief.</li>
+    <li><strong>A steady mind is everything.</strong> The restless mind is hard to hold, but practice and letting go train it (<a href={withBase('gita/6/35/')}>6.35</a>). You can be your own friend or your own enemy (<a href={withBase('gita/6/5/')}>6.5</a>).</li>
+    <li><strong>Love is a path too.</strong> Anything offered with love, even a leaf or a little water, is enough (<a href={withBase('gita/9/26/')}>9.26</a>). This is bhakti yoga, the path of devotion.</li>
+    <li><strong>The choice is yours.</strong> Krishna ends by asking Arjuna to think it all through and then do as he chooses (<a href={withBase('gita/18/63/')}>18.63</a>).</li>
+  </ul>
+  <p>
+    For a chapter-by-chapter picture, read the <a href={withBase('guides/bhagavad-gita-summary/')}>Bhagavad Gita summary</a>.
+  </p>
+
+  <h2>Why people still read it</h2>
+  <p>
+    The setting is a war, but the situation is ordinary: a person facing a choice they cannot bear, unsure what
+    is right. That is why students read it before exams, people return to it in grief, and leaders quote it at
+    work. Its best-known lines are short enough to carry through a day; see the
+    <a href={withBase('guides/famous-bhagavad-gita-verses/')}>most famous Bhagavad Gita quotes</a>.
+  </p>
+
+  <h2>Where to start</h2>
+  <p>
+    Start with <a href={withBase('gita/2/')}>Chapter 2</a>, often called the Gita in miniature, and read a few
+    verses at a time. The <a href={withBase('guides/bhagavad-gita-for-beginners/')}>beginner’s guide</a> gives a
+    short reading plan. Every verse on Gita Daily has the Sanskrit, an English, Hindi and Nepali translation, and
+    a plain explanation, all free: <a href={withBase('gita/')}>read the Bhagavad Gita online</a>.
+  </p>
+</Guide>
+
+<style>
+  .answer { font-size: 1.12rem; line-height: 1.65; }
+</style>

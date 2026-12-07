@@ -58,6 +58,7 @@ Gita Daily is mood-led: you can read the Gita by how you feel. Plain-language gu
 
 ## Read the Bhagavad Gita
 - [All chapters index](${SITE}/gita): every chapter, with English names and Sanskrit titles.
+- [Bhagavad Gita quote generator](${SITE}/bhagavad-gita-quote-generator): a real verse for how you feel (anxiety, work, love, grief and more), in English, Hindi or Nepali, saved as a 1080×1920 image.
 ${chapterLines}
 
 Every verse also has its own page at ${SITE}/gita/{chapter}/{verse} — for example ${SITE}/gita/2/47 — with the original Sanskrit, English/Hindi/Nepali translations, translator attribution, and context.

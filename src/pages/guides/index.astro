@@ -7,13 +7,23 @@ const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
 // Registry of guides — add an entry here when you publish a new one.
 export const guides = [
   {
+    slug: 'what-is-the-bhagavad-gita',
+    title: 'What is the Bhagavad Gita? A plain answer',
+    blurb: 'Who speaks, where it comes from, what it teaches and where to begin — the Gita explained in a few minutes.',
+  },
+  {
+    slug: 'bhagavad-gita-summary',
+    title: 'Bhagavad Gita summary: all 18 chapters in plain words',
+    blurb: 'What happens in each chapter, its main teaching, and the verses to read first — the whole Gita on one page.',
+  },
+  {
     slug: 'gita-jayanti',
     title: 'Gita Jayanti 2026: date, meaning, and how to read the whole Gita',
     blurb: 'Sunday, 20 December 2026. What the Gita’s anniversary marks — and an 18-day plan to read every chapter by the day itself.',
   },
   {
     slug: 'famous-bhagavad-gita-verses',
-    title: 'The 25 most famous Bhagavad Gita verses, with meaning',
+    title: 'The 25 most famous Bhagavad Gita quotes and verses, with meaning',
     blurb: 'The lines people carry for a lifetime — 2.47, 2.20, 6.5, 18.66 and more — in Sanskrit, translation and one plain line each.',
   },
   {
@@ -130,7 +140,7 @@ const schema = [
   <section class="wrap prose" style="max-width: var(--maxw)">
     <span class="hand tilt" style="font-size: 1.6rem; color: var(--accent)">for whatever you're carrying ✿</span>
     <h1>Guides to the <span class="scribble">Bhagavad Gita</span></h1>
-    <p class="updated">Short, plain-language reads — each pointing you to the verses themselves.</p>
+    <p class="updated">Short, plain-language reads — each pointing you to the verses themselves. Or get a verse for how you feel from the <a href={withBase('bhagavad-gita-quote-generator/')}>quote generator</a>.</p>
     <div class="guide-list">
       {guides.map((g) => (
         <a class="guide-card" href={withBase(`guides/${g.slug}`)}>

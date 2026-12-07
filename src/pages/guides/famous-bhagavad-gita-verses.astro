@@ -4,16 +4,11 @@
 // quotes / best gita verses" searches and feeds every verse page link equity.
 import Guide from '../../layouts/Guide.astro';
 import data from '../../data/gita.json';
+import { famousGroups } from '../../data/famousVerses';
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
 
-const groups: { h: string; intro: string; refs: string[] }[] = [
-  { h: 'On action and results', intro: 'The heart of karma yoga: act fully, and hold the outcome lightly.', refs: ['2.47', '2.48', '3.35', '3.21', '3.27'] },
-  { h: 'On the self that does not die', intro: 'Krishna’s first answer to Arjuna’s grief: what you truly are was never born and cannot end.', refs: ['2.20', '2.22', '2.13', '2.14'] },
-  { h: 'On the mind', intro: 'How desire becomes anger, and how a restless mind is steadied.', refs: ['2.62', '2.63', '6.5', '6.6', '6.35', '6.26', '2.70'] },
-  { h: 'On devotion and trust', intro: 'The Gita’s warmest verses — on love, offering and letting go.', refs: ['4.7', '4.8', '9.22', '9.26', '12.13', '18.66'] },
-  { h: 'On choosing for yourself', intro: 'The Gita ends not with an order but with an invitation.', refs: ['11.32', '18.63', '18.78'] },
-];
+const groups = famousGroups;
 
 const get = (ref: string) => {
   const [c, v] = ref.split('.').map(Number);
@@ -24,9 +19,9 @@ const total = groups.reduce((n, g) => n + g.refs.length, 0);
 ---
 
 <Guide
-  title={`The ${total} most famous Bhagavad Gita verses, with meaning`}
+  title={`The ${total} most famous Bhagavad Gita quotes and verses, with meaning`}
   seoTitle={`${total} Most Famous Bhagavad Gita Quotes & Verses (With Meaning)`}
-  description={`The ${total} best-known Bhagavad Gita verses — 2.47, 2.20, 6.5, 18.66 and more — each in the original Sanskrit with a translation and a one-line meaning in plain English.`}
+  description={`The ${total} best-known Bhagavad Gita quotes and verses — 2.47, 2.20, 6.5, 18.66 and more — each in the original Sanskrit with a translation and a one-line meaning in plain English.`}
   slug="famous-bhagavad-gita-verses"
   datePublished="2026-12-02"
   faq={[
@@ -69,6 +64,13 @@ const total = groups.reduce((n, g) => n + g.refs.length, 0);
       ))}
     </>
   ))}
+
+  <h2>Make your own quote image</h2>
+  <p>
+    Want one of these as a picture for your story or status? The
+    <a href={withBase('bhagavad-gita-quote-generator/')}>Bhagavad Gita quote generator</a> gives you a verse for
+    how you feel, in English, Hindi or Nepali, and saves it as an image.
+  </p>
 
   <h2>Read them in Hindi</h2>
   <p>

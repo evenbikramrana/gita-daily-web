@@ -1,0 +1,303 @@
+---
+// Bhagavad Gita quote generator: pick a feeling (or "Surprise me"), get a verse
+// that stands on its own as a quote, in English, Hindi or Nepali, and save it as
+// the same story card the verse pages share (public/js/quote-card.js).
+// Every quote in the pool is also listed on the page, so search engines see them.
+import Base from '../layouts/Base.astro';
+import AppCTA from '../components/AppCTA.astro';
+import { quotes, themes } from '../data/quotes';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+const url = `${site}/bhagavad-gita-quote-generator`;
+
+const first = quotes.find((q) => q.ref === '2.47') ?? quotes[0];
+const total = quotes.length;
+
+const faq = [
+  {
+    q: 'Where do the quotes come from?',
+    a: `Every quote is a real verse of the Bhagavad Gita. The generator draws from ${total} verses that stand on their own — the most famous ones, the verses our guides turn to for each feeling, and the key verses of each chapter. The big line is the verse's meaning in plain words; the Sanskrit original is printed under it, and each quote links to the full verse with its credited translation.`,
+  },
+  {
+    q: 'Can I use the quote images on Instagram or WhatsApp?',
+    a: 'Yes. Tap "Save as image" for a 1080×1920 card sized for stories and status. On a phone it opens your share sheet; on a computer it downloads a PNG. It is free to use, with no sign-up.',
+  },
+  {
+    q: 'Can I get Bhagavad Gita quotes in Hindi or Nepali?',
+    a: 'Yes. Switch the language to हिन्दी or नेपाली and every quote, and its image, changes with it. The Sanskrit verse stays the same.',
+  },
+  {
+    q: 'What is the most famous quote from the Bhagavad Gita?',
+    a: 'Chapter 2, verse 47: you have a right to your action, but never to its fruits. Do your best, then let the result go. It is the first quote the generator shows.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Bhagavad Gita quote generator',
+    url,
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: 'Get a Bhagavad Gita quote for how you feel, in English, Hindi or Nepali, and save it as an image.',
+    publisher: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'Gita Daily', url: site },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site },
+      { '@type': 'ListItem', position: 2, name: 'Quote generator', item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<Base
+  title="Bhagavad Gita Quote Generator (English, Hindi, Nepali) — Free Images | Gita Daily"
+  description={`Get a Bhagavad Gita quote for how you feel right now — anxiety, work, love, grief and more. ${total} real verses in English, Hindi or Nepali, free to save as an image.`}
+  schema={schema}
+>
+  <article class="wrap qg" id="qg">
+    <nav class="breadcrumb"><a href={withBase('')}>Home</a> › Quote generator</nav>
+    <span class="hand tilt" style="font-size: 1.6rem; color: var(--accent)">one verse to carry ✿</span>
+    <h1>Bhagavad Gita quote generator</h1>
+    <p class="qg-lead">Pick what you’re feeling and get a verse from the Gita to carry, then save it as an image for your story or status.</p>
+
+    <div class="qg-themes" role="group" aria-label="What are you feeling?">
+      {themes.map((t, i) => (
+        <button type="button" class="chip-btn" data-theme={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>{t.label}</button>
+      ))}
+    </div>
+
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-set-lang="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" data-set-lang="ne" aria-pressed="false">नेपाली</button>
+    </div>
+
+    <section class="qg-card" aria-live="polite">
+      <div class="qg-text">
+        <a class="qg-ref" href={withBase(`gita/${first.c}/${first.v}/`)} data-q-ref>Bhagavad Gita {first.ref}</a>
+        <p class="qg-take" data-q-take lang="en">{first.en}</p>
+        <p class="qg-sa" lang="sa" data-q-sa>{first.sa}</p>
+        <div class="qg-actions">
+          <button type="button" class="btn btn-primary qg-next" data-q-next>Another quote</button>
+          <button type="button" class="va-btn" data-q-share hidden>Save as image</button>
+          <button type="button" class="va-btn" data-q-copy hidden>Copy text</button>
+          <a class="va-btn qg-read" href={withBase(`gita/${first.c}/${first.v}/`)} data-q-read>Read the full verse →</a>
+        </div>
+      </div>
+      <figure class="qg-preview" data-q-preview hidden>
+        <img alt="" width="270" height="480" data-q-img />
+        <figcaption>Story-sized image, 1080×1920</figcaption>
+      </figure>
+    </section>
+
+    <section class="prose qg-more">
+      <h2>How it works</h2>
+      <p>
+        Every quote is a real verse of the Bhagavad Gita, not a paraphrase found online. The large line is the
+        verse’s meaning in plain words; the Sanskrit is printed beneath it. Pick a feeling to get verses that speak
+        to it, or tap “Surprise me”. Tap “Read the full verse” for the complete translation and its context, or browse
+        the <a href={withBase('guides/famous-bhagavad-gita-verses/')}>most famous Bhagavad Gita quotes</a> with their meanings.
+      </p>
+
+      <details class="qg-all">
+        <summary>All {total} quotes in the generator</summary>
+        <ul>
+          {quotes.map((q) => (
+            <li><a href={withBase(`gita/${q.c}/${q.v}/`)}>{q.ref}</a> {q.en}</li>
+          ))}
+        </ul>
+      </details>
+
+      <h2>Questions</h2>
+      {faq.map((f) => (
+        <>
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </>
+      ))}
+    </section>
+
+    <div class="qg-app">
+      <p><strong>A new verse every morning.</strong> The free Gita Daily app sends one gently, for how you feel.</p>
+      <AppCTA placement="quote-generator" size="compact" label="Get the free app" />
+    </div>
+  </article>
+
+  <script type="application/json" id="qg-data" set:html={JSON.stringify(quotes.map((q) => [q.ref, q.en, q.hi, q.ne, q.sa, q.themes]))} />
+  <script is:inline src="/js/quote-card.js"></script>
+  <script is:inline>
+    (function () {
+      var root = document.getElementById('qg');
+      var raw = JSON.parse(document.getElementById('qg-data').textContent || '[]');
+      var all = raw.map(function (r) {
+        var cv = r[0].split('.');
+        return { ref: r[0], c: cv[0], v: cv[1], en: r[1], hi: r[2], ne: r[3], sa: r[4], themes: r[5] };
+      });
+      if (!all.length) return;
+      var $ = function (s) { return root.querySelector(s); };
+      var takeEl = $('[data-q-take]'), saEl = $('[data-q-sa]'), refEl = $('[data-q-ref]'), readEl = $('[data-q-read]');
+      var shareBtn = $('[data-q-share]'), copyBtn = $('[data-q-copy]'), nextBtn = $('[data-q-next]');
+      var preview = $('[data-q-preview]'), img = $('[data-q-img]');
+      var KEY = 'gita_lang';
+      var theme = 'all', lang = 'en', current = null, deck = [], last = null;
+
+      function track(name, extra) {
+        if (!window.gtag) return;
+        var p = { verse: current ? current.ref : '', theme: theme, lang: lang, transport_type: 'beacon' };
+        for (var k in extra || {}) p[k] = extra[k];
+        window.gtag('event', name, p);
+      }
+      function pool() {
+        return theme === 'all' ? all : all.filter(function (q) { return q.themes.indexOf(theme) >= 0; });
+      }
+      // A shuffled deck per theme, so quotes don't repeat until the theme runs out.
+      function shuffle() {
+        deck = pool().slice();
+        for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+        if (deck.length > 1 && last && deck[deck.length - 1].ref === last) deck.unshift(deck.pop());
+      }
+      function take(q) { return (q[lang] || q.en); }
+      function pageUrl(q) { return location.origin + '/gita/' + q.c + '/' + q.v + '/'; }
+
+      var touched = false;
+      function render() {
+        var q = current;
+        var href = '/gita/' + q.c + '/' + q.v + '/';
+        refEl.textContent = 'Bhagavad Gita ' + q.ref; refEl.href = href; readEl.href = href;
+        takeEl.textContent = take(q);
+        takeEl.lang = q[lang] ? lang : 'en';
+        takeEl.classList.toggle('deva', !!q[lang] && lang !== 'en');
+        saEl.textContent = q.sa;
+        if (touched) try {
+          var u = new URL(location.href);
+          u.searchParams.set('q', q.ref);
+          if (lang === 'en') u.searchParams.delete('lang'); else u.searchParams.set('lang', lang);
+          history.replaceState(null, '', u.pathname + u.search);
+        } catch (e) {}
+        if (!window.GDQuoteCard) return;
+        window.GDQuoteCard.fontsReady().then(function () {
+          if (current !== q) return;
+          var c = window.GDQuoteCard.draw({ ref: q.ref, take: take(q), sanskrit: q.sa, lang: lang });
+          img.src = c.toDataURL('image/jpeg', 0.85);
+          img.alt = 'Bhagavad Gita ' + q.ref + ': ' + take(q);
+          preview.hidden = false;
+        });
+      }
+      function next() {
+        touched = true;
+        if (!deck.length) shuffle();
+        current = deck.pop();
+        last = current.ref;
+        render();
+      }
+
+      root.querySelectorAll('[data-theme]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          theme = b.getAttribute('data-theme');
+          root.querySelectorAll('[data-theme]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          shuffle(); next();
+          track('quote_theme');
+        });
+      });
+      var langBtns = root.querySelectorAll('[data-set-lang]');
+      function setLang(l) {
+        lang = l;
+        langBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === l)); });
+        try { localStorage.setItem(KEY, l); } catch (e) {}
+      }
+      langBtns.forEach(function (b) {
+        b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); touched = true; if (current) render(); });
+      });
+      nextBtn.addEventListener('click', function () { next(); track('quote_generate'); });
+
+      shareBtn.hidden = false;
+      shareBtn.addEventListener('click', function () {
+        if (!window.GDQuoteCard || !current) return;
+        shareBtn.disabled = true;
+        window.GDQuoteCard.share({
+          ref: current.ref, take: take(current), sanskrit: current.sa, lang: lang, url: pageUrl(current),
+          onDone: function () { shareBtn.disabled = false; },
+          onShared: function (how) { track('quote_share_image', { method: how }); },
+        });
+      });
+      copyBtn.hidden = false;
+      copyBtn.addEventListener('click', function () {
+        if (!current) return;
+        var text = '“' + take(current) + '”\n— Bhagavad Gita ' + current.ref + '\n' + pageUrl(current);
+        var done = function () { copyBtn.textContent = 'Copied ✓'; setTimeout(function () { copyBtn.textContent = 'Copy text'; }, 1800); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { prompt('Copy this quote:', text); });
+        else prompt('Copy this quote:', text);
+        track('quote_copy');
+      });
+
+      // Start: ?q=2.47&lang=hi from a shared link, else the saved language and 2.47.
+      var params = null;
+      try { params = new URLSearchParams(location.search); } catch (e) {}
+      var ql = params && params.get('lang');
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      var l0 = ql === 'hi' || ql === 'ne' || ql === 'en' ? ql : saved === 'hi' || saved === 'ne' ? saved : 'en';
+      setLang(l0);
+      var qref = params && params.get('q');
+      current = all.filter(function (q) { return q.ref === qref; })[0] || all.filter(function (q) { return q.ref === '2.47'; })[0] || all[0];
+      last = current.ref;
+      shuffle();
+      render();
+    })();
+  </script>
+</Base>
+
+<style>
+  .qg { max-width: 980px; padding-top: var(--s6); padding-bottom: var(--s8); }
+  .qg h1 { margin: 6px 0 10px; }
+  .qg-lead { color: var(--ink-soft); font-size: 1.1rem; line-height: 1.6; max-width: 60ch; margin: 0 0 var(--s5); }
+  .qg-themes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qg-themes .chip-btn { font-size: 0.88rem; padding: 9px 15px; }
+  .qg-themes .chip-btn[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .qg-card {
+    display: grid; grid-template-columns: 1fr auto; gap: var(--s6); align-items: center;
+    margin: var(--s5) 0 var(--s7); padding: clamp(22px, 4vw, 40px); border-radius: 22px;
+    background: var(--surface); box-shadow: var(--card-shadow);
+  }
+  .qg-ref { font-family: var(--display); font-weight: 800; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .qg-take { font-family: var(--display); font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; margin: 12px 0 16px; color: var(--ink); }
+  .qg-take.deva { font-family: var(--deva); font-weight: 600; line-height: 1.6; letter-spacing: 0; font-size: clamp(1.35rem, 3.6vw, 1.9rem); }
+  .qg-sa { font-family: var(--deva); white-space: pre-line; color: var(--ink-soft); line-height: 1.7; margin: 0 0 var(--s5); }
+  .qg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .qg-actions .btn { padding: 11px 22px; border: 0; cursor: pointer; }
+  .qg-actions [hidden] { display: none; }
+  .qg-read { text-decoration: none; }
+  .qg-read:hover { text-decoration: none; }
+  .qg-preview { margin: 0; text-align: center; }
+  .qg-preview img { display: block; width: 270px; height: 480px; border-radius: 16px; box-shadow: 0 18px 40px rgba(23, 19, 13, 0.25); background: #17130d; }
+  .qg-preview figcaption { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+  .qg-preview[hidden] { display: none; }
+  .qg-more { max-width: 70ch; }
+  .qg-all { margin: var(--s4) 0 var(--s6); }
+  .qg-all summary { cursor: pointer; font-family: var(--display); font-weight: 800; color: var(--accent); }
+  .qg-all ul { padding-left: 1.1em; }
+  .qg-all li { margin: 6px 0; line-height: 1.5; }
+  .qg-all li a { font-family: var(--display); font-weight: 800; margin-right: 6px; }
+  .qg-app { margin-top: var(--s7); padding: 22px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .qg-app p { margin: 0 0 12px; }
+  @media (max-width: 760px) {
+    /* One swipeable row, so the quote stays near the top on phones. */
+    .qg-themes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s5)); padding: 2px var(--s5); }
+    .qg-themes::-webkit-scrollbar { display: none; }
+    .qg-themes .chip-btn { flex: none; }
+    .qg-card { grid-template-columns: 1fr; }
+    .qg-preview img { width: 200px; height: 356px; margin: 0 auto; }
+  }
+</style>

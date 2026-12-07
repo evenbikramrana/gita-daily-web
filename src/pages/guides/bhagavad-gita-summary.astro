@@ -1,0 +1,110 @@
+---
+// The whole Gita on one page: a short summary of each of the 18 chapters, with
+// its key verses (from chapterIntros) linked, for "bhagavad gita summary".
+import Guide from '../../layouts/Guide.astro';
+import data from '../../data/gita.json';
+import { chapterIntros } from '../../data/chapterIntros';
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+
+const summaries: Record<number, string> = {
+  1: 'Two armies face each other at Kurukshetra. Arjuna asks Krishna to drive his chariot between them, sees his own family and teachers on the other side, and breaks down. He drops his bow and refuses to fight. The Gita starts here, with a person who has run out of answers.',
+  2: 'Krishna’s first reply, and the Gita in miniature. The self is eternal and does not die with the body. Do your work without clinging to the result. Krishna describes the person of steady wisdom, and shows how desire slides into anger and confusion.',
+  3: 'Why act at all? Because no one can stop acting, and action done without selfish attachment frees rather than binds. This is karma yoga. Krishna names desire and anger as the enemy within.',
+  4: 'Krishna reveals that he has taught this wisdom before and returns whenever goodness declines. Action and knowledge are not opposites: work done with understanding is itself an offering, and nothing purifies like knowledge.',
+  5: 'Is it better to renounce action or to act? Both lead to freedom, but acting without attachment is easier. The wise person works like a lotus leaf on water, untouched by what it rests in, and sees all beings equally.',
+  6: 'The chapter of meditation. Lift yourself by yourself, because you can be your own friend or your own enemy. Krishna explains how to sit and still the mind, and admits it is as hard to hold as the wind, but practice and letting go tame it.',
+  7: 'Krishna describes his own nature: everything in the world is strung on him like beads on a thread. Few truly know him; the wise, after long seeking, take refuge in him.',
+  8: 'What happens at death? Whatever a person remembers at the last moment is what they go to. So remember the highest at all times, and keep acting.',
+  9: 'The “royal secret”: the divine pervades everything and is reached through simple love. A leaf, a flower, a fruit or a little water, offered with devotion, is enough. Krishna promises to carry what his devotees lack.',
+  10: 'Krishna lists his glories: he is the self in every heart, and wherever there is beauty, power or excellence, it is a spark of him.',
+  11: 'Arjuna asks to see Krishna’s universal form and is given divine sight. He sees everything, all of time and all beings, inside one vast and terrifying form. Shaken, he asks Krishna to return to his familiar shape.',
+  12: 'The shortest chapter and one of the most loved: the path of devotion. Krishna describes the person dear to him: one who hates no one, is friendly and compassionate, and steady in joy and sorrow.',
+  13: 'The field and the knower of the field: the body and everything that changes, and the awareness that witnesses it. Seeing the same divine in all beings, a person stops harming others and themselves.',
+  14: 'Nature works through three qualities: sattva (clarity), rajas (restless activity) and tamas (inertia). All three bind a person. The one who rises above them is unmoved by praise or blame.',
+  15: 'The world is pictured as an upside-down tree with its roots above. Cut it down with detachment and seek the eternal person beyond it. Every living soul is a fragment of the divine.',
+  16: 'Two ways of living. The divine qualities are fearlessness, honesty, generosity and gentleness; the other path is driven by pride and craving. Lust, anger and greed are the three gates to ruin.',
+  17: 'Faith shapes the person: as their faith is, so are they. Food, sacrifice, discipline and giving each take three forms, from clear to clouded. Even speech can be a practice: true, kind and calming.',
+  18: 'The conclusion gathers everything together: real renunciation is giving up attachment, not action. Krishna gives his final teaching, to let go of every other support and trust him, then tells Arjuna to choose for himself. Arjuna’s doubts are gone, and he stands up to act.',
+};
+
+const chapters = data.chapters.map((c) => ({
+  n: c.number,
+  en: c.en,
+  title: c.title,
+  verses: c.verseCount,
+  summary: summaries[c.number],
+  key: (chapterIntros[c.number]?.keyVerses ?? []).filter((k) => c.number > 1 || k.n !== 1),
+}));
+---
+
+<Guide
+  title="Bhagavad Gita summary: all 18 chapters in plain words"
+  seoTitle="Bhagavad Gita Summary: All 18 Chapters Explained Simply | Gita Daily"
+  description="A short summary of the Bhagavad Gita, chapter by chapter: what happens in each of the 18 chapters, its main teaching, and the key verses to read."
+  slug="bhagavad-gita-summary"
+  datePublished="2026-12-07"
+  faq={[
+    {
+      q: 'What is the summary of the Bhagavad Gita in short?',
+      a: 'On the eve of war, the warrior Arjuna refuses to fight his own family. Krishna, his charioteer, teaches him that the self is eternal, that he should do his duty without clinging to the result, that a steady mind and loving devotion lead to peace, and finally that he must choose for himself. Arjuna’s doubts clear and he stands up to act.',
+    },
+    {
+      q: 'What are the three main teachings of the Bhagavad Gita?',
+      a: 'Karma yoga, the path of selfless action (Chapter 3); bhakti yoga, the path of devotion (Chapter 12); and jnana yoga, the path of knowledge (Chapter 13). The Gita treats them as strands of one way of living, not rival choices.',
+    },
+    {
+      q: 'Which is the most important chapter of the Bhagavad Gita?',
+      a: 'Chapter 2 is usually called the Gita in miniature because it holds the whole teaching in brief, including the most famous verse, 2.47. Chapter 12, on devotion, and Chapter 18, the conclusion, are also often singled out.',
+    },
+  ]}
+>
+  <p>
+    The Bhagavad Gita has 18 chapters and about 700 verses. In one line: a warrior who cannot bring himself to
+    act is taught how to act well, without fear and without clinging to the outcome. Here is what happens in
+    each chapter, with the verses worth reading first. New to the Gita? Start with
+    <a href={withBase('guides/what-is-the-bhagavad-gita/')}>what the Bhagavad Gita is</a>.
+  </p>
+
+  <h2>The Gita in three lines</h2>
+  <ul>
+    <li><strong>Chapters 1–6:</strong> action. Arjuna collapses; Krishna teaches him to act without attachment and to steady his mind.</li>
+    <li><strong>Chapters 7–12:</strong> devotion. Krishna reveals who he is, shows his universal form, and describes the path of love.</li>
+    <li><strong>Chapters 13–18:</strong> knowledge. The self and nature, the three qualities, two ways of living, and the final teaching.</li>
+  </ul>
+
+  {chapters.map((c) => (
+    <section class="sum-ch">
+      <h2><a href={withBase(`gita/${c.n}/`)}>Chapter {c.n}: {c.en}</a></h2>
+      <p class="sum-meta"><span lang="sa">{c.title}</span> · {c.verses} verses</p>
+      <p>{c.summary}</p>
+      {c.key.length > 0 && (
+        <p class="sum-key">
+          Key verses:{' '}
+          {c.key.map((k, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={withBase(`gita/${c.n}/${k.n}/`)}>{c.n}.{k.n}</a> {k.note}
+            </>
+          ))}
+        </p>
+      )}
+    </section>
+  ))}
+
+  <h2>Read it yourself</h2>
+  <p>
+    A summary is a map, not the journey. <a href={withBase('gita/2/')}>Chapter 2</a> is the best place to start,
+    a few verses at a time. Every chapter is free to <a href={withBase('gita/')}>read online</a> in English, Hindi
+    and Nepali, and the most loved lines are gathered in the
+    <a href={withBase('guides/famous-bhagavad-gita-verses/')}>famous Bhagavad Gita quotes</a>.
+  </p>
+</Guide>
+
+<style>
+  .sum-ch h2 { margin-bottom: 4px; }
+  .sum-meta { margin-top: 0; color: var(--muted); font-size: 0.9rem; }
+  .sum-meta span { font-family: var(--deva); }
+  .sum-key { font-size: 0.95rem; color: var(--ink-soft); }
+  .sum-key a { font-family: var(--display); font-weight: 800; }
+</style>

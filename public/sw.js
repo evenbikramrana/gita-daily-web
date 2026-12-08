@@ -45,6 +45,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return; // analytics, sign-in, sync, Play Store: untouched
+  // Videos stream with range requests; let the browser handle them directly.
+  if (req.headers.has('range') || /\.(mp4|webm)$/.test(url.pathname)) return;
 
   // Pages
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {

@@ -78,6 +78,18 @@ const schema = [
     downloadUrl: 'https://play.google.com/store/apps/details?id=org.gitadaily.app',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
   },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: 'Gita Daily: Bhagavad Gita',
+    description: 'A 34-second look at the Gita Daily app: a Bhagavad Gita verse for how you feel, in English, Hindi and Nepali, with daily reminders and the chanted Sanskrit.',
+    thumbnailUrl: ['https://i.ytimg.com/vi/Ul1p0XBVuQ4/hqdefault.jpg'],
+    uploadDate: '2026-12-08',
+    duration: 'PT34S',
+    embedUrl: 'https://www.youtube-nocookie.com/embed/Ul1p0XBVuQ4',
+    contentUrl: 'https://www.youtube.com/watch?v=Ul1p0XBVuQ4',
+    publisher: { '@type': 'Organization', name: 'Gita Daily' },
+  },
 ];
 
 ---
@@ -217,6 +229,13 @@ const schema = [
           <li><span class="dot">4</span><span><strong>Reminders and streaks</strong><span class="s">A verse every morning, so the habit stays.</span></span></li>
         </ul>
         <AppCTA placement="home-showcase" dark />
+        {/* A 34-second look at the app. Only a thumbnail loads until it's tapped (no YouTube
+            scripts or cookies before that), so the page stays fast. */}
+        <button class="app-video" type="button" data-yt="Ul1p0XBVuQ4" aria-label="Play a 34-second video of the Gita Daily app">
+          <img src="https://i.ytimg.com/vi/Ul1p0XBVuQ4/hqdefault.jpg" width="480" height="360" loading="lazy" alt="" />
+          <span class="app-video-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+          <span class="app-video-label">See it in 34 seconds</span>
+        </button>
       </div>
       <div class="shots" aria-label="Gita Daily app screenshots">
         <img src={withBase('app/shot-today.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: a verse for today, with listen, save, share and reflect" />
@@ -397,5 +416,19 @@ const schema = [
         io.observe(band);
       } else paintJourney();
     })();
+  </script>
+  <script is:inline>
+    document.querySelectorAll('[data-yt]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-yt') + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+        f.title = 'Gita Daily app video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.className = 'app-video-frame';
+        b.replaceWith(f);
+        if (window.gtag) window.gtag('event', 'app_video_play', { placement: 'home-showcase' });
+      });
+    });
   </script>
 </Base>

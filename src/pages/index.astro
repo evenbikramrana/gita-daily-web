@@ -9,8 +9,8 @@ const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
 const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
 
-// "Pull a verse": a short, well-loved set shown one at a time. 2.47 shows first (and is all a
-// visitor without JavaScript sees); the button reveals the next one.
+// "Pull a verse": a short, well-loved set shown one at a time — one per day (see todayIdx below);
+// the button reveals another.
 const pullRefs: [number, number][] = [
   [2, 47], [2, 14], [6, 5], [2, 70], [3, 35], [6, 26], [2, 56], [12, 13],
   [4, 38], [3, 21], [6, 35], [2, 20], [5, 18], [18, 66], [18, 78],
@@ -21,6 +21,19 @@ const pulls = pullRefs
     return v && v.takeawayEn ? { ref: `${c}.${n}`, href: withBase(`gita/${c}/${n}`), sanskrit: v.sanskrit, takeaway: v.takeawayEn } : null;
   })
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+// Today's verse is chosen at build time too (India time), so search engines and readers without
+// JavaScript see the day's verse and date, not always 2.47. The site is rebuilt every night
+// (.github/workflows/deploy.yml), and the script below re-picks by the reader's own date.
+// Same formula as the script: day of the year, modulo the number of verses.
+const istNow = new Date(Date.now() + 5.5 * 3600e3);
+const istYear = istNow.getUTCFullYear();
+const dayOfYear = Math.floor(
+  (Date.UTC(istYear, istNow.getUTCMonth(), istNow.getUTCDate()) - Date.UTC(istYear, 0, 0)) / 864e5,
+);
+const todayIdx = pulls.length ? dayOfYear % pulls.length : 0;
+const todayIso = istNow.toISOString().slice(0, 10);
+const todayLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(istNow);
 
 // "How are you feeling?" — plain, everyday words that lead into the guides.
 const moods = [
@@ -41,22 +54,33 @@ const moods = [
   { label: 'In love', slug: 'bhagavad-gita-on-love' },
 ];
 
+// One Organization entity (by @id) that the site, the app and the video all point to.
+const orgId = `${site}/#organization`;
+const appId = `${site}/#app`;
+const playListing = 'https://play.google.com/store/apps/details?id=org.gitadaily.app';
+
 const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': orgId,
     name: 'Gita Daily',
     alternateName: ['Gita Daily app', 'gitadaily.org'],
     slogan: 'The Bhagavad Gita, led by how you feel',
     description:
-      'Gita Daily is a mood-led companion to the Bhagavad Gita — read the whole Gita free in English (also in Hindi and Nepali), start from how you feel, and build a gentle daily reading practice.',
-    url: site,
-    logo: `${site}/og.png`,
-    sameAs: ['https://play.google.com/store/apps/details?id=org.gitadaily.app'],
+      'Gita Daily (gitadaily.org) is a free Bhagavad Gita verse of the day and Android app: a verse in plain words for how you feel, and the whole Gita to read free in English, Hindi and Nepali.',
+    url: `${site}/`,
+    // Square logo (Google wants square or close to it); the wide share image stays as `image`.
+    logo: { '@type': 'ImageObject', url: `${site}/icons/icon-512.png`, width: 512, height: 512 },
+    image: `${site}/og.png`,
+    // Add Instagram and any other official profiles here once confirmed.
+    sameAs: [playListing],
   },
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${site}/#website`,
+    publisher: { '@id': orgId },
     name: 'Gita Daily',
     alternateName: 'Gita Daily — mood-led Bhagavad Gita',
     description:
@@ -67,6 +91,11 @@ const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'MobileApplication',
+    '@id': appId,
+    publisher: { '@id': orgId },
+    url: `${site}/app/`,
+    image: `${site}/icons/icon-512.png`,
+    inLanguage: ['en', 'hi', 'ne'],
     name: 'Gita Daily',
     alternateName: 'Gita Daily: Bhagavad Gita',
     operatingSystem: 'ANDROID',
@@ -74,8 +103,8 @@ const schema = [
     slogan: 'The Bhagavad Gita, led by how you feel',
     description:
       'A mood-led Bhagavad Gita companion — read the whole Gita free in English (also in Hindi and Nepali), with a daily verse, saved verses, streaks and gentle reminders.',
-    installUrl: 'https://play.google.com/store/apps/details?id=org.gitadaily.app',
-    downloadUrl: 'https://play.google.com/store/apps/details?id=org.gitadaily.app',
+    installUrl: playListing,
+    downloadUrl: playListing,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
   },
   {
@@ -87,29 +116,30 @@ const schema = [
     uploadDate: '2026-12-08',
     duration: 'PT33S',
     contentUrl: 'https://gitadaily.org/app/video/app-desktop.mp4',
-    publisher: { '@type': 'Organization', name: 'Gita Daily' },
+    publisher: { '@id': orgId },
+    about: { '@id': appId },
   },
 ];
 
 ---
 
 <Base
-  title="Gita Daily: Read the Bhagavad Gita Free in English & Hindi"
-  description="Read the complete Bhagavad Gita (Geeta) free online in clear English — all 18 chapters and 701 verses in the original Sanskrit, with context for each. Also available in Hindi and Nepali. Plus a calm, mood-led way to find a verse for how you feel, and a free Android app."
+  title="Gita Daily: Bhagavad Gita Verse of the Day & Free App"
+  description="A Bhagavad Gita verse of the day in plain words, picked for how you feel. Free Android app, plus the whole Gita to read free in English, Hindi and Nepali."
   schema={schema}
 >
   <section class="page-hero">
     <div class="wrap">
       <div>
         <span class="hand tilt greet" data-greet>welcome ✿</span>
-        <h1>Read the Bhagavad Gita, free — <span class="scribble">two minutes</span> a day.</h1>
+        <h1>A Bhagavad Gita verse a day, in <span class="scribble">two minutes</span>.</h1>
         <p class="lede">
-          All 18 chapters in Sanskrit, English, Hindi and Nepali. One verse in plain words for how you feel today — no sign-up, just come back tomorrow.
+          Today's verse in plain words, for how you feel — in Sanskrit, English, Hindi and Nepali. Free, no sign-up, just come back tomorrow.
         </p>
         <div class="btns" style="margin-top: 20px">
           <a class="btn btn-primary hero-app-btn" href={playUrl('home-hero')} data-cta="home-hero" target="_blank" rel="noopener">Get the free app</a>
           <a class="btn btn-primary hero-app-desktop" href="#get-app">Get the free app ↓</a>
-          <a class="btn btn-primary btn-read" href={withBase('gita')}>Read the Gita free</a>
+          <a class="btn btn-primary btn-read" href={withBase('gita')}>Read all 18 chapters</a>
           <a class="btn btn-ghost" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें</a>
         </div>
         {/* Seasonal: remove after Gita Jayanti (20 Dec 2026). */}
@@ -141,24 +171,28 @@ const schema = [
     </div>
   </section>
 
-  <section class="section" style="padding-top: 0" aria-label="Today">
+  <section class="section" style="padding-top: 0" aria-labelledby="today-h">
     <div class="wrap bento">
       {pulls.length > 0 && (
         <article class="tile span2 row2 hero-tile aurora grain">
           <div class="tile-head" style="justify-content: space-between">
-            <span class="ref-pill" data-today-ref>TODAY · GITA {pulls[0].ref}</span>
-            <span class="hand">1 min read</span>
+            <h2 class="today-h" id="today-h">Bhagavad Gita verse of the day</h2>
+            <span class="hand">today's shloka · 1 min</span>
           </div>
-          <div class="today-stack" aria-live="polite">
+          <p class="today-meta">
+            <span class="ref-pill" data-today-ref>TODAY · GITA {pulls[todayIdx].ref}</span>
+            <time class="today-date" data-today-date datetime={todayIso}>{todayLabel}</time>
+          </p>
+          <div class="today-stack" aria-live="polite" data-today={todayIdx}>
             {pulls.map((p, i) => (
-              <div class="today-verse" data-i={i} data-ref={p.ref} data-href={p.href} hidden={i !== 0}>
+              <div class="today-verse" data-i={i} data-ref={p.ref} data-href={p.href} hidden={i !== todayIdx}>
                 <p class="say" data-kinetic>{p.takeaway}</p>
                 <p class="sa" lang="sa">{p.sanskrit}</p>
               </div>
             ))}
           </div>
           <div class="btns" style="gap: 10px">
-            <a class="btn-light" data-today-open href={pulls[0].href}>Open today's verse</a>
+            <a class="btn-light" data-today-open href={pulls[todayIdx].href}>Open today's verse</a>
             <button class="btn-line pull-btn" type="button" hidden><span class="spin" aria-hidden="true">↻</span> Pull another</button>
           </div>
         </article>
@@ -219,7 +253,7 @@ const schema = [
     <div class="wrap">
       <div>
         <span class="hand tilt">the Gita, in your pocket ✿</span>
-        <h2 id="app-h">The app goes further.</h2>
+        <h2 id="app-h">Gita Daily, the free Bhagavad Gita app.</h2>
         <p class="lede">Everything on this site, plus a daily habit that sticks — free on Android.</p>
         <ul>
           <li><span class="dot">1</span><span><strong>A verse for today</strong><span class="s">Swipe for the next, tap for the full Sanskrit, listen to the chant.</span></span></li>
@@ -228,6 +262,7 @@ const schema = [
           <li><span class="dot">4</span><span><strong>Reminders and streaks</strong><span class="s">A verse every morning, so the habit stays.</span></span></li>
         </ul>
         <AppCTA placement="home-showcase" dark />
+        <p class="app-more"><a href={withBase('app/')}>Everything the app does →</a></p>
         {/* A 33-second look at the app, hosted on this site (no YouTube). Phones get the
             portrait cut, wider screens the landscape one; with preload="none" nothing downloads
             until it plays. Wide screens autoplay it muted when it scrolls into view. */}
@@ -257,7 +292,7 @@ const schema = [
   <section class="journey" aria-labelledby="journey-h">
     <div class="wrap">
       <div class="journey-head">
-        <h2 id="journey-h">Your journey through the Gita</h2>
+        <h2 id="journey-h">Your journey through all 18 chapters</h2>
         <p class="journey-count"><strong data-discovered>0</strong> of 701 verses discovered</p>
       </div>
       <div class="journey-grid">
@@ -276,7 +311,7 @@ const schema = [
   <section class="section moods-section" aria-labelledby="moods-h">
     <div class="wrap">
       <div class="section-intro reveal">
-        <h2 id="moods-h">Whatever you're feeling</h2>
+        <h2 id="moods-h">Find a Gita verse for how you feel</h2>
         <p>Pick what's true right now — we'll show you what the Gita says about it.</p>
       </div>
       <ul class="mood-pick reveal" style="--d:80ms">
@@ -295,7 +330,7 @@ const schema = [
     </div>
     <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-top: var(--s7)">
       <span class="hand" style="font-size: 1.8rem; color: var(--ink-soft)">the whole Gita is free, always. no ads, ever.</span>
-      <a class="btn btn-primary" href={withBase('gita')}>Read the Gita free →</a>
+      <a class="btn btn-primary" href={withBase('gita')}>Read all 18 chapters →</a>
     </div>
   </section>
 
@@ -308,7 +343,15 @@ const schema = [
       var cards = document.querySelectorAll('.today-verse');
       var refPill = document.querySelector('[data-today-ref]');
       var openBtn = document.querySelector('[data-today-open]');
-      var cur = 0;
+      var stack = document.querySelector('.today-stack');
+      var cur = (stack && +stack.getAttribute('data-today')) || 0; // the build-time pick
+      // The date in the reader's own time zone (the HTML has India's date from the nightly build).
+      var dateEl = document.querySelector('[data-today-date]');
+      if (dateEl) {
+        var dn = new Date();
+        dateEl.textContent = dn.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        dateEl.setAttribute('datetime', dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0'));
+      }
       function show(i, isToday) {
         cards[cur].hidden = true; cards[i].hidden = false; cur = i;
         if (refPill) refPill.textContent = (isToday ? 'TODAY · GITA ' : 'GITA ') + cards[i].getAttribute('data-ref');

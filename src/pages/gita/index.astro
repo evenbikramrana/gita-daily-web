@@ -149,8 +149,10 @@ const schema = [
             .filter((c) => c.number >= s.range[0] && c.number <= s.range[1])
             .map((c) => (
               <a class="ch-card" href={withBase(`gita/${c.number}`)}>
-                <span class="ch-num">{c.number}</span>
+                <span class="ch-num" aria-hidden="true">{c.number}</span>
                 <span>
+                  {/* "Chapter N" in the link text: clean labels for search results (and sitelinks). */}
+                  <span class="ch-k">Chapter {c.number}</span>
                   <span class="en">{c.en}</span>
                   <span class="deva">{c.title}</span>
                   <span class="theme">{c.theme} · {c.verseCount} verses</span>

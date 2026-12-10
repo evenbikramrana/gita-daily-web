@@ -1,0 +1,144 @@
+---
+// /app/ — the page for "bhagavad gita app" searches: what the Android app does, the video,
+// screenshots and one clear way to install. The homepage stays about the daily verse.
+import Base from '../layouts/Base.astro';
+import AppCTA from '../components/AppCTA.astro';
+
+const base = import.meta.env.BASE_URL;
+const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+const playListing = 'https://play.google.com/store/apps/details?id=org.gitadaily.app';
+
+const features = [
+  { t: 'A verse every morning', s: 'One Bhagavad Gita verse a day in plain words, with the Sanskrit and a full translation a tap away.' },
+  { t: 'Start with how you feel', s: 'Anxious, lost, grieving, in love? Pick a feeling, or say what is on your mind in your own words.' },
+  { t: 'Talk it through', s: 'Reflect on a verse with a gentle companion, at your own pace.' },
+  { t: 'Listen to the chant', s: 'Hear the Sanskrit chanted, so you can follow along or learn it.' },
+  { t: 'Reminders and streaks', s: 'A gentle daily reminder at the time you choose, and a streak that grows as you read.' },
+  { t: 'English · हिंदी · नेपाली', s: 'Every verse in English, Hindi and Nepali, alongside the original Sanskrit.' },
+];
+
+const faqs = [
+  {
+    q: 'Is the Gita Daily app free?',
+    a: 'Yes. Gita Daily is free on Google Play, and the whole Bhagavad Gita — all 18 chapters and 701 verses — is free to read, always.',
+  },
+  {
+    q: 'Which languages does the app support?',
+    a: 'Every verse is available in English, Hindi (हिन्दी) and Nepali (नेपाली), alongside the original Sanskrit. You can switch any time.',
+  },
+  {
+    q: 'Is there an iPhone app?',
+    a: 'Not yet — Gita Daily is on Android for now, and an iPhone app is on the way. On an iPhone you can read the whole Gita free on this website.',
+  },
+  {
+    q: 'What does the app add to the website?',
+    a: 'The website has the full text and the verse of the day. The app adds a daily reminder, streaks, chanting audio, saved verses on your phone, and a gentle companion to talk a verse through.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    '@id': `${site}/#app`,
+    name: 'Gita Daily',
+    alternateName: 'Gita Daily: Bhagavad Gita',
+    url: `${site}/app/`,
+    operatingSystem: 'ANDROID',
+    applicationCategory: 'LifestyleApplication',
+    description:
+      'A free Bhagavad Gita app: a verse every morning for how you feel, in English, Hindi and Nepali, with chanting audio, saved verses, streaks and gentle reminders.',
+    image: `${site}/icons/icon-512.png`,
+    screenshot: ['shot-today', 'shot-feel', 'shot-mind', 'shot-reflect'].map((s) => `${site}/app/${s}.webp`),
+    inLanguage: ['en', 'hi', 'ne'],
+    installUrl: playListing,
+    downloadUrl: playListing,
+    publisher: { '@id': `${site}/#organization` },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'The app', item: `${site}/app/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<Base
+  title="Gita Daily App: Free Bhagavad Gita App for Android"
+  description="The free Gita Daily app for Android: a Bhagavad Gita verse every morning for how you feel, in English, Hindi and Nepali, with chant audio and reminders."
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <div>
+        <nav class="breadcrumb"><a href={withBase('')}>Home</a> › The app</nav>
+        <span class="hand tilt greet">the Gita, in your pocket ✿</span>
+        <h1>The free <span class="scribble">Bhagavad Gita</span> app.</h1>
+        <p class="lede">
+          Gita Daily brings you one verse every morning, picked for how you feel — in plain words, with the Sanskrit, in English, Hindi and Nepali. Free on Android.
+        </p>
+        <div style="margin-top: 20px">
+          <AppCTA placement="app-page-hero" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase" aria-labelledby="features-h">
+    <div class="wrap">
+      <div>
+        <h2 id="features-h">What's in the app</h2>
+        <ul>
+          {features.map((f, i) => (
+            <li><span class="dot">{i + 1}</span><span><strong>{f.t}</strong><span class="s">{f.s}</span></span></li>
+          ))}
+        </ul>
+        <AppCTA placement="app-page-features" dark />
+        {/* The same 33-second video as the homepage; native controls, nothing loads until play. */}
+        <div class="app-video">
+          <video class="av av-portrait" controls preload="none" playsinline poster={withBase('app/video/poster-mobile.webp')} width="720" height="1280" aria-label="A 33-second video of the Gita Daily app">
+            <source src={withBase('app/video/app-mobile.mp4')} type="video/mp4" />
+          </video>
+          <video class="av av-landscape" controls preload="none" playsinline poster={withBase('app/video/poster-desktop.webp')} width="1280" height="720" aria-label="A 33-second video of the Gita Daily app">
+            <source src={withBase('app/video/app-desktop.mp4')} type="video/mp4" />
+          </video>
+        </div>
+      </div>
+      <div class="shots" aria-label="Gita Daily app screenshots">
+        <img src={withBase('app/shot-today.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: a verse for today, with listen, save, share and reflect" />
+        <img src={withBase('app/shot-feel.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: start with how you feel by picking a feeling" />
+        <img src={withBase('app/shot-mind.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: say what's on your mind and find a verse" />
+        <img src={withBase('app/shot-reflect.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: talk a verse through with a gentle companion" />
+      </div>
+      <p class="swipe-hint" aria-hidden="true">swipe for more →</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <section class="faq" aria-labelledby="faq-title" style="margin-top: 0">
+        <h2 id="faq-title">Questions about the app</h2>
+        {faqs.map((f) => (
+          <div class="faq-item">
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+      </section>
+      <p style="margin-top: var(--s6)">
+        Prefer to read in your browser? <a href={withBase('gita')}>Read all 18 chapters free</a>, or see today's
+        <a href={withBase('')}>Bhagavad Gita verse of the day</a>.
+      </p>
+    </div>
+  </section>
+</Base>

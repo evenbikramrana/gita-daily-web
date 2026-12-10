@@ -25,10 +25,11 @@ The Bhagavad Gita is free to read forever here, with no paywall and no account r
 - The Bhagavad Gita has ${chapters.length} chapters and ${total} verses.
 - Languages available on Gita Daily: Sanskrit (original), English, Hindi, Nepali.
 - Free to read; no sign-in required to read the text.
-- Publisher: Gita Daily (${SITE}).
+- Publisher: [Gita Daily](${SITE}/).
+- Android app: [Gita Daily on Google Play](https://play.google.com/store/apps/details?id=org.gitadaily.app). Not affiliated with other apps or newsletters with similar names.
 
 ## The Bhagavad Gita at a glance
-- The Gita is a 700-verse dialogue within the epic Mahabharata, between the warrior Arjuna and Krishna, set on the battlefield of Kurukshetra as a conversation about how to act and live.
+- The Gita is a dialogue of about 700 verses (${total} in the edition used here; some traditions count 700) within the epic Mahabharata, between the warrior Arjuna and Krishna, set on the battlefield of Kurukshetra as a conversation about how to act and live.
 - It teaches three complementary paths (yogas): karma yoga (selfless action without attachment to results), bhakti yoga (loving devotion), and jnana yoga (knowledge and discernment).
 - Chapter 2 is often called "the Gita in miniature" because it introduces the core teaching; it contains the most-quoted verse, 2.47.
 - Central ideas: act without clinging to the fruits of action (2.47); the self (atman) is eternal and is not destroyed when the body dies (2.20); steady the mind through practice and non-attachment (6.35).
@@ -46,15 +47,15 @@ The Bhagavad Gita is free to read forever here, with no paywall and no account r
 
 ## Reading by mood (what Gita Daily is built around)
 Gita Daily is mood-led: you can read the Gita by how you feel. Plain-language guides connect common feelings to specific verses —
-- Anxiety → ${SITE}/guides/bhagavad-gita-on-anxiety (2.47, 2.56, 6.35)
-- Anger → ${SITE}/guides/bhagavad-gita-on-anger (2.62–63, 16.21)
-- Fear → ${SITE}/guides/bhagavad-gita-on-fear (2.56, 2.40, 16.1)
-- Grief / death → ${SITE}/guides/bhagavad-gita-on-death-and-grief (2.13, 2.20, 2.22)
-- Despair / feeling low → ${SITE}/guides/bhagavad-gita-on-depression (6.5, 2.14, 18.66)
-- Overthinking → ${SITE}/guides/bhagavad-gita-on-overthinking (6.26, 6.35, 2.67)
-- Work / stress → ${SITE}/guides/bhagavad-gita-on-work-and-stress (2.47, 2.48, 3.19)
-- Forgiveness → ${SITE}/guides/bhagavad-gita-on-forgiveness (16.3, 12.13, 11.44)
-- Love / relationships → ${SITE}/guides/bhagavad-gita-on-love (12.13, 6.9, 2.70)
+- [Anxiety](${SITE}/guides/bhagavad-gita-on-anxiety): 2.47, 2.56, 6.35
+- [Anger](${SITE}/guides/bhagavad-gita-on-anger): 2.62–63, 16.21
+- [Fear](${SITE}/guides/bhagavad-gita-on-fear): 2.56, 2.40, 16.1
+- [Grief / death](${SITE}/guides/bhagavad-gita-on-death-and-grief): 2.13, 2.20, 2.22
+- [Despair / feeling low](${SITE}/guides/bhagavad-gita-on-depression): 6.5, 2.14, 18.66
+- [Overthinking](${SITE}/guides/bhagavad-gita-on-overthinking): 6.26, 6.35, 2.67
+- [Work / stress](${SITE}/guides/bhagavad-gita-on-work-and-stress): 2.47, 2.48, 3.19
+- [Forgiveness](${SITE}/guides/bhagavad-gita-on-forgiveness): 16.3, 12.13, 11.44
+- [Love / relationships](${SITE}/guides/bhagavad-gita-on-love): 12.13, 6.9, 2.70
 
 ## Read the Bhagavad Gita
 - [All chapters index](${SITE}/gita): every chapter, with English names and Sanskrit titles.
@@ -73,7 +74,8 @@ ${guides.map((g) => `- [${g.title}](${SITE}/guides/${g.slug})`).join('\n')}
 - Hindi verse pages: ${SITE}/hi/gita/{chapter}/{verse}/ · Nepali verse pages: ${SITE}/ne/gita/{chapter}/{verse}/
 
 ## About & policies
-- [Home](${SITE}/): about Gita Daily and the app.
+- [Home](${SITE}/): the Bhagavad Gita verse of the day.
+- [The app](${SITE}/app/): the free Gita Daily Android app — features, video, screenshots and FAQ.
 - [Support & FAQ](${SITE}/support): common questions about the app and reading the Gita.
 - [Privacy Policy](${SITE}/privacy)
 `;

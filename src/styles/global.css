@@ -375,6 +375,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .ch-card .en { font-family: var(--display); font-weight: 700; color: var(--ink); font-size: 1.15rem; letter-spacing: -0.01em; transition: color 0.15s ease; }
 .ch-card .deva { font-family: var(--deva); color: var(--teal); font-size: 0.98rem; margin: 2px 0 3px; }
 .ch-card .theme { color: var(--muted); font-size: 0.88rem; }
+.ch-card .ch-k { font-family: var(--display); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
 /* Language toggle */
 .lang-toggle { display: inline-flex; gap: 0; padding: 0; background: none; border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; margin: 20px 0 8px; }
@@ -809,6 +810,10 @@ a.tile:hover { text-decoration: none; transform: translateY(-4px); }
 .hero-tile .btn-light, .hero-tile .btn-line { font-family: var(--display); font-weight: 800; font-size: 1rem; border-radius: 999px; padding: 12px 18px; cursor: pointer; }
 .hero-tile .btn-line:hover { border-color: #fff4e6; }
 .hero-tile .hand { color: #ffd2a8; font-size: 1.4rem; }
+/* "Bhagavad Gita verse of the day" — a quiet label, so the verse itself stays the star. */
+.hero-tile .today-h { margin: 0; font-family: var(--display); font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; color: #fff4e6; }
+.hero-tile .today-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+.hero-tile .today-date { font-family: var(--display); font-size: 0.9rem; font-weight: 600; color: rgba(255, 244, 230, 0.8); }
 .mini-week { display: flex; gap: 5px; }
 .mini-week span { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; font-family: var(--display); font-size: 0.75rem; font-weight: 800; background: rgba(154, 52, 18, 0.12); color: #9a3412; }
 .mini-week span.done { background: var(--flame); color: #fff; animation: gd-pop 0.45s var(--ease-spring) both; animation-delay: calc(var(--i) * 70ms); }
@@ -892,6 +897,8 @@ html[data-os='android'] .page-hero .btn-read { background: transparent; color: v
 .showcase .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--s7); align-items: center; }
 .showcase h2 { color: var(--on-ink); margin: 6px 0 12px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; }
 .showcase .hand { color: var(--amber); font-size: 1.6rem; }
+.showcase .app-more { margin: 14px 0 0; }
+.showcase .app-more a { color: var(--amber); font-family: var(--display); font-weight: 700; }
 .showcase .lede { color: var(--on-ink-soft); font-size: 1.1rem; margin: 0 0 var(--s5); max-width: 520px; }
 .showcase ul { list-style: none; padding: 0; margin: 0 0 var(--s6); display: grid; gap: 12px; }
 .showcase li { display: flex; gap: 12px; align-items: flex-start; color: var(--on-ink); }

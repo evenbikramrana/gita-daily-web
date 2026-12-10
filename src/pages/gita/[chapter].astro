@@ -21,8 +21,9 @@ const prev = chapter.number > 1 ? data.chapters[chapter.number - 2] : null;
 const next = chapter.number < data.chapters.length ? data.chapters[chapter.number] : null;
 
 // "Chapter N summary" is searched far more than any single verse.
-const title = `Bhagavad Gita Chapter ${chapter.number} Summary: ${chapter.en} — All ${chapter.verseCount} Verses`;
-const description = `Bhagavad Gita (Geeta) Chapter ${chapter.number} summary and full text (${chapter.title} · ${chapter.en}) — original Sanskrit with English, Hindi and Nepali translations and context. ${chapter.theme}.`;
+// Kept under ~60 / ~155 characters so results don't cut them off.
+const title = `Bhagavad Gita Chapter ${chapter.number} Summary: ${chapter.en}`;
+const description = `Bhagavad Gita (Geeta) Chapter ${chapter.number} summary: ${chapter.theme}. Read all ${chapter.verseCount} verses in Sanskrit with English, Hindi and Nepali translations, free.`;
 
 const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
 const cPath = `gita/${chapter.number}/`;

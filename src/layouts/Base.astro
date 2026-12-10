@@ -154,7 +154,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
             </a>
             {/* Only in the full-screen phone menu */}
             <div class="nav-extra">
-              <a class="btn btn-primary nav-app" data-cta href="https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=gitadaily.org&utm_medium=website&utm_campaign=menu" target="_blank" rel="noopener"><span class="go">Get the free app</span></a>
+              <a class="btn btn-primary nav-app" data-cta href={playUrl('menu')} target="_blank" rel="noopener"><span class="go">Get the free app</span></a>
               {SUPPORT.buyMeACoffeeUrl && (
                 <a class="nav-bmc" href={SUPPORT.buyMeACoffeeUrl} target="_blank" rel="noopener"
                   onclick="window.gtag && gtag('event', 'support_click', { method: 'bmc', placement: 'menu' })">☕ Buy me a coffee</a>
@@ -207,6 +207,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
         <span>© {new Date().getFullYear()} Gita Daily · The Bhagavad Gita, free to read.</span>
         <nav class="nav">
           <a href={withBase('about')}>About</a>
+          <a href={withBase('app/')}>The app</a>
           <a href={withBase('privacy')}>Privacy</a>
           <a href={withBase('bhagavad-gita-pdf/')}>Free PDF</a>
           <a href={withBase('bhagavad-gita-quote-generator/')}>Quote generator</a>

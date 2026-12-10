@@ -17,6 +17,8 @@ User-agent: GPTBot
 # Anthropic (Claude)
 User-agent: anthropic-ai
 User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 User-agent: claude-web
 # Perplexity
 User-agent: PerplexityBot

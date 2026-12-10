@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Nightly rebuild at 00:05 India time (18:35 UTC), so the homepage's "Bhagavad Gita verse of
+  # the day" and its date are in the HTML search engines read. (GitHub pauses scheduled runs
+  # after 60 days without a commit; re-enable in the Actions tab if that happens.)
+  schedule:
+    - cron: '35 18 * * *'
 
 # Allow GITHUB_TOKEN to deploy to Pages + verify origin via OIDC.
 permissions:

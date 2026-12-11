@@ -146,6 +146,7 @@ const schema = [
       <SupportBox
         placement="pdf"
         tn="Gita PDF"
+        notes={{ en: 'Gita PDF EN', hi: 'Gita PDF HI', ne: 'Gita PDF NE' }}
         intro="The PDF is free and always will be. If it helps you, an offering of any amount keeps Gita Daily free for everyone — completely optional."
       />
 
@@ -306,6 +307,8 @@ const schema = [
           if (supported) {
             // Offer giving first — the file still downloads free from the sheet (no gate).
             pending = { href: a.href, lang: lang, label: label, card: a };
+            // Tag UPI payments with the edition, so your UPI history shows which PDF earned them.
+            if (box && box.setNote) box.setNote(lang);
             if (refEl) refEl.textContent = 'The Bhagavad Gita PDF is free 🙏';
             if (statusBox && !busy) statusBox.hidden = true;
             if (dlBtn) { dlBtn.hidden = false; dlBtn.textContent = '⤓ Download the ' + (label ? label + ' ' : '') + 'PDF'; }

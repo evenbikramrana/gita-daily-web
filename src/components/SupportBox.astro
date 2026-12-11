@@ -11,18 +11,28 @@ interface Props {
   intro?: string;
   placement: string; // for analytics, e.g. 'pdf' or 'support-page'
   tn?: string; // UPI note shown in the payer's app
+  // Optional per-context UPI notes (e.g. one per PDF edition), switched at runtime with box.setNote(key).
+  // The note shows in your UPI history, so you can see which context a payment came from.
+  notes?: Record<string, string>;
 }
-const { intro, placement, tn = 'Gita Daily' } = Astro.props;
+const { intro, placement, tn = 'Gita Daily', notes = {} } = Astro.props;
 const paypal = SUPPORT.paypalMeUrl.replace(/\/$/, '');
-const upiBase = SUPPORT.upiId
-  ? `upi://pay?pa=${encodeURIComponent(SUPPORT.upiId)}&pn=${encodeURIComponent(SUPPORT.payeeName)}&cu=INR&tn=${encodeURIComponent(tn)}`
-  : '';
-const upiQr = upiBase ? await QRCode.toString(upiBase, { type: 'svg', margin: 1, color: { dark: '#1d1a2e', light: '#ffffff' } }) : '';
+const upiFor = (note: string) =>
+  SUPPORT.upiId
+    ? `upi://pay?pa=${encodeURIComponent(SUPPORT.upiId)}&pn=${encodeURIComponent(SUPPORT.payeeName)}&cu=INR&tn=${encodeURIComponent(note)}`
+    : '';
+const upiBase = upiFor(tn);
+const qrOf = (url: string) => QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1d1a2e', light: '#ffffff' } });
+const upiQr = upiBase ? await qrOf(upiBase) : '';
+// One pre-rendered QR per extra note (QR codes are built at build time, not in the browser).
+const noteQrs = upiBase
+  ? await Promise.all(Object.entries(notes).map(async ([key, note]) => ({ key, note, svg: await qrOf(upiFor(note)) })))
+  : [];
 const any = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl || SUPPORT.paypalMeUrl || SUPPORT.buyMeACoffeeUrl);
 ---
 
 {any && (
-  <div class="pwyw" data-pwyw data-placement={placement}>
+  <div class="pwyw" data-pwyw data-placement={placement} data-tn={tn} data-notes={JSON.stringify(notes)}>
     {intro && <p class="pwyw-p">{intro}</p>}
     {upiBase && (
       <div data-india>
@@ -33,7 +43,8 @@ const any = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl || SUPPORT.paypalMeUrl ||
           <a class="pwyw-amt other" href={upiBase} data-pay="upi-other">Other</a>
         </div>
         <div class="pwyw-qr only-desktop-pay">
-          <div class="qr" set:html={upiQr} />
+          <div class="qr" data-qr="" set:html={upiQr} />
+          {noteQrs.map((q) => <div class="qr" data-qr={q.key} hidden set:html={q.svg} />)}
           <p>Scan with any UPI app (GPay, PhonePe, Paytm…) and enter what you wish.<br /><span class="upi-id">{SUPPORT.upiId}</span></p>
         </div>
       </div>
@@ -57,6 +68,10 @@ const any = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl || SUPPORT.paypalMeUrl ||
         <a class="btn btn-ghost pwyw-card" href={SUPPORT.paymentPageUrl} target="_blank" rel="noopener" data-pay="page">Pay by card, UPI or wallet →</a>
       )}
     </div>
+    <div class="pwyw-paid" data-paid-wrap hidden>
+      <button class="link-btn pwyw-paid-btn" type="button" data-paid>I've paid 🙏</button>
+      <p class="pwyw-paid-thanks" data-paid-thanks hidden>Thank you. Your offering keeps the Gita free for everyone.</p>
+    </div>
   </div>
 )}
 
@@ -75,10 +90,51 @@ const any = !!(SUPPORT.upiId || SUPPORT.paymentPageUrl || SUPPORT.paypalMeUrl ||
         return true;
       });
       if (!payable) { box.hidden = true; box.setAttribute('data-empty', ''); }
+      var notes = {};
+      try { notes = JSON.parse(box.getAttribute('data-notes') || '{}'); } catch (e) {}
+      var baseNote = box.getAttribute('data-tn') || '';
+      var noteKey = '';
+      var last = null; // the payment option tapped last, for the "I've paid" report
+      var gtag = function () { if (window.gtag) window.gtag.apply(null, arguments); };
+      // Switch the UPI note (links + QR) to one of the notes passed in, e.g. per PDF edition.
+      box.setNote = function (key) {
+        noteKey = notes[key] ? key : '';
+        var note = noteKey ? notes[noteKey] : baseNote;
+        box.querySelectorAll('a[href^="upi:"]').forEach(function (a) {
+          a.href = a.href.replace(/([?&]tn=)[^&]*/, '$1' + encodeURIComponent(note));
+        });
+        box.querySelectorAll('[data-qr]').forEach(function (q) { q.hidden = q.getAttribute('data-qr') !== noteKey; });
+      };
+      var paidWrap = box.querySelector('[data-paid-wrap]');
+      var paidBtn = box.querySelector('[data-paid]');
+      var paidThanks = box.querySelector('[data-paid-thanks]');
+      function params(method) {
+        var p = { method: method, placement: box.getAttribute('data-placement') };
+        if (noteKey) p.edition = noteKey;
+        var m = /^(upi|paypal)-(\d+)$/.exec(method || '');
+        if (m) { p.value = Number(m[2]); p.currency = m[1] === 'upi' ? 'INR' : 'USD'; }
+        return p;
+      }
+      function showPaid() {
+        if (!paidWrap) return;
+        paidWrap.hidden = false;
+        if (paidBtn) paidBtn.hidden = false;
+        if (paidThanks) paidThanks.hidden = true;
+      }
       box.querySelectorAll('[data-pay]').forEach(function (a) {
         a.addEventListener('click', function () {
-          if (window.gtag) window.gtag('event', 'support_click', { method: a.getAttribute('data-pay'), placement: box.getAttribute('data-placement') });
+          last = a.getAttribute('data-pay');
+          gtag('event', 'support_click', params(last));
+          showPaid();
         });
+      });
+      // On a computer the QR is scanned with a phone, so there is no click: offer the button anyway.
+      if (inIndia && box.querySelector('.only-desktop-pay [data-qr]') && document.documentElement.getAttribute('data-os') === 'desktop') showPaid();
+      if (paidBtn) paidBtn.addEventListener('click', function () {
+        // Self-reported, not a verified payment: compare with your UPI / PayPal / BMC records.
+        gtag('event', 'support_paid_reported', params(last || (inIndia ? 'upi-qr' : 'unknown')));
+        paidBtn.hidden = true;
+        if (paidThanks) paidThanks.hidden = false;
       });
     });
   })();

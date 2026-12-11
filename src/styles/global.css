@@ -1025,6 +1025,9 @@ html:not([data-os='desktop']) .only-desktop-pay { display: none; }
 html[data-os='desktop'] .only-mobile-pay { display: none; }
 
 .pwyw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pwyw-paid { margin-top: 10px; font-size: 0.92rem; }
+.pwyw-paid-btn { min-height: 44px; }
+.pwyw-paid-thanks { margin: 6px 0 0; color: var(--muted); }
 .pwyw[hidden], [data-india][hidden] { display: none; }
 .pdf-link { display: inline-block; margin: 14px 12px 0 0; font-weight: 700; font-size: 0.92rem; color: var(--accent); }
 .ch-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }

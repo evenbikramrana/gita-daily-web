@@ -2,10 +2,11 @@
 // Google Analytics 4. Rendered only in production builds and only when a
 // Measurement ID is configured, so dev/preview never pollute the data and the
 // site ships zero tracking until you opt in by setting the ID in config.ts.
-import { GA_MEASUREMENT_ID } from '../config';
+import { GA_MEASUREMENT_ID, CLARITY_PROJECT_ID } from '../config';
 
 const enabled = import.meta.env.PROD && GA_MEASUREMENT_ID.length > 0;
 const id = GA_MEASUREMENT_ID;
+const clarity = import.meta.env.PROD && CLARITY_PROJECT_ID.length > 0 ? CLARITY_PROJECT_ID : '';
 ---
 
 {
@@ -41,5 +42,18 @@ const id = GA_MEASUREMENT_ID;
         });
       </script>
     </>
+  )
+}
+
+{
+  clarity && (
+    <script is:inline define:vars={{ clarity }}>
+      // Microsoft Clarity: heatmaps and session recordings (text and inputs masked by default).
+      (function (c, l, a, r, i, t, y) {
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, 'clarity', 'script', clarity);
+    </script>
   )
 }

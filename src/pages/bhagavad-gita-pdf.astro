@@ -22,7 +22,7 @@ const size = (f: string) => {
 };
 const editions = [
   {
-    lang: 'en', file: 'bhagavad-gita-english.pdf', pages: 163, label: 'English', native: 'English',
+    lang: 'en', file: 'bhagavad-gita-english.pdf', pages: 167, label: 'English', native: 'English',
     title: 'The Bhagavad Gita in English',
     inside: 'Sanskrit · Swami Sivananda’s English translation · every verse in plain words, with its meaning · chapter introductions',
   },
@@ -32,7 +32,7 @@ const editions = [
     inside: 'मूल संस्कृत श्लोक · हर श्लोक का सरल हिंदी भाव और अर्थ · हर अध्याय का सार',
   },
   {
-    lang: 'ne', file: 'bhagavad-gita-nepali.pdf', pages: 165, label: 'Nepali', native: 'नेपाली',
+    lang: 'ne', file: 'bhagavad-gita-nepali.pdf', pages: 168, label: 'Nepali', native: 'नेपाली',
     title: 'श्रीमद्भगवद्गीता — नेपाली अनुवाद र अर्थसहित',
     inside: 'मूल संस्कृत श्लोक · नेपाली अनुवाद · हरेक श्लोकको सरल भाव र अर्थ · अध्यायको सार',
   },
@@ -58,7 +58,7 @@ const schema = [
     inLanguage: ['en', 'hi', 'ne', 'sa'],
     bookFormat: 'https://schema.org/EBook',
     isAccessibleForFree: true,
-    numberOfPages: 163,
+    numberOfPages: 167,
     publisher: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'Gita Daily' },
     workExample: editions.map((e) => ({
       '@type': 'Book', name: e.title, inLanguage: e.lang, bookFormat: 'https://schema.org/EBook',
@@ -107,7 +107,7 @@ const schema = [
     <aside class="pdf-appcard" aria-labelledby="pdf-app-t">
       <div class="pdf-appcard-text">
         <span class="pdf-appcard-kicker">Free app · English, <span lang="hi">हिंदी</span>, <span lang="ne">नेपाली</span></span>
-        <h2 id="pdf-app-t">163 pages, or one verse a day</h2>
+        <h2 id="pdf-app-t">167 pages, or one verse a day</h2>
         <p>A whole book is hard to start. The Gita Daily app brings you one verse each morning in plain words,
           chants it in Sanskrit, keeps your place and your streak — so you actually reach Chapter 18.</p>
       </div>

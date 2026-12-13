@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import QRCode from 'qrcode';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -46,7 +47,11 @@ function themeHi(n, lang = 'hi') {
 const font = (pkg, file) => pathToFileURL(require.resolve(`@fontsource/${pkg}/files/${file}`)).href;
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const sa = (s) => esc(s).replace(/\s*\|\|\s*/g, ' ॥ ').replace(/\s*\|\s*/g, ' । ').replace(/\n/g, '<br>');
-const qr = readFileSync(join(root, 'public/app/qr.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
+// QR codes in the PDF point to Google Play tagged utm_source=pdf, so Play Console's acquisition
+// report shows installs that came from the PDF (it travels on WhatsApp, away from the site).
+const playPdf = (lang) => `https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=pdf&utm_campaign=pdf-${lang}`;
+const qrFor = {};
+for (const l of ['en', 'hi', 'ne']) qrFor[l] = await QRCode.toString(playPdf(l), { type: 'svg', errorCorrectionLevel: 'M', margin: 0, color: { dark: '#1d1a2e', light: '#ffffff' } });
 
 const LOTUS = `<svg viewBox="0 0 100 100" width="120" height="120"><path d="M50 78 C36 60 30 42 22 46 C26 64 38 74 50 78 Z" fill="#4E8F86"/><path d="M50 78 C64 60 70 42 78 46 C74 64 62 74 50 78 Z" fill="#4E8F86"/><path d="M50 78 C42 56 44 34 50 26 C56 34 58 56 50 78 Z" fill="#E5731F"/></svg>`;
 
@@ -112,6 +117,12 @@ a { color: #c2410c; text-decoration: none; }
 .end h2 { font-size: 24pt; margin: 6mm 0 3mm; }
 .end p { color: #4a4560; max-width: 130mm; margin: 0 auto 4mm; }
 .end .box { text-align: left; max-width: 150mm; margin: 10mm auto; }
+.ch-app { break-inside: avoid; display: flex; gap: 5mm; align-items: center; margin: 8mm 0 0; padding: 4mm 5mm; border: 1pt solid #f0e2d0; border-radius: 4mm; background: #fffaf3; }
+.ch-app .qr { width: 22mm; height: 22mm; flex: none; background: #fff; padding: 1.5mm; border-radius: 2mm; }
+.ch-app .qr svg { width: 100%; height: 100%; display: block; }
+.ch-app b { display: block; font-family: 'Display', 'DevaSans', sans-serif; font-weight: 600; font-size: 10.5pt; line-height: 1.4; margin-bottom: 1mm; }
+.ch-app span { font-size: 8.8pt; color: #4a4560; }
+.hi .ch-app span, .ne .ch-app span { font-family: 'DevaSans', sans-serif; }
 `;
 
 function build(lang) {
@@ -132,6 +143,8 @@ function build(lang) {
         contents: 'विषयसूची',
         chapter: (n) => `अध्याय ${n}`,
         summary: 'अध्यायको सार',
+        chAppH: (n) => `अध्याय ${n} सकियो? हरेक बिहान एउटा श्लोक, तपाईंको मन अनुसार — निःशुल्क Gita Daily एप।`,
+        chApp: 'QR स्क्यान गर्नुहोस्, वा Google Play मा “Gita Daily” खोज्नुहोस्।',
         endH: 'तपाईंले पूरै गीता पढ्नुभयो 🙏',
         end: 'अब यसलाई दैनिक साथी बनाउनुहोस्। Gita Daily एपले हरेक बिहान तपाईंको मन अनुसार एउटा श्लोक पठाउँछ।',
       }
@@ -151,6 +164,8 @@ function build(lang) {
         contents: 'विषय-सूची',
         chapter: (n) => `अध्याय ${n}`,
         summary: 'अध्याय का सार',
+        chAppH: (n) => `अध्याय ${n} पूरा हुआ? हर सुबह एक श्लोक, आपके मन के अनुसार — मुफ़्त Gita Daily ऐप।`,
+        chApp: 'QR स्कैन करें, या Google Play पर “Gita Daily” खोजें।',
         endH: 'आपने पूरी गीता पढ़ ली 🙏',
         end: 'अब इसे रोज़ का साथी बनाइए। Gita Daily ऐप हर सुबह एक श्लोक भेजता है — आपके मन की स्थिति के अनुसार।',
       }
@@ -170,11 +185,14 @@ function build(lang) {
         contents: 'Contents',
         chapter: (n) => `Chapter ${n}`,
         summary: 'About this chapter',
+        chAppH: (n) => `Finished chapter ${n}? Get one verse each morning, chosen for how you feel — free in the Gita Daily app.`,
+        chApp: 'Scan the code, or search “Gita Daily” on Google Play.',
         endH: 'You’ve read the whole Gita 🙏',
         end: 'Now make it a daily companion. The Gita Daily app brings one verse each morning, chosen for how you feel.',
       };
 
-  const appBox = `<div class="box"><div class="qr">${qr}</div><div><h3>${t.appH}</h3><p>${t.app}</p><p style="margin-top:2mm"><a href="https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=gitadaily.org&utm_medium=pdf&utm_campaign=pdf-${lang}">play.google.com → Gita Daily</a></p></div></div>`;
+  const qr = qrFor[lang];
+  const appBox = `<div class="box"><div class="qr">${qr}</div><div><h3>${t.appH}</h3><p>${t.app}</p><p style="margin-top:2mm"><a href="https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=pdf&utm_campaign=pdf-${lang}">play.google.com → Gita Daily</a></p></div></div>`;
 
   let html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${t.title} — Gita Daily</title><style>${css}</style></head><body class="${lang}">`;
   html += `<section class="cover"><div><div class="k">${t.kicker}</div><h1>${t.title}</h1>${hi ? '' : '<p class="deva-t">श्रीमद्भगवद्गीता</p>'}<p class="sub">${t.sub}</p></div><div style="text-align:center">${LOTUS}</div><div class="foot"><span class="site">gitadaily.org</span><span class="free">${t.free}</span></div></section>`;
@@ -204,6 +222,8 @@ function build(lang) {
       }
       html += `</div>`;
     }
+    // A small app strip at the end of every chapter: the PDF gets forwarded, so each copy carries the app.
+    html += `<div class="ch-app"><div class="qr">${qr}</div><div><b>${t.chAppH(c.number)}</b><span>${t.chApp}</span></div></div>`;
     html += `</section>`;
   }
   html += `<section class="end">${LOTUS}<h2>${t.endH}</h2><p>${t.end}</p>${appBox}<p class="disp" style="color:#c2410c;font-weight:800">gitadaily.org</p></section>`;

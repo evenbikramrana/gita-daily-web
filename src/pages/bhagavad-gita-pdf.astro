@@ -151,6 +151,13 @@ const schema = [
 
       <button class="btn btn-primary pdf-do-dl" type="button" data-do-download hidden>⤓ Download the PDF</button>
 
+      <!-- Download progress, then "downloaded" with a way to open it. -->
+      <div class="pdf-status" data-dl-status role="status" aria-live="polite" hidden>
+        <p class="pdf-status-text" data-dl-text></p>
+        <div class="pdf-bar" data-dl-bar aria-hidden="true"><i></i></div>
+        <a class="btn btn-ghost pdf-open" data-dl-open target="_blank" rel="noopener" hidden>Open the PDF</a>
+      </div>
+
       <div class="pdf-app">
         <p>The <strong>Gita Daily app</strong> sends one verse each morning, keeps your streak and saves your favourites — the easiest way to actually finish the Gita.</p>
         <AppCTA placement="pdf-download" size="compact" />
@@ -182,11 +189,97 @@ const schema = [
         document.documentElement.style.overflow = '';
         setTimeout(function () { sheet.hidden = true; }, 260);
       }
-      function doDownload(href, lang) {
+      var statusBox = sheet.querySelector('[data-dl-status]');
+      var statusText = sheet.querySelector('[data-dl-text]');
+      var bar = sheet.querySelector('[data-dl-bar]');
+      var openLink = sheet.querySelector('[data-dl-open]');
+      // In-app browsers (Instagram, Facebook…) can't save a file built in the page:
+      // hand them the plain link and let their own viewer open it.
+      var inApp = /FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(navigator.userAgent);
+      var busy = false;
+
+      function mb(n) { return (n / 1048576).toFixed(1) + ' MB'; }
+      function setStatus(text, pct, done) {
+        if (!statusBox) return;
+        statusBox.hidden = false;
+        statusText.textContent = text;
+        bar.hidden = !!done;
+        bar.classList.toggle('pdf-bar-wait', pct == null && !done);
+        bar.firstElementChild.style.width = (pct == null ? 100 : pct) + '%';
+      }
+      function setCard(card, text, pct) {
+        if (!card) return;
+        if (!card.dataset.idle) card.dataset.idle = card.textContent.trim();
+        card.textContent = text;
+        card.style.setProperty('--p', pct == null ? '0%' : pct + '%');
+        card.classList.toggle('pdf-dl-busy', pct != null);
+      }
+      /** Plain browser download — the fallback; we can't see its progress. */
+      function plainDownload(href) {
         var t = document.createElement('a');
         t.href = href; t.setAttribute('download', ''); t.rel = 'noopener';
         document.body.appendChild(t); t.click(); t.remove();
+      }
+      function started(card) {
+        setStatus('Your download has started — you’ll find it in your browser’s downloads.', null, true);
+        setCard(card, '✓ Download started');
+      }
+
+      /** Download with visible progress, then say it's done and offer to open it. */
+      function doDownload(href, lang, card, label) {
+        if (busy) return;
         gtag('event', 'pdf_download', { language: lang });
+        var what = label ? 'the ' + label + ' PDF' : 'the PDF';
+        if (inApp || !window.fetch || !window.ReadableStream || !window.URL || !URL.createObjectURL) {
+          plainDownload(href);
+          return started(card);
+        }
+        busy = true;
+        if (openLink) openLink.hidden = true;
+        setStatus('Downloading ' + what + '…', 0);
+        setCard(card, 'Downloading… 0%', 0);
+        var name = href.split('/').pop().split('?')[0] || 'bhagavad-gita.pdf';
+        fetch(href).then(function (res) {
+          if (!res.ok || !res.body) throw new Error('http ' + res.status);
+          var total = Number(res.headers.get('content-length')) || 0;
+          var reader = res.body.getReader();
+          var chunks = [];
+          var got = 0;
+          function pump() {
+            return reader.read().then(function (r) {
+              if (r.done) return chunks;
+              chunks.push(r.value);
+              got += r.value.length;
+              var pct = total ? Math.min(99, Math.round((got / total) * 100)) : null;
+              setStatus(
+                'Downloading ' + what + '… ' + (pct == null ? mb(got) : pct + '%  ·  ' + mb(got) + ' of ' + mb(total)),
+                pct,
+              );
+              setCard(card, pct == null ? 'Downloading… ' + mb(got) : 'Downloading… ' + pct + '%', pct == null ? 50 : pct);
+              return pump();
+            });
+          }
+          return pump();
+        }).then(function (chunks) {
+          var url = URL.createObjectURL(new Blob(chunks, { type: 'application/pdf' }));
+          var t = document.createElement('a');
+          t.href = url; t.download = name;
+          document.body.appendChild(t); t.click(); t.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          busy = false;
+          setStatus('✓ Downloaded — ' + name + ' is in your Downloads folder.', 100, true);
+          setCard(card, '✓ Downloaded');
+          // Open the real file (now in the browser's cache, so it's instant) in the browser's PDF viewer.
+          // Android has no in-browser viewer — Chrome's own "Open" bar does it there, so no button.
+          if (openLink && !/Android/i.test(navigator.userAgent)) { openLink.href = href; openLink.hidden = false; }
+          if (refEl) refEl.textContent = 'Your PDF is ready 🙏';
+          gtag('event', 'pdf_download_done', { language: lang });
+        }).catch(function () {
+          // Network hiccup or a blocked fetch: fall back to the browser's own download.
+          busy = false;
+          plainDownload(href);
+          started(card);
+        });
       }
       var appBlock = sheet.querySelector('.pdf-app');
       var title = sheet.querySelector('#pdf-thanks-t');
@@ -205,17 +298,19 @@ const schema = [
       document.querySelectorAll('[data-pdf]').forEach(function (a) {
         a.addEventListener('click', function (e) {
           var lang = a.getAttribute('data-pdf');
+          var label = a.getAttribute('data-label') || '';
           e.preventDefault();
           if (supported) {
             // Offer giving first — the file still downloads free from the sheet (no gate).
-            pending = { href: a.href, lang: lang, label: a.getAttribute('data-label') || '' };
+            pending = { href: a.href, lang: lang, label: label, card: a };
             if (refEl) refEl.textContent = 'The Bhagavad Gita PDF is free 🙏';
-            if (dlBtn) { dlBtn.hidden = false; dlBtn.textContent = '⤓ Download the ' + (pending.label ? pending.label + ' ' : '') + 'PDF'; }
+            if (statusBox && !busy) statusBox.hidden = true;
+            if (dlBtn) { dlBtn.hidden = false; dlBtn.textContent = '⤓ Download the ' + (label ? label + ' ' : '') + 'PDF'; }
             if (noThanks) noThanks.textContent = 'Maybe later';
             openSheet();
           } else {
-            // No contribution options for this reader — download now, thank afterwards.
-            doDownload(a.href, lang);
+            // No contribution options for this reader — download now, show progress in the sheet.
+            doDownload(a.href, lang, a, label);
             showDownloading();
             setTimeout(openSheet, 150);
           }
@@ -223,7 +318,7 @@ const schema = [
       });
 
       if (dlBtn) dlBtn.addEventListener('click', function () {
-        if (pending) doDownload(pending.href, pending.lang);
+        if (pending) doDownload(pending.href, pending.lang, pending.card, pending.label);
         showDownloading();
       });
 
@@ -266,5 +361,19 @@ const schema = [
   .pdf-app p { color: var(--ink-soft); margin: 0 0 12px; font-size: 0.92rem; }
   html[data-os='ios'] .pdf-app { display: none; }
   .pdf-do-dl { display: flex; width: 100%; justify-content: center; margin: 4px 0 2px; }
+  .pdf-do-dl[hidden] { display: none; }
   .pdf-nothanks { display: block; margin: 14px auto 0; color: var(--muted); }
+  /* Card button fills left to right while its PDF downloads. */
+  .pdf-dl { position: relative; overflow: hidden; isolation: isolate; }
+  .pdf-dl.pdf-dl-busy::before { content: ''; position: absolute; inset: 0; width: var(--p, 0%); background: rgba(255,255,255,.22); transition: width .2s ease-out; z-index: -1; }
+  .pdf-status { margin: 10px 0 4px; }
+  .pdf-status-text { margin: 0 0 8px; font-size: 0.92rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .pdf-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .pdf-bar[hidden] { display: none; }
+  .pdf-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .2s ease-out; }
+  .pdf-bar.pdf-bar-wait i { width: 40% !important; animation: pdf-wait 1.1s ease-in-out infinite; }
+  @keyframes pdf-wait { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @media (prefers-reduced-motion: reduce) { .pdf-bar.pdf-bar-wait i { animation: none; width: 100% !important; opacity: .5; } }
+  .pdf-open { display: flex; width: 100%; justify-content: center; margin-top: 6px; }
+  .pdf-open[hidden] { display: none; }
 </style>

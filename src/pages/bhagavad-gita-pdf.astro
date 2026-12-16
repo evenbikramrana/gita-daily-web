@@ -22,12 +22,12 @@ const size = (f: string) => {
 };
 const editions = [
   {
-    lang: 'en', file: 'bhagavad-gita-english.pdf', pages: 167, label: 'English', native: 'English',
+    lang: 'en', file: 'bhagavad-gita-english.pdf', pages: 166, label: 'English', native: 'English',
     title: 'The Bhagavad Gita in English',
     inside: 'Sanskrit · Swami Sivananda’s English translation · every verse in plain words, with its meaning · chapter introductions',
   },
   {
-    lang: 'hi', file: 'bhagavad-gita-hindi.pdf', pages: 125, label: 'Hindi', native: 'हिंदी',
+    lang: 'hi', file: 'bhagavad-gita-hindi.pdf', pages: 124, label: 'Hindi', native: 'हिंदी',
     title: 'श्रीमद्भगवद्गीता — सरल हिंदी अर्थ सहित',
     inside: 'मूल संस्कृत श्लोक · हर श्लोक का सरल हिंदी भाव और अर्थ · हर अध्याय का सार',
   },
@@ -107,7 +107,7 @@ const schema = [
     <aside class="pdf-appcard" aria-labelledby="pdf-app-t">
       <div class="pdf-appcard-text">
         <span class="pdf-appcard-kicker">Free app · English, <span lang="hi">हिंदी</span>, <span lang="ne">नेपाली</span></span>
-        <h2 id="pdf-app-t">167 pages, or one verse a day</h2>
+        <h2 id="pdf-app-t">166 pages, or one verse a day</h2>
         <p>A whole book is hard to start. The Gita Daily app brings you one verse each morning in plain words,
           chants it in Sanskrit, keeps your place and your streak — so you actually reach Chapter 18.</p>
       </div>
@@ -239,6 +239,7 @@ const schema = [
         setStatus('Downloading ' + what + '…', 0);
         setCard(card, 'Downloading… 0%', 0);
         var name = href.split('/').pop().split('?')[0] || 'bhagavad-gita.pdf';
+        var saved = false; // once the file is handed to the browser, never start a second download
         fetch(href).then(function (res) {
           if (!res.ok || !res.body) throw new Error('http ' + res.status);
           var total = Number(res.headers.get('content-length')) || 0;
@@ -265,6 +266,7 @@ const schema = [
           var t = document.createElement('a');
           t.href = url; t.download = name;
           document.body.appendChild(t); t.click(); t.remove();
+          saved = true;
           setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
           busy = false;
           setStatus('✓ Downloaded — ' + name + ' is in your Downloads folder.', 100, true);
@@ -275,8 +277,9 @@ const schema = [
           if (refEl) refEl.textContent = 'Your PDF is ready 🙏';
           gtag('event', 'pdf_download_done', { language: lang });
         }).catch(function () {
-          // Network hiccup or a blocked fetch: fall back to the browser's own download.
           busy = false;
+          if (saved) return; // already downloaded; only the "done" message failed
+          // Network hiccup or a blocked fetch: fall back to the browser's own download.
           plainDownload(href);
           started(card);
         });

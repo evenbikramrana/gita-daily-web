@@ -24,6 +24,17 @@ const root = join(here, '..', '..');
 const require = createRequire(import.meta.url);
 const data = JSON.parse(readFileSync(join(root, 'src/data/gita.json'), 'utf8'));
 
+// Story verses — the narrator setting the scene, armies and names, conch shells, Sanjaya's asides.
+// Read straight through in a book, a life lesson on each of these feels forced, so the PDF shows
+// only their meaning. (The app shows verses one at a time, so it keeps the line for every verse.)
+const range = (c, a, b) => Array.from({ length: b - a + 1 }, (_, i) => `${c}.${a + i}`);
+const STORY = new Set([
+  ...range(1, 2, 20), ...range(1, 24, 27), '1.47',
+  '2.1', '2.9', '2.10',
+  ...range(11, 9, 14), '11.35', '11.50',
+  ...range(18, 74, 77),
+]);
+
 // The chapter intros are TypeScript modules; pull the strings out without a TS toolchain.
 const introsTs = readFileSync(join(root, 'src/data/chapterIntros.ts'), 'utf8');
 const introsI18nTs = readFileSync(join(root, 'src/data/chapterIntrosI18n.ts'), 'utf8');
@@ -207,17 +218,18 @@ function build(lang) {
     if (intro) html += `<div class="intro"><span class="lab">${t.summary}</span><p style="margin:0">${esc(intro)}</p></div>`;
     for (const v of c.verses) {
       const ref = `${c.number}.${v.number}`;
+      const take = !STORY.has(ref);
       html += `<div class="v"><span class="ref">${ref}</span><p class="sa">${sa(v.sanskrit)}</p>`;
       if (lang === 'ne') {
         if (v.ne) html += `<p class="tr dv">${esc(v.ne)}</p>`;
-        if (v.takeawayNe) html += `<p class="take">${esc(v.takeawayNe)}</p>`;
+        if (take && v.takeawayNe) html += `<p class="take">${esc(v.takeawayNe)}</p>`;
         if (v.contextNe) html += `<p class="mean">${esc(v.contextNe)}</p>`;
       } else if (hi) {
-        if (v.takeawayHi) html += `<p class="take">${esc(v.takeawayHi)}</p>`;
+        if (take && v.takeawayHi) html += `<p class="take">${esc(v.takeawayHi)}</p>`;
         if (v.contextHi) html += `<p class="mean">${esc(v.contextHi)}</p>`;
       } else {
         html += `<p class="tr">${esc(v.en)}</p>`;
-        if (v.takeawayEn) html += `<p class="take">${esc(v.takeawayEn)}</p>`;
+        if (take && v.takeawayEn) html += `<p class="take">${esc(v.takeawayEn)}</p>`;
         if (v.contextEn) html += `<p class="mean">${esc(v.contextEn)}</p>`;
       }
       html += `</div>`;

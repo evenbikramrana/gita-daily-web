@@ -16,6 +16,14 @@ const get = (ref: string) => {
   return { ref, c, v, verse };
 };
 const total = groups.reduce((n, g) => n + g.refs.length, 0);
+// Language versions: this page (en) and its Hindi twin. Reciprocal with /hi/gita-ke-prasiddh-shlok/
+// so Google shows the right one per language instead of making them compete.
+const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
+const alternates = [
+  { lang: 'en', href: `${site}/guides/famous-bhagavad-gita-verses/` },
+  { lang: 'hi', href: `${site}/hi/gita-ke-prasiddh-shlok/` },
+  { lang: 'x-default', href: `${site}/guides/famous-bhagavad-gita-verses/` },
+];
 ---
 
 <Guide
@@ -23,6 +31,7 @@ const total = groups.reduce((n, g) => n + g.refs.length, 0);
   seoTitle={`${total} Most Famous Bhagavad Gita Quotes & Verses (With Meaning)`}
   description={`The ${total} best-known Bhagavad Gita quotes and verses — 2.47, 2.20, 6.5, 18.66 and more — each in the original Sanskrit with a translation and a one-line meaning in plain English.`}
   slug="famous-bhagavad-gita-verses"
+  alternates={alternates}
   datePublished="2026-12-02"
   faq={[
     {

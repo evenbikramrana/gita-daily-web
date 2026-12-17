@@ -73,8 +73,9 @@ const schema = [
     // Square logo (Google wants square or close to it); the wide share image stays as `image`.
     logo: { '@type': 'ImageObject', url: `${site}/icons/icon-512.png`, width: 512, height: 512 },
     image: `${site}/og.png`,
-    // Add Instagram and any other official profiles here once confirmed.
-    sameAs: [playListing],
+    founder: { '@type': 'Person', name: 'Bikram Rana', url: `${site}/about/` },
+    // Add Instagram, YouTube and any other official profiles here once confirmed.
+    sameAs: [playListing, 'https://buymeacoffee.com/gitadaily'],
   },
   {
     '@context': 'https://schema.org',

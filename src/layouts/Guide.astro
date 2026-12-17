@@ -13,8 +13,10 @@ export interface Props {
   faq?: { q: string; a: string }[];
   /** Optional search-result title (the <title> tag); the on-page H1 stays `title`. */
   seoTitle?: string;
+  /** Optional hreflang alternates (language versions of this guide). */
+  alternates?: { lang: string; href: string }[];
 }
-const { title, description, slug, datePublished, dateModified, faq, seoTitle } = Astro.props;
+const { title, description, slug, datePublished, dateModified, faq, seoTitle, alternates = [] } = Astro.props;
 const hasFaq = Array.isArray(faq) && faq.length > 0;
 const base = import.meta.env.BASE_URL;
 const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
@@ -65,7 +67,7 @@ if (hasFaq) {
 }
 ---
 
-<Base title={seoTitle ?? `${title} — Gita Daily`} description={description} schema={schema}>
+<Base title={seoTitle ?? `${title} — Gita Daily`} description={description} schema={schema} alternates={alternates}>
   <article class="wrap prose guide">
     <nav class="breadcrumb">
       <a href={withBase('')}>Home</a> › <a href={withBase('guides')}>Guides</a> › {title}

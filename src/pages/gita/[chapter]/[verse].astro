@@ -53,7 +53,7 @@ const clip = (s: string, n = 155) => {
 const title = `Bhagavad Gita ${ref} Meaning (BG ${ref}) – Sanskrit & English`;
 // Lead with the takeaway — the plain-language line people are searching for.
 const description = verse.takeawayEn
-  ? `Bhagavad Gita ${ref}: ${verse.takeawayEn} Read the Sanskrit with English, Hindi and Nepali translations and context.`
+  ? `Bhagavad Gita ${ref}: ${verse.takeawayEn} Sanskrit with English, Hindi & Nepali, plus context.`
   : verse.en
   ? `Bhagavad Gita ${ref} — "${clip(verse.en, 120)}" Read the original Sanskrit with English, Hindi and Nepali translations and context.`
   : `Bhagavad Gita chapter ${chapter.number}, verse ${verse.number} — original Sanskrit with English, Hindi and Nepali translations and context.`;

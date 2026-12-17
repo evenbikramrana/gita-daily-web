@@ -94,6 +94,13 @@ const schema = [
     })),
   },
 ];
+// Language versions of the "read the whole Gita" hub: English (/gita/) and Hindi (/gita/hindi/).
+// Reciprocal hreflang so they don't compete for the same searches.
+const hubAlternates = [
+  { lang: 'en', href: 'https://gitadaily.org/gita/' },
+  { lang: 'hi', href: 'https://gitadaily.org/gita/hindi/' },
+  { lang: 'x-default', href: 'https://gitadaily.org/gita/' },
+];
 ---
 
 <Base
@@ -101,6 +108,7 @@ const schema = [
   title="Shrimad Bhagwat Geeta in Hindi — भगवद गीता हिंदी में मुफ़्त पढ़ें | Gita Daily"
   description={`Bhagavad Gita in Hindi: श्रीमद्भगवद्गीता (भगवत गीता) हिंदी में मुफ़्त पढ़ें — सभी 18 अध्याय और ${totalVerses} श्लोक, मूल संस्कृत के साथ सरल हिंदी अर्थ और हर श्लोक का संदर्भ। कोई ऐप या साइन-अप नहीं।`}
   schema={schema}
+  alternates={hubAlternates}
 >
   <article class="wrap reader hindi-landing">
     <div class="reader-head">

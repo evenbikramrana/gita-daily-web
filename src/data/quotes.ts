@@ -69,7 +69,7 @@ export const quotes: Quote[] = [...refs]
       by: {
         en: verse.enBy ?? '',
         hi: verse.hiBy ?? '',
-        ne: verse.neBy === 'AI translation' ? 'AI-assisted translation' : verse.neBy ?? '',
+        ne: verse.neBy === 'AI translation' ? '' : verse.neBy ?? '', // no credit line on the image for the AI Nepali translation
       },
       themes,
     };

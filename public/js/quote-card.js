@@ -22,6 +22,9 @@
 
   function draw(o) {
     var W = 1080, H = 1920, P = 110, c = document.createElement('canvas');
+    // Everything sits inside the middle 1080×1350 (4:5) band: Facebook and Instagram feeds crop a
+    // 9:16 image to 4:5 from the centre, which used to cut off the footer. Stories still show it all.
+    var TOP = (H - 1350) / 2, BOT = TOP + 1350;
     c.width = W; c.height = H;
     var x = c.getContext('2d');
     var take = o.take || '';
@@ -30,7 +33,7 @@
     g.addColorStop(0, 'rgba(229,115,31,0.35)'); g.addColorStop(1, 'rgba(229,115,31,0)');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     // Lotus mark
-    x.save(); x.translate(P, 200); x.scale(1.4, 1.4);
+    x.save(); x.translate(P, TOP + 10); x.scale(1.4, 1.4);
     x.fillStyle = '#4E8F86';
     x.fill(new Path2D('M50 78 C36 60 30 42 22 46 C26 64 38 74 50 78 Z'));
     x.fill(new Path2D('M50 78 C64 60 70 42 78 46 C74 64 62 74 50 78 Z'));
@@ -40,16 +43,16 @@
     x.textBaseline = 'top';
     // Reference
     x.fillStyle = '#E5731F'; x.font = '700 38px ' + sans;
-    x.fillText('BHAGAVAD GITA · ' + o.ref, P, 400);
+    x.fillText('BHAGAVAD GITA · ' + o.ref, P, TOP + 170);
     // Takeaway
     var isDeva = o.lang && o.lang !== 'en';
-    var size = take.length > 90 ? 70 : 84;
+    var size = take.length > 90 ? 62 : take.length > 60 ? 72 : 80;
     x.fillStyle = '#f7efe0'; x.font = (isDeva ? '600 ' : '700 ') + size + 'px ' + (isDeva ? deva : sans);
-    var lh = size * (isDeva ? 1.55 : 1.2), y = 490;
+    var lh = size * (isDeva ? 1.55 : 1.2), y = TOP + 245;
     wrap(x, take, W - P * 2).forEach(function (ln) { x.fillText(ln, P, y); y += lh; });
     // Sanskrit, then the full translation (optional). Long verses: shrink the Sanskrit first so the
     // translation fits whole at a readable size; if it still can't, trim it with "…" (never a stub).
-    var maxW = W - P * 2, bottom = H - 300, by = o.tr && o.by ? '— ' + o.by : '';
+    var maxW = W - P * 2, bottom = BOT - 250, by = o.tr && o.by ? '— ' + o.by : '';
     var saParts = String(o.sanskrit || '').split(/\n+/).map(function (p) { return p.replace(/[|।॥]\s*$/, '').trim(); }).filter(Boolean);
     var trFont = function (px) { return '400 ' + px + 'px ' + (isDeva ? deva : sans); };
     function saLines(px) { x.font = '500 ' + px + 'px ' + deva; var out = []; saParts.forEach(function (p) { out = out.concat(wrap(x, p, maxW)); }); return out; }
@@ -71,7 +74,7 @@
     }
     y = saTop;
     x.fillStyle = 'rgba(247,239,224,0.72)'; x.font = '500 ' + sa.px + 'px ' + deva;
-    sa.lines.forEach(function (ln) { if (y < H - 330) { x.fillText(ln, P, y); y += sa.lh; } });
+    sa.lines.forEach(function (ln) { if (y < BOT - 280) { x.fillText(ln, P, y); y += sa.lh; } });
     if (o.tr && tr) {
       y += 40;
       var room = Math.floor((bottom - y - 30 - (by ? 60 : 0)) / tr.lh);
@@ -92,8 +95,8 @@
       }
     }
     // Footer
-    x.fillStyle = 'rgba(247,239,224,0.18)'; x.fillRect(P, H - 250, W - P * 2, 2);
-    x.fillStyle = '#f7efe0'; x.font = '700 48px ' + sans; x.fillText('Gita Daily', P, H - 210);
+    x.fillStyle = 'rgba(247,239,224,0.18)'; x.fillRect(P, BOT - 215, W - P * 2, 2);
+    x.fillStyle = '#f7efe0'; x.font = '700 48px ' + sans; x.fillText('Gita Daily', P, BOT - 180);
     // Every shared image points people to the app: Play is searchable by name, and a link or
     // QR wouldn't work on a phone screen (you can't tap or scan someone's status).
     var FOOT = {
@@ -102,8 +105,8 @@
       ne: ['निःशुल्क एप: Google Play मा “Gita Daily” खोज्नुहोस्', 'वा gitadaily.org मा निःशुल्क पढ्नुहोस्'],
     };
     var ft = FOOT[o.lang] || FOOT.en, ftFont = '500 34px "Bricolage Grotesque", "Noto Serif Devanagari", "Nirmala UI", sans-serif';
-    x.fillStyle = 'rgba(247,239,224,0.85)'; x.font = ftFont; x.fillText(ft[0], P, H - 150);
-    x.fillStyle = 'rgba(247,239,224,0.6)'; x.fillText(ft[1], P, H - 100);
+    x.fillStyle = 'rgba(247,239,224,0.85)'; x.font = ftFont; x.fillText(ft[0], P, BOT - 118);
+    x.fillStyle = 'rgba(247,239,224,0.6)'; x.fillText(ft[1], P, BOT - 70);
     return c;
   }
 

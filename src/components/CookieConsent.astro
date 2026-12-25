@@ -1,0 +1,70 @@
+---
+// Cookie notice for visitors in Europe (EEA, UK, Switzerland), detected by time zone in
+// Analytics.astro (window.gdConsentRegion). They start with Google Analytics in consent mode
+// "denied" and Clarity without cookies; "Accept" turns both on, "No thanks" keeps them off.
+// Everyone else sees nothing and analytics works as before. Choice is stored in localStorage
+// (gd_consent) and can be changed from "Cookie settings" in the footer (shown in Europe only).
+---
+
+<div class="cc" data-cc hidden role="dialog" aria-labelledby="cc-t" aria-describedby="cc-s">
+  <p class="cc-t" id="cc-t">Cookies on Gita Daily</p>
+  <p class="cc-s" id="cc-s">
+    We'd like to use analytics cookies (Google Analytics and Microsoft Clarity) to see which pages help readers, so we
+    can improve the site. No ads, ever. <a href="/privacy/">Privacy</a>
+  </p>
+  <div class="cc-b">
+    <button class="btn btn-ghost" type="button" data-cc-choice="denied">No thanks</button>
+    <button class="btn btn-primary" type="button" data-cc-choice="granted">Accept</button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var box = document.querySelector('[data-cc]');
+    if (!box) return;
+    var KEY = 'gd_consent';
+    var eu = !!window.gdConsentRegion;
+    if (!eu) {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      eu = /^Europe\//.test(tz) || /^Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)$/.test(tz);
+    }
+    function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function apply(choice) {
+      var on = choice === 'granted';
+      if (window.gtag) window.gtag('consent', 'update', { analytics_storage: on ? 'granted' : 'denied' });
+      try { if (window.clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: on ? 'granted' : 'denied' }); } catch (e) {}
+    }
+    function show() { box.hidden = false; requestAnimationFrame(function () { box.classList.add('in'); }); }
+    function hide() { box.classList.remove('in'); setTimeout(function () { box.hidden = true; }, 250); }
+
+    if (!eu) return; // outside Europe: no notice, analytics as before
+    document.querySelectorAll('[data-cc-open]').forEach(function (b) { b.hidden = false; });
+
+    var s = saved();
+    if (s) apply(s); else show();
+
+    box.querySelectorAll('[data-cc-choice]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = b.getAttribute('data-cc-choice');
+        try { localStorage.setItem(KEY, c); } catch (e) {}
+        apply(c);
+        hide();
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-cc-open]')) { e.preventDefault(); show(); }
+    });
+  })();
+</script>
+
+<style is:global>
+  .cc { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 85; max-width: 560px; margin: 0 auto; padding: 16px 18px; border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 14px 44px rgba(0, 0, 0, 0.22); transform: translateY(140%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .cc[hidden] { display: none; }
+  .cc.in { transform: none; }
+  .cc-t { font-family: var(--display); font-weight: 700; margin: 0 0 4px; }
+  .cc-s { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.5; color: var(--ink-soft); }
+  .cc-b { display: flex; gap: 8px; justify-content: flex-end; }
+  .cc-b .btn { flex: 1; min-height: 44px; justify-content: center; }
+  .cc-open { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+</style>

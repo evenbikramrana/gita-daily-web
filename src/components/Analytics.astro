@@ -18,6 +18,28 @@ const clarity = import.meta.env.PROD && CLARITY_PROJECT_ID.length > 0 ? CLARITY_
         function gtag() {
           dataLayer.push(arguments);
         }
+        // define:vars wraps this script in a function, so gtag must be put on window by hand.
+        // Without this line every event sent from other components (pdf_download, support_click,
+        // ios_waitlist_*, verse events, consent updates…) was silently dropped.
+        window.gtag = gtag;
+        // Consent: visitors in Europe (EEA, UK, Switzerland, by time zone) start with analytics
+        // off until they choose in the cookie notice (CookieConsent.astro); everyone else as before.
+        (function () {
+          var tz = '';
+          try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+          var eu = /^Europe\//.test(tz) || /^Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)$/.test(tz);
+          var saved = null;
+          try { saved = localStorage.getItem('gd_consent'); } catch (e) {}
+          window.gdConsentRegion = eu;
+          var granted = saved ? saved === 'granted' : !eu;
+          gtag('consent', 'default', {
+            analytics_storage: granted ? 'granted' : 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            wait_for_update: 500,
+          });
+        })();
         gtag('js', new Date());
         // anonymize_ip keeps this aligned with the privacy-forward brand.
         gtag('config', id, { anonymize_ip: true });

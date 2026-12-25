@@ -135,7 +135,7 @@ const schema = [
     </div>
   </article>
 
-  <script type="application/json" id="qg-data" set:html={JSON.stringify(quotes.map((q) => [q.ref, q.en, q.hi, q.ne, q.sa, q.themes]))} />
+  <script type="application/json" id="qg-data" set:html={JSON.stringify(quotes.map((q) => [q.ref, q.en, q.hi, q.ne, q.sa, q.themes, q.tr, q.by]))} />
   <script is:inline src="/js/quote-card.js"></script>
   <script is:inline>
     (function () {
@@ -143,7 +143,7 @@ const schema = [
       var raw = JSON.parse(document.getElementById('qg-data').textContent || '[]');
       var all = raw.map(function (r) {
         var cv = r[0].split('.');
-        return { ref: r[0], c: cv[0], v: cv[1], en: r[1], hi: r[2], ne: r[3], sa: r[4], themes: r[5] };
+        return { ref: r[0], c: cv[0], v: cv[1], en: r[1], hi: r[2], ne: r[3], sa: r[4], themes: r[5], tr: r[6] || {}, by: r[7] || {} };
       });
       if (!all.length) return;
       var $ = function (s) { return root.querySelector(s); };
@@ -169,6 +169,8 @@ const schema = [
         if (deck.length > 1 && last && deck[deck.length - 1].ref === last) deck.unshift(deck.pop());
       }
       function take(q) { return (q[lang] || q.en); }
+      // The card shows the full translation in the same language as the quote (falls back to English).
+      function trOf(q) { var l = q[lang] && q.tr[lang] ? lang : 'en'; return { tr: q.tr[l] || '', by: q.tr[l] ? q.by[l] || '' : '' }; }
       function pageUrl(q) { return location.origin + '/gita/' + q.c + '/' + q.v + '/'; }
 
       var touched = false;
@@ -189,7 +191,7 @@ const schema = [
         if (!window.GDQuoteCard) return;
         window.GDQuoteCard.fontsReady().then(function () {
           if (current !== q) return;
-          var c = window.GDQuoteCard.draw({ ref: q.ref, take: take(q), sanskrit: q.sa, lang: lang });
+          var c = window.GDQuoteCard.draw({ ref: q.ref, take: take(q), sanskrit: q.sa, lang: lang, tr: trOf(q).tr, by: trOf(q).by });
           img.src = c.toDataURL('image/jpeg', 0.85);
           img.alt = 'Bhagavad Gita ' + q.ref + ': ' + take(q);
           preview.hidden = false;
@@ -227,7 +229,7 @@ const schema = [
         if (!window.GDQuoteCard || !current) return;
         shareBtn.disabled = true;
         window.GDQuoteCard.share({
-          ref: current.ref, take: take(current), sanskrit: current.sa, lang: lang, url: pageUrl(current),
+          ref: current.ref, take: take(current), sanskrit: current.sa, lang: lang, tr: trOf(current).tr, by: trOf(current).by, url: pageUrl(current),
           onDone: function () { shareBtn.disabled = false; },
           onShared: function (how) { track('quote_share_image', { method: how }); },
         });

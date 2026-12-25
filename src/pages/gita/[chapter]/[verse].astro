@@ -131,6 +131,12 @@ const schema = [
       data-take-en={verse.takeawayEn ?? ''}
       data-take-hi={verse.takeawayHi ?? ''}
       data-take-ne={verse.takeawayNe ?? ''}
+      data-tr-en={verse.en ?? ''}
+      data-tr-hi={verse.hi ?? ''}
+      data-tr-ne={verse.ne ?? ''}
+      data-by-en={verse.enBy ?? ''}
+      data-by-hi={verse.hiBy ?? ''}
+      data-by-ne={verse.neBy === 'AI translation' ? 'AI-assisted translation' : (verse.neBy ?? '')}
     >
       <div class="plain-hero aurora grain">
         <div class="tile-head" style="justify-content: space-between">
@@ -281,6 +287,8 @@ const schema = [
           lang: l,
           take: card.getAttribute('data-take-' + l) || card.getAttribute('data-take-en') || '',
           sanskrit: card.getAttribute('data-sanskrit') || '',
+          tr: card.getAttribute('data-tr-' + l) || '',
+          by: card.getAttribute('data-tr-' + l) ? card.getAttribute('data-by-' + l) || '' : '',
           url: url,
           onDone: function () { shareBtn.disabled = false; },
           onShared: function (how) {

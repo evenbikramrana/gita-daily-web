@@ -36,6 +36,9 @@ export type Quote = {
   hi: string;
   ne: string;
   sa: string;
+  /** Full translations and their translators (for the image). */
+  tr: { en: string; hi: string; ne: string };
+  by: { en: string; hi: string; ne: string };
   themes: string[];
 };
 
@@ -62,6 +65,12 @@ export const quotes: Quote[] = [...refs]
       hi: verse.takeawayHi ?? '',
       ne: verse.takeawayNe ?? '',
       sa: verse.sanskrit,
+      tr: { en: verse.en ?? '', hi: verse.hi ?? '', ne: verse.ne ?? '' },
+      by: {
+        en: verse.enBy ?? '',
+        hi: verse.hiBy ?? '',
+        ne: verse.neBy === 'AI translation' ? 'AI-assisted translation' : verse.neBy ?? '',
+      },
       themes,
     };
   })

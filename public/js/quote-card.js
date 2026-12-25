@@ -2,8 +2,10 @@
 // Shared by the verse pages ("Share as image") and the quote generator, so a
 // card looks the same wherever it was made.
 //
-//   GDQuoteCard.draw({ ref, take, sanskrit, lang })  -> <canvas>
-//   GDQuoteCard.share({ ref, take, sanskrit, lang, url, onShared, onDone })
+//   GDQuoteCard.draw({ ref, take, sanskrit, lang, tr, by })  -> <canvas>
+//   GDQuoteCard.share({ ref, take, sanskrit, lang, tr, by, url, onShared, onDone })
+// tr/by (optional): the full translation and its translator, shown under the Sanskrit
+// at the largest size that fits above the footer.
 (function () {
   var sans = '"Bricolage Grotesque", system-ui, sans-serif';
   var deva = '"Noto Serif Devanagari", "Nirmala UI", serif';
@@ -45,14 +47,50 @@
     x.fillStyle = '#f7efe0'; x.font = (isDeva ? '600 ' : '700 ') + size + 'px ' + (isDeva ? deva : sans);
     var lh = size * (isDeva ? 1.55 : 1.2), y = 490;
     wrap(x, take, W - P * 2).forEach(function (ln) { x.fillText(ln, P, y); y += lh; });
-    // Sanskrit
-    y += 70;
-    x.fillStyle = 'rgba(247,239,224,0.72)'; x.font = '500 46px ' + deva;
-    String(o.sanskrit || '').split(/\n+/).forEach(function (part) {
-      wrap(x, part.replace(/[|।॥]\s*$/, '').trim(), W - P * 2).forEach(function (ln) {
-        if (y < H - 330) { x.fillText(ln, P, y); y += 80; }
-      });
-    });
+    // Sanskrit, then the full translation (optional). Long verses: shrink the Sanskrit first so the
+    // translation fits whole at a readable size; if it still can't, trim it with "…" (never a stub).
+    var maxW = W - P * 2, bottom = H - 300, by = o.tr && o.by ? '— ' + o.by : '';
+    var saParts = String(o.sanskrit || '').split(/\n+/).map(function (p) { return p.replace(/[|।॥]\s*$/, '').trim(); }).filter(Boolean);
+    var trFont = function (px) { return '400 ' + px + 'px ' + (isDeva ? deva : sans); };
+    function saLines(px) { x.font = '500 ' + px + 'px ' + deva; var out = []; saParts.forEach(function (p) { out = out.concat(wrap(x, p, maxW)); }); return out; }
+    function trFit(top) {
+      // largest translation size (44 → 30) that fits between top and bottom
+      for (var px = 44; px >= 30; px -= 2) {
+        x.font = trFont(px); var tl = px * (isDeva ? 1.6 : 1.4), ls = wrap(x, o.tr, maxW);
+        if (top + 70 + ls.length * tl + (by ? 60 : 0) <= bottom) return { px: px, lh: tl, lines: ls, whole: true };
+      }
+      x.font = trFont(30); var l30 = 30 * (isDeva ? 1.6 : 1.4);
+      return { px: 30, lh: l30, lines: wrap(x, o.tr, maxW), whole: false };
+    }
+    var SA = [[46, 80], [40, 68], [34, 58]], sa, tr, saTop = y + 70;
+    for (var k = 0; k < SA.length; k++) {
+      sa = { px: SA[k][0], lh: SA[k][1], lines: saLines(SA[k][0]) };
+      if (!o.tr) break;
+      tr = trFit(saTop + sa.lines.length * sa.lh);
+      if (tr.whole) break;
+    }
+    y = saTop;
+    x.fillStyle = 'rgba(247,239,224,0.72)'; x.font = '500 ' + sa.px + 'px ' + deva;
+    sa.lines.forEach(function (ln) { if (y < H - 330) { x.fillText(ln, P, y); y += sa.lh; } });
+    if (o.tr && tr) {
+      y += 40;
+      var room = Math.floor((bottom - y - 30 - (by ? 60 : 0)) / tr.lh);
+      if (room >= 3 || (tr.whole && room >= tr.lines.length)) {
+        var lines = tr.lines;
+        x.font = trFont(tr.px);
+        if (lines.length > room) {
+          lines = lines.slice(0, room);
+          var last = lines[room - 1];
+          while (last && x.measureText(last + ' …').width > maxW) last = last.replace(/\s*\S+$/, '');
+          lines[room - 1] = last + ' …';
+        }
+        x.fillStyle = 'rgba(229,115,31,0.55)'; x.fillRect(P, y, 60, 4);
+        y += 30;
+        x.fillStyle = 'rgba(247,239,224,0.88)';
+        lines.forEach(function (ln) { x.fillText(ln, P, y); y += tr.lh; });
+        if (by) { x.fillStyle = 'rgba(247,239,224,0.55)'; x.font = '500 32px ' + sans; x.fillText(by, P, y + 14); }
+      }
+    }
     // Footer
     x.fillStyle = 'rgba(247,239,224,0.18)'; x.fillRect(P, H - 250, W - P * 2, 2);
     x.fillStyle = '#f7efe0'; x.font = '700 48px ' + sans; x.fillText('Gita Daily', P, H - 210);

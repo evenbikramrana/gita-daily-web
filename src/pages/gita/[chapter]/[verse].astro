@@ -270,6 +270,8 @@ const schema = [
 
       // Share as image: the 1080×1920 story card (public/js/quote-card.js).
       var shareBtn = actions.querySelector('.va-share');
+      // On a computer the card downloads (quote-card.js), so say so.
+      if (document.documentElement.getAttribute('data-os') === 'desktop' && !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) shareBtn.textContent = 'Download image';
       shareBtn.addEventListener('click', function () {
         if (!window.GDQuoteCard) return;
         shareBtn.disabled = true;
@@ -282,7 +284,7 @@ const schema = [
           url: url,
           onDone: function () { shareBtn.disabled = false; },
           onShared: function (how) {
-            track('verse_share_image');
+            track('verse_share_image', { how: how });
             if (how === 'share' && window.GDOfferApp) window.GDOfferApp('Like this verse?', 'Get a new one like it every morning in the free app.', 'share');
           },
         });

@@ -65,7 +65,8 @@
     return document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   }
 
-  // Share the card as an image where the browser can (phones), else download it.
+  // Share the card as an image on phones and tablets; on computers, download it. (Windows and Mac
+  // browsers also offer a share sheet, but it has no "Save", so people couldn't get the image.)
   function share(o) {
     fontsReady().then(function () {
       draw(o).toBlob(function (blob) {
@@ -74,7 +75,8 @@
         var name = 'gita-' + String(o.ref).replace('.', '-') + '.png';
         var file = null;
         try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        var desktop = document.documentElement.getAttribute('data-os') === 'desktop' && !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+        if (!desktop && file && navigator.canShare && navigator.canShare({ files: [file] })) {
           navigator.share({ files: [file], title: 'Bhagavad Gita ' + o.ref, text: o.url })
             .then(function () { if (o.onShared) o.onShared('share'); }, function () {});
         } else {

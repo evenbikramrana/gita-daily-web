@@ -22,6 +22,24 @@ export function sourcesFor(pathname) {
   return page ? [page] : [];
 }
 
+const firstCache = new Map();
+/** ISO date of the first commit touching any of the files, or undefined. */
+export function firstCommitDate(files) {
+  const key = files.join('|');
+  if (!firstCache.has(key)) {
+    let d;
+    try {
+      const out = execSync(`git log --format=%cI -- ${files.map((f) => `"${f}"`).join(' ')}`, { stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim()
+        .split('\n');
+      d = out[out.length - 1];
+    } catch {}
+    firstCache.set(key, d || undefined);
+  }
+  return firstCache.get(key);
+}
+
 const cache = new Map();
 /** ISO date of the last commit touching any of the files, or undefined. */
 export function lastCommitDate(files) {

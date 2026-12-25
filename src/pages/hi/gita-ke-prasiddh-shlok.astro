@@ -29,7 +29,8 @@ const faq = [
 const schema = [
   {
     '@context': 'https://schema.org', '@type': 'Article', headline: `गीता के ${total} प्रसिद्ध श्लोक अर्थ सहित`, url, inLanguage: 'hi',
-    datePublished: '2026-12-02', author: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'Gita Daily', url: `${site}/about/` },
+    datePublished: '2026-12-02',
+    dateModified: '2026-12-25', author: { '@type': 'Organization', '@id': `${site}/#organization`, name: 'Gita Daily', url: `${site}/about/` },
     publisher: { '@type': 'Organization', name: 'Gita Daily', url: `${site}/`, logo: { '@type': 'ImageObject', url: `${site}/og.png` } },
   },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },

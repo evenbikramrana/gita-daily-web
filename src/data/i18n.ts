@@ -3,6 +3,9 @@
 // the English page and the other language, so Google can show the right one to
 // people searching in Hindi or Nepali ("गीता 2.47 हिंदी अर्थ").
 
+// Meta descriptions: use the longest tail that keeps the text within 160 characters.
+const fit = (head: string, tails: string[]) => tails.map((t) => head + t).find((d) => d.length <= 160) ?? head + tails[tails.length - 1];
+
 export type Lang = 'hi' | 'ne';
 export const LANGS: Lang[] = ['hi', 'ne'];
 
@@ -48,9 +51,9 @@ export const t: Record<Lang, Strings> = {
     verse: (ref) => `श्लोक ${ref}`,
     verses: 'श्लोक',
     verseTitle: (ref) => `भगवद गीता ${ref} का अर्थ हिंदी में – श्लोक और अनुवाद`,
-    verseDesc: (ref, take) => `भगवद गीता अध्याय ${ref.split('.')[0]} श्लोक ${ref.split('.')[1]}: ${take} मूल संस्कृत श्लोक, हिंदी अनुवाद और सरल अर्थ — मुफ़्त पढ़ें।`,
+    verseDesc: (ref, take) => fit(`भगवद गीता अध्याय ${ref.split('.')[0]} श्लोक ${ref.split('.')[1]}: ${take}`, [' मूल संस्कृत श्लोक, हिंदी अनुवाद और सरल अर्थ — मुफ़्त पढ़ें।', ' संस्कृत श्लोक और हिंदी अर्थ।', '']),
     chapterTitle: (n, name, count) => `भगवद गीता अध्याय ${n} (${name}) हिंदी में – सारांश और सभी ${count} श्लोक`,
-    chapterDesc: (n, name, theme) => `श्रीमद्भगवद्गीता अध्याय ${n} — ${name}: ${theme}। अध्याय का सारांश, मुख्य श्लोक और हर श्लोक का संस्कृत पाठ हिंदी अनुवाद के साथ। मुफ़्त पढ़ें।`,
+    chapterDesc: (n, name, theme) => fit(`श्रीमद्भगवद्गीता अध्याय ${n} — ${name}: ${theme}।`, [' अध्याय का सारांश, मुख्य श्लोक और हर श्लोक का संस्कृत पाठ हिंदी अनुवाद के साथ। मुफ़्त पढ़ें।', ' अध्याय का सारांश, मुख्य श्लोक और हर श्लोक हिंदी अर्थ के साथ। मुफ़्त पढ़ें।', ' सारांश और हर श्लोक हिंदी अर्थ के साथ। मुफ़्त पढ़ें।', ' सारांश और सभी श्लोक हिंदी में।']),
     summary: (n) => `अध्याय ${n} का सारांश`,
     keyVerses: 'इस अध्याय के मुख्य श्लोक',
     allVerses: (n) => `अध्याय ${n} के सभी श्लोक`,
@@ -78,9 +81,9 @@ export const t: Record<Lang, Strings> = {
     verse: (ref) => `श्लोक ${ref}`,
     verses: 'श्लोक',
     verseTitle: (ref) => `भगवद् गीता ${ref} को अर्थ नेपालीमा – श्लोक र अनुवाद`,
-    verseDesc: (ref, take) => `भगवद् गीता अध्याय ${ref.split('.')[0]} श्लोक ${ref.split('.')[1]}: ${take} मूल संस्कृत श्लोक, नेपाली अनुवाद र सरल अर्थ — निःशुल्क पढ्नुहोस्।`,
+    verseDesc: (ref, take) => fit(`भगवद् गीता अध्याय ${ref.split('.')[0]} श्लोक ${ref.split('.')[1]}: ${take}`, [' मूल संस्कृत श्लोक, नेपाली अनुवाद र सरल अर्थ — निःशुल्क पढ्नुहोस्।', ' संस्कृत श्लोक र नेपाली अर्थ।', '']),
     chapterTitle: (n, name, count) => `भगवद् गीता अध्याय ${n} (${name}) नेपालीमा – सारांश र सबै ${count} श्लोक`,
-    chapterDesc: (n, name, theme) => `श्रीमद्भगवद्गीता अध्याय ${n} — ${name}: ${theme}। अध्यायको सारांश, मुख्य श्लोक र हरेक श्लोकको संस्कृत पाठ नेपाली अनुवादसहित। निःशुल्क पढ्नुहोस्।`,
+    chapterDesc: (n, name, theme) => fit(`श्रीमद्भगवद्गीता अध्याय ${n} — ${name}: ${theme}।`, [' अध्यायको सारांश, मुख्य श्लोक र हरेक श्लोकको संस्कृत पाठ नेपाली अनुवादसहित। निःशुल्क पढ्नुहोस्।', ' अध्यायको सारांश, मुख्य श्लोक र हरेक श्लोक नेपाली अर्थसहित। निःशुल्क पढ्नुहोस्।', ' सारांश र हरेक श्लोक नेपाली अर्थसहित।', ' सारांश र सबै श्लोक नेपालीमा।']),
     summary: (n) => `अध्याय ${n} को सारांश`,
     keyVerses: 'यस अध्यायका मुख्य श्लोक',
     allVerses: (n) => `अध्याय ${n} का सबै श्लोक`,

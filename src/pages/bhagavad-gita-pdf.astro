@@ -160,7 +160,7 @@ const schema = [
       </div>
 
       <div class="pdf-app">
-        <p>The <strong>Gita Daily app</strong> sends one verse each morning, keeps your streak and saves your favourites — the easiest way to actually finish the Gita.</p>
+        <p data-app-copy>The <strong>Gita Daily app</strong> sends one verse each morning, keeps your streak and saves your favourites — the easiest way to actually finish the Gita.</p>
         <AppCTA placement="pdf-download" size="compact" />
       </div>
       <button class="link-btn pdf-nothanks" type="button" data-thanks-close>{hasSupport ? 'Maybe later' : 'Close'}</button>
@@ -286,14 +286,41 @@ const schema = [
         });
       }
       var appBlock = sheet.querySelector('.pdf-app');
+      // The app pitch in the reader's own language (the edition they chose), and its own Play
+      // campaign per edition (pdf-download-en/hi/ne) so Play Console shows which PDF brings installs.
+      // iPhone: no app yet — Base turns the button into the waitlist, so the copy says that.
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      var COPY = {
+        en: 'The free <strong>Gita Daily app</strong> sends one verse each morning in plain words, chants it in Sanskrit and keeps your streak, so you actually reach Chapter 18.',
+        hi: 'मुफ़्त <strong>Gita Daily ऐप</strong> हर सुबह एक श्लोक सरल हिंदी अर्थ के साथ भेजता है, संस्कृत पाठ सुनाता है और आपकी स्ट्रीक संभालता है — ताकि आप सच में अध्याय 18 तक पहुँचें।',
+        ne: 'निःशुल्क <strong>Gita Daily एप</strong>ले हरेक बिहान सरल नेपाली अर्थसहित एउटा श्लोक पठाउँछ, संस्कृत पाठ सुनाउँछ र तपाईंको स्ट्रिक राख्छ — ताकि तपाईं साँच्चै अध्याय १८ सम्म पुग्नुहुन्छ।',
+        ios: 'The <strong>Gita Daily app</strong> (one verse each morning, chanting and your streak) is on Android now and coming to iPhone. Leave your email and we’ll tell you the day it launches.',
+      };
+      var TITLE = { en: 'Read it a little every day', hi: 'रोज़ थोड़ा-थोड़ा पढ़ें', ne: 'दिनहुँ अलिअलि पढ्नुहोस्' };
+      var appCopy = sheet.querySelector('[data-app-copy]');
+      var appLink = appBlock && appBlock.querySelector('a[data-cta]');
+      var appLinkHref = appLink && appLink.getAttribute('href');
+      function localiseApp(lang) {
+        if (appCopy) appCopy.innerHTML = ios ? COPY.ios : COPY[lang] || COPY.en;
+        if (appLink && appLinkHref && !ios) {
+          var place = 'pdf-download-' + (COPY[lang] ? lang : 'en');
+          appLink.setAttribute('href', appLinkHref.split('pdf-download').join(place));
+          appLink.setAttribute('data-cta', place);
+          var BTN = { en: 'Get it on Google Play', hi: 'Google Play से मुफ़्त पाएँ', ne: 'Google Play बाट निःशुल्क पाउनुहोस्' };
+          var txt = appLink.lastChild;
+          if (txt && txt.nodeType === 3) txt.nodeValue = ' ' + (BTN[lang] || BTN.en) + ' ';
+        }
+      }
+      var lastLang = 'en';
       var title = sheet.querySelector('#pdf-thanks-t');
       function showDownloading() {
         if (refEl) refEl.textContent = 'Your PDF is downloading 🙏';
         // They have the book now — the app is what helps them read it, so it leads.
-        if (appBlock && title && !/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        localiseApp(lastLang);
+        if (appBlock && title) {
           title.after(appBlock);
           appBlock.classList.add('lead-app');
-          title.textContent = 'Read it a little every day';
+          title.textContent = ios ? 'Read it a little every day' : TITLE[lastLang] || TITLE.en;
         }
         if (dlBtn) dlBtn.hidden = true;
         if (noThanks) noThanks.textContent = supported ? 'Done' : 'Close';
@@ -304,6 +331,8 @@ const schema = [
           var lang = a.getAttribute('data-pdf');
           var label = a.getAttribute('data-label') || '';
           e.preventDefault();
+          lastLang = lang;
+          localiseApp(lang);
           if (supported) {
             // Offer giving first — the file still downloads free from the sheet (no gate).
             pending = { href: a.href, lang: lang, label: label, card: a };
@@ -365,7 +394,6 @@ const schema = [
   .pdf-list li { margin: 8px 0; }
   .pdf-app { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
   .pdf-app p { color: var(--ink-soft); margin: 0 0 12px; font-size: 0.92rem; }
-  html[data-os='ios'] .pdf-app { display: none; }
   .pdf-do-dl { display: flex; width: 100%; justify-content: center; margin: 4px 0 2px; }
   .pdf-do-dl[hidden] { display: none; }
   .pdf-nothanks { display: block; margin: 14px auto 0; color: var(--muted); }

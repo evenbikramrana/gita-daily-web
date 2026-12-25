@@ -129,7 +129,10 @@ a { color: #c2410c; text-decoration: none; }
 .end p { color: #4a4560; max-width: 130mm; margin: 0 auto 4mm; }
 .end .box { text-align: left; max-width: 150mm; margin: 10mm auto; }
 .ch-app { break-inside: avoid; display: flex; gap: 5mm; align-items: center; margin: 8mm 0 0; padding: 4mm 5mm; border: 1pt solid #f0e2d0; border-radius: 4mm; background: #fffaf3; }
-.ch-app .qr { width: 22mm; height: 22mm; flex: none; background: #fff; padding: 1.5mm; border-radius: 2mm; }
+.ch-app { color: inherit; text-decoration: none; }
+.ch-app .tap { color: #c2410c; font-weight: 600; }
+.box a.qr { display: block; }
+.ch-app .qr { display: block; width: 22mm; height: 22mm; flex: none; background: #fff; padding: 1.5mm; border-radius: 2mm; }
 .ch-app .qr svg { width: 100%; height: 100%; display: block; }
 .ch-app b { display: block; font-family: 'Display', 'DevaSans', sans-serif; font-weight: 600; font-size: 10.5pt; line-height: 1.4; margin-bottom: 1mm; }
 .ch-app span { font-size: 8.8pt; color: #4a4560; }
@@ -155,7 +158,7 @@ function build(lang) {
         chapter: (n) => `अध्याय ${n}`,
         summary: 'अध्यायको सार',
         chAppH: (n) => `अध्याय ${n} सकियो? हरेक बिहान एउटा श्लोक, तपाईंको मन अनुसार — निःशुल्क Gita Daily एप।`,
-        chApp: 'QR स्क्यान गर्नुहोस्, वा Google Play मा “Gita Daily” खोज्नुहोस्।',
+        chApp: 'फोनमा पढ्दै हुनुहुन्छ? यहाँ थिच्नुहोस्। कम्प्युटरमा? QR स्क्यान गर्नुहोस्।',
         endH: 'तपाईंले पूरै गीता पढ्नुभयो 🙏',
         end: 'अब यसलाई दैनिक साथी बनाउनुहोस्। Gita Daily एपले हरेक बिहान तपाईंको मन अनुसार एउटा श्लोक पठाउँछ।',
       }
@@ -176,7 +179,7 @@ function build(lang) {
         chapter: (n) => `अध्याय ${n}`,
         summary: 'अध्याय का सार',
         chAppH: (n) => `अध्याय ${n} पूरा हुआ? हर सुबह एक श्लोक, आपके मन के अनुसार — मुफ़्त Gita Daily ऐप।`,
-        chApp: 'QR स्कैन करें, या Google Play पर “Gita Daily” खोजें।',
+        chApp: 'फ़ोन पर पढ़ रहे हैं? यहाँ टैप करें। कंप्यूटर पर? QR स्कैन करें।',
         endH: 'आपने पूरी गीता पढ़ ली 🙏',
         end: 'अब इसे रोज़ का साथी बनाइए। Gita Daily ऐप हर सुबह एक श्लोक भेजता है — आपके मन की स्थिति के अनुसार।',
       }
@@ -197,13 +200,14 @@ function build(lang) {
         chapter: (n) => `Chapter ${n}`,
         summary: 'About this chapter',
         chAppH: (n) => `Finished chapter ${n}? Get one verse each morning, chosen for how you feel — free in the Gita Daily app.`,
-        chApp: 'Scan the code, or search “Gita Daily” on Google Play.',
+        chApp: 'Reading on your phone? Tap here. On a computer? Scan the code.',
         endH: 'You’ve read the whole Gita 🙏',
         end: 'Now make it a daily companion. The Gita Daily app brings one verse each morning, chosen for how you feel.',
       };
 
   const qr = qrFor[lang];
-  const appBox = `<div class="box"><div class="qr">${qr}</div><div><h3>${t.appH}</h3><p>${t.app}</p><p style="margin-top:2mm"><a href="https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=pdf&utm_campaign=pdf-${lang}">play.google.com → Gita Daily</a></p></div></div>`;
+  const link = (where) => `https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=pdf&utm_campaign=pdf-${lang}${where ? '-' + where : ''}`;
+  const appBox = `<div class="box"><a class="qr" href="${link('')}">${qr}</a><div><h3>${t.appH}</h3><p>${t.app}</p><p style="margin-top:2mm"><a href="https://play.google.com/store/apps/details?id=org.gitadaily.app&utm_source=pdf&utm_campaign=pdf-${lang}">play.google.com → Gita Daily</a></p></div></div>`;
 
   let html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${t.title} — Gita Daily</title><style>${css}</style></head><body class="${lang}">`;
   html += `<section class="cover"><div><div class="k">${t.kicker}</div><h1>${t.title}</h1>${hi ? '' : '<p class="deva-t">श्रीमद्भगवद्गीता</p>'}<p class="sub">${t.sub}</p></div><div style="text-align:center">${LOTUS}</div><div class="foot"><span class="site">gitadaily.org</span><span class="free">${t.free}</span></div></section>`;
@@ -235,7 +239,8 @@ function build(lang) {
       html += `</div>`;
     }
     // A small app strip at the end of every chapter: the PDF gets forwarded, so each copy carries the app.
-    html += `<div class="ch-app"><div class="qr">${qr}</div><div><b>${t.chAppH(c.number)}</b><span>${t.chApp}</span></div></div>`;
+    // Tappable: most people read the PDF on the same phone they would have to scan with.
+    html += `<a class="ch-app" href="${link('chapter')}"><span class="qr">${qr}</span><span><b>${t.chAppH(c.number)}</b><span class="tap">${t.chApp}</span></span></a>`;
     html += `</section>`;
   }
   html += `<section class="end">${LOTUS}<h2>${t.endH}</h2><p>${t.end}</p>${appBox}<p class="disp" style="color:#c2410c;font-weight:800">gitadaily.org</p></section>`;

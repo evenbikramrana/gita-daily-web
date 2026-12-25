@@ -4,7 +4,7 @@
 //  - Android: nothing new — the manifest points Chrome at the Play Store app instead
 //    (prefer_related_applications), and the existing app banner stays.
 //  - iPhone/iPad: there's no iOS app yet, so after a little reading Safari users get a
-//    one-time tip to "Add to Home Screen" (and after tapping an iOS "tell us" button).
+//    one-time tip to "Add to Home Screen" after a little reading.
 //  - Computers: an "Install" option appears in the footer when the browser supports it.
 // GA events: pwa_installed, pwa_launch, pwa_ios_tip_shown, pwa_install_click.
 ---
@@ -76,9 +76,7 @@
     });
     // After the third page, or right after tapping an iPhone "tell us" button.
     if (st.views >= 3) setTimeout(function () { show('views'); }, 4000);
-    document.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('a.ios-interest')) setTimeout(function () { show('ios_interest'); }, 600);
-    });
+    // (Tapping an iPhone "Get notified" button opens the waitlist sheet instead, which has the same tip.)
   })();
 </script>
 

@@ -5,6 +5,7 @@ import { playUrl } from '../config';
 import Analytics from '../components/Analytics.astro';
 import Progress from '../components/Progress.astro';
 import PWA from '../components/PWA.astro';
+import IosWaitlist from '../components/IosWaitlist.astro';
 import { SUPPORT } from '../data/support';
 import Motion from '../components/Motion.astro';
 
@@ -221,6 +222,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
       </div>
     </footer>
     <PWA />
+    <IosWaitlist />
 
     <script is:inline>
       (function () {
@@ -267,14 +269,15 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
         }
 
         // App links by platform: Android gets a sticky install banner after a little reading;
-        // iPhone visitors get "coming soon" instead of a Play Store dead end (taps are still
-        // counted, as ios_app_interest, to size iOS demand).
+        // iPhone visitors get an iPhone-app waitlist instead of a Play Store dead end (taps are
+        // still counted, as ios_app_interest, to size iOS demand).
         var ua = navigator.userAgent || '';
         var isIOS = /iPhone|iPad|iPod/i.test(ua);
         var isAndroid = /Android/i.test(ua);
         if (isIOS) {
-          var voted = false;
-          try { voted = !!localStorage.getItem('ios_interest_sent'); } catch (e) {}
+          // Tapping opens the iPhone waitlist sheet (IosWaitlist.astro), which keeps these labels current.
+          var joinedList = false;
+          try { joinedList = !!localStorage.getItem('gd_ios_waitlist'); } catch (e) {}
           document.querySelectorAll('a[data-cta]').forEach(function (a) {
             a.setAttribute('data-os', 'ios');
             a.removeAttribute('href');
@@ -284,14 +287,8 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [defaultS
             a.classList.add('ios-interest');
             // Tiles keep their layout: only their action line (.go) changes.
             var label = a.querySelector('.go') || a;
-            label.textContent = voted ? 'Thanks — iPhone app is on the way' : 'Want it on iPhone? Tap to tell us';
-            // Feedback only; Analytics.astro sends ios_app_interest once per device.
-            a.addEventListener('click', function () {
-              document.querySelectorAll('a.ios-interest').forEach(function (b) {
-                (b.querySelector('.go') || b).textContent = 'Thanks — iPhone app is on the way';
-                b.classList.add('voted');
-              });
-            });
+            label.textContent = joinedList ? "You're on the iPhone list ✓" : 'Want it on iPhone? Get notified';
+            // Analytics.astro still sends ios_app_interest once per device on the first tap.
           });
         }
         var banner = document.querySelector('.app-banner');

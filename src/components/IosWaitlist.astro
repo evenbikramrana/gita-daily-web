@@ -1,0 +1,148 @@
+---
+// iPhone app waitlist. On iPhone/iPad, Base turns every "Get the app" link into a.ios-interest;
+// tapping one opens this sheet: leave an email to hear (once) when the iOS app launches.
+// Emails go to the Supabase table public.ios_waitlist, which the public key can only insert
+// into (no reads). Joined state is remembered on the device. GA: ios_waitlist_open, ios_waitlist_join.
+// Same public project URL and "anon" key as src/lib/sync.ts (safe to ship: insert-only on this table).
+const SUPABASE_URL = 'https://bkkchxiaceblyjelajbi.supabase.co';
+const SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJra2NoeGlhY2VibHlqZWxhamJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1NDc4NjEsImV4cCI6MjA4MzEyMzg2MX0.QqY9vZmnq8bv3vKs94mLJDfHtwYYbSYUCw5vhnkLVs8';
+---
+
+<div class="iosw" data-iosw hidden>
+  <div class="iosw-backdrop" data-iosw-close></div>
+  <div class="iosw-sheet" role="dialog" aria-modal="true" aria-labelledby="iosw-t">
+    <button class="iosw-x" type="button" data-iosw-close aria-label="Close">×</button>
+    <img src="/icons/apple-touch-icon.png" width="48" height="48" alt="" />
+
+    <div data-iosw-form-wrap>
+      <p class="iosw-t" id="iosw-t">The iPhone app is coming 🙏</p>
+      <p class="iosw-s">Leave your email and we'll tell you the day it's on the App Store. One email, no spam.</p>
+      <form class="iosw-form" data-iosw-form novalidate>
+        <label class="sr-only" for="iosw-email">Email</label>
+        <input id="iosw-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" />
+        <button class="btn btn-primary" type="submit">Notify me</button>
+      </form>
+      <p class="iosw-err" data-iosw-err hidden></p>
+      <p class="iosw-fine">We use your email only to tell you about the iPhone app launch. <a href="/privacy/">Privacy</a></p>
+    </div>
+
+    <div data-iosw-done hidden>
+      <p class="iosw-t">You're on the list ✓</p>
+      <p class="iosw-s">
+        Until then, the whole Gita works right here. Tap
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <strong>Share</strong>, then <strong>Add to Home Screen</strong> and it opens like an app.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ url: SUPABASE_URL, key: SUPABASE_ANON_KEY }}>
+  (function () {
+    var box = document.querySelector('[data-iosw]');
+    if (!box) return;
+    var KEY = 'gd_ios_waitlist';
+    var gtag = function () { if (window.gtag) window.gtag.apply(null, arguments); };
+    var formWrap = box.querySelector('[data-iosw-form-wrap]');
+    var done = box.querySelector('[data-iosw-done]');
+    var form = box.querySelector('[data-iosw-form]');
+    var err = box.querySelector('[data-iosw-err]');
+    var input = form.querySelector('input');
+    var btn = form.querySelector('button');
+    var placement = '';
+
+    function joined() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
+    function label(a) { return a.querySelector('.go') || a; }
+    function refreshLabels() {
+      var j = joined();
+      document.querySelectorAll('a.ios-interest').forEach(function (a) {
+        label(a).textContent = j ? "You're on the iPhone list ✓" : 'Want it on iPhone? Get notified';
+      });
+    }
+    function showState() {
+      var j = joined();
+      formWrap.hidden = j;
+      done.hidden = !j;
+    }
+    function open(from) {
+      placement = from || '';
+      showState();
+      err.hidden = true;
+      box.hidden = false;
+      requestAnimationFrame(function () { box.classList.add('in'); });
+      if (!joined()) setTimeout(function () { try { input.focus(); } catch (e) {} }, 300);
+      gtag('event', 'ios_waitlist_open', { placement: placement });
+    }
+    function close() {
+      box.classList.remove('in');
+      setTimeout(function () { box.hidden = true; }, 220);
+    }
+
+    // Base sets the iPhone labels too (same wording); keep them in step after joining.
+    refreshLabels();
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a.ios-interest');
+      if (!a) return;
+      e.preventDefault();
+      refreshLabels();
+      open(a.getAttribute('data-cta'));
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !box.hidden) close();
+      var a = e.target.closest && e.target.closest('a.ios-interest');
+      if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(a.getAttribute('data-cta')); }
+    });
+    box.querySelectorAll('[data-iosw-close]').forEach(function (el) { el.addEventListener('click', close); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = (input.value || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) {
+        err.textContent = 'Please enter a valid email address.';
+        err.hidden = false;
+        return;
+      }
+      btn.disabled = true;
+      err.hidden = true;
+      fetch(url + '/rest/v1/ios_waitlist', {
+        method: 'POST',
+        headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ email: email, source: (placement || '').slice(0, 40), lang: (document.documentElement.lang || '').slice(0, 10) }),
+      })
+        .then(function (r) {
+          // 409 = already on the list: same happy ending.
+          if (!r.ok && r.status !== 409) throw new Error('HTTP ' + r.status);
+          try { localStorage.setItem(KEY, String(Date.now())); } catch (x) {}
+          gtag('event', 'ios_waitlist_join', { placement: placement });
+          showState();
+          refreshLabels();
+        })
+        .catch(function () {
+          err.textContent = "Couldn't save that just now. Please try again in a moment.";
+          err.hidden = false;
+        })
+        .finally(function () { btn.disabled = false; });
+    });
+  })();
+</script>
+
+<style is:global>
+  .iosw { position: fixed; inset: 0; z-index: 90; }
+  .iosw[hidden] { display: none; }
+  .iosw-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 0.2s; }
+  .iosw.in .iosw-backdrop { opacity: 1; }
+  .iosw-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--surface); color: var(--ink); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18); transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .iosw.in .iosw-sheet { transform: none; }
+  .iosw-sheet img { border-radius: 10px; display: block; margin-bottom: 10px; }
+  .iosw-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--chip); color: var(--ink); font-size: 1.3rem; cursor: pointer; }
+  .iosw-t { font-family: var(--display); font-weight: 700; font-size: 1.2rem; margin: 0 0 6px; }
+  .iosw-s { margin: 0 0 14px; color: var(--ink-soft); line-height: 1.5; }
+  .iosw-s svg { vertical-align: -3px; color: #0a84ff; }
+  .iosw-form { display: flex; gap: 8px; }
+  .iosw-form input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+  .iosw-form .btn { min-height: 48px; white-space: nowrap; }
+  .iosw-err { margin: 8px 0 0; color: #c2410c; font-size: 0.9rem; }
+  .iosw-fine { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>

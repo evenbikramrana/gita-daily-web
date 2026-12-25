@@ -293,7 +293,7 @@ const schema = [
           onDone: function () { shareBtn.disabled = false; },
           onShared: function (how) {
             track('verse_share_image', { how: how });
-            if (how === 'share' && window.GDOfferApp) window.GDOfferApp('Like this verse?', 'Get a new one like it every morning in the free app.', 'share');
+            if (window.GDOfferApp) window.GDOfferApp('Like this verse?', 'Get a new one like it every morning in the free app.', 'share');
           },
         });
       });

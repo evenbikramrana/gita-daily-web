@@ -94,8 +94,16 @@
     // Footer
     x.fillStyle = 'rgba(247,239,224,0.18)'; x.fillRect(P, H - 250, W - P * 2, 2);
     x.fillStyle = '#f7efe0'; x.font = '700 48px ' + sans; x.fillText('Gita Daily', P, H - 210);
-    x.fillStyle = 'rgba(247,239,224,0.72)'; x.font = '500 38px ' + sans;
-    x.fillText('Read the whole Gita free · gitadaily.org', P, H - 145);
+    // Every shared image points people to the app: Play is searchable by name, and a link or
+    // QR wouldn't work on a phone screen (you can't tap or scan someone's status).
+    var FOOT = {
+      en: ['Free app: search “Gita Daily” on Google Play', 'or read free at gitadaily.org'],
+      hi: ['मुफ़्त ऐप: Google Play पर “Gita Daily” खोजें', 'या gitadaily.org पर मुफ़्त पढ़ें'],
+      ne: ['निःशुल्क एप: Google Play मा “Gita Daily” खोज्नुहोस्', 'वा gitadaily.org मा निःशुल्क पढ्नुहोस्'],
+    };
+    var ft = FOOT[o.lang] || FOOT.en, ftFont = '500 34px "Bricolage Grotesque", "Noto Serif Devanagari", "Nirmala UI", sans-serif';
+    x.fillStyle = 'rgba(247,239,224,0.85)'; x.font = ftFont; x.fillText(ft[0], P, H - 150);
+    x.fillStyle = 'rgba(247,239,224,0.6)'; x.fillText(ft[1], P, H - 100);
     return c;
   }
 
@@ -115,7 +123,9 @@
         try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
         var desktop = document.documentElement.getAttribute('data-os') === 'desktop' && !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
         if (!desktop && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: 'Bhagavad Gita ' + o.ref, text: o.url })
+          // The link that travels with the image is tagged, so GA shows visits from shared cards.
+          var link = o.url ? o.url + (o.url.indexOf('?') < 0 ? '?' : '&') + 'utm_source=share_image&utm_medium=social&utm_campaign=verse-card' : '';
+          navigator.share({ files: [file], title: 'Bhagavad Gita ' + o.ref, text: link })
             .then(function () { if (o.onShared) o.onShared('share'); }, function () {});
         } else {
           var a = document.createElement('a');

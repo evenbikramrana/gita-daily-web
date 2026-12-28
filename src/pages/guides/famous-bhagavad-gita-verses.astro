@@ -16,6 +16,8 @@ const get = (ref: string) => {
   return { ref, c, v, verse };
 };
 const total = groups.reduce((n, g) => n + g.refs.length, 0);
+// "At a glance": the ten lines people search for as Gita quotes, short enough to scan.
+const glance = ['2.47', '2.20', '6.5', '2.62', '18.66', '2.14', '3.35', '4.7', '6.35', '18.47'].map(get);
 // Language versions: this page (en) and its Hindi twin. Reciprocal with /hi/gita-ke-prasiddh-shlok/
 // so Google shows the right one per language instead of making them compete.
 const site = (Astro.site?.href ?? 'https://gitadaily.org/').replace(/\/$/, '');
@@ -33,6 +35,7 @@ const alternates = [
   slug="famous-bhagavad-gita-verses"
   alternates={alternates}
   datePublished="2026-12-02"
+  dateModified="2026-12-28"
   faq={[
     {
       q: 'What is the most famous verse of the Bhagavad Gita?',
@@ -47,6 +50,14 @@ const alternates = [
       a: 'Verses 2.20 and 2.22 teach that the self is never born and never dies; like a person changing worn-out clothes, it sets aside one body and takes on another.',
     },
     {
+      q: 'What is the best Bhagavad Gita quote for success?',
+      a: '2.47 (your right is to the work, not its results), 2.50 (yoga is skill in action) and 18.47 (better your own path done imperfectly than another’s done well) are the verses most often quoted about success and failure.',
+    },
+    {
+      q: 'Which Bhagavad Gita quote is about life and change?',
+      a: '2.14: pleasure and pain come and go like winter and summer, so bear them patiently. With 2.27 (whatever is born will die, so do not grieve the inevitable), it is the Gita’s clearest word on life’s ups and downs.',
+    },
+    {
       q: 'What is the last teaching of the Bhagavad Gita?',
       a: 'In 18.63 Krishna tells Arjuna to reflect fully on everything he has heard and then do as he chooses; 18.66 — “abandon all other supports and take refuge in me; do not grieve” — is often called the Gita’s final, highest teaching.',
     },
@@ -56,19 +67,27 @@ const alternates = [
     The Bhagavad Gita has 701 verses, but a few dozen carry much of its weight — they are the lines
     people write on walls, quote in hard weeks, and return to for a lifetime. Here are the {total} most
     famous, grouped by what they speak to. Each has the Sanskrit, a translation, and the meaning in one
-    plain line; tap any verse for the full page with Hindi and Nepali.
+    plain line; tap any verse for the full page with Hindi and Nepali, or turn it into an image to share.
   </p>
+
+  <h2>The 10 most-quoted, at a glance</h2>
+  <ol class="fv-glance">
+    {glance.map(({ ref, c, v, verse }) => (
+      <li>“{verse.takeawayEn}” <a href={`#v${c}-${v}`}>Gita {ref}</a></li>
+    ))}
+  </ol>
 
   {groups.map((g) => (
     <>
       <h2>{g.h}</h2>
       <p>{g.intro}</p>
       {g.refs.map(get).map(({ ref, c, v, verse }) => (
-        <div class="fv">
+        <div class="fv" id={`v${c}-${v}`}>
           <h3><a href={withBase(`gita/${c}/${v}/`)}>Bhagavad Gita {ref}</a></h3>
           <p class="fv-take">{verse.takeawayEn}</p>
           <p class="fv-sa" lang="sa">{verse.sanskrit}</p>
           <p class="fv-en">“{verse.en}” <span class="fv-by">— {verse.enBy}</span></p>
+          <a class="fv-img" href={withBase(`bhagavad-gita-quote-generator/?q=${ref}`)}>Make this an image →</a>
         </div>
       ))}
     </>

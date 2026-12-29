@@ -1053,3 +1053,9 @@ html[data-os='desktop'] .only-mobile-pay { display: none; }
 .app-video.playing .app-video-play, .app-video.playing .app-video-label { display: none; }
 .app-video.muted-preview::after { content: '🔇 Tap for sound'; position: absolute; right: 12px; bottom: 12px; font-size: 0.8rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.55); padding: 5px 10px; border-radius: 999px; pointer-events: none; }
 .app-video.muted-preview video { cursor: pointer; }
+
+/* /app/ page: rating line and the plain-words copy */
+.app-rating { margin: 10px 0 0; font-weight: 700; color: var(--ink-soft); font-size: 0.95rem; }
+.app-copy { max-width: 760px; }
+.app-copy h2 { margin-top: var(--s5); }
+.app-copy h2:first-child { margin-top: 0; }

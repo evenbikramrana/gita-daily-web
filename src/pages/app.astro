@@ -1,6 +1,11 @@
 ---
 // /app/ — the page for "bhagavad gita app" searches: what the Android app does, the video,
 // screenshots and one clear way to install. The homepage stays about the daily verse.
+// Search Console: people reach it on "bhagavad gita daily quotes app", "daily bhagavad gita app",
+// "gita app" and "free gita app", so the title, H1 and copy use those words plainly.
+// Play rating (keep in step with the public store page; it shows in the schema and on the page).
+const PLAY_RATING = '5.0';
+const PLAY_RATINGS = 12;
 import Base from '../layouts/Base.astro';
 import AppCTA from '../components/AppCTA.astro';
 
@@ -12,7 +17,7 @@ const playListing = 'https://play.google.com/store/apps/details?id=org.gitadaily
 const features = [
   { t: 'A verse every morning', s: 'One Bhagavad Gita verse a day in plain words, with the Sanskrit and a full translation a tap away.' },
   { t: 'Start with how you feel', s: 'Anxious, lost, grieving, in love? Pick a feeling, or say what is on your mind in your own words.' },
-  { t: 'Talk it through', s: 'Reflect on a verse with a gentle companion, at your own pace.' },
+  { t: 'Talk it through', s: 'Reflect on a verse with a gentle companion, at your own pace (optional subscription).' },
   { t: 'Listen to the chant', s: 'Hear the Sanskrit chanted, so you can follow along or learn it.' },
   { t: 'Reminders and streaks', s: 'A gentle daily reminder at the time you choose, and a streak that grows as you read.' },
   { t: 'English · हिंदी · नेपाली', s: 'Every verse in English, Hindi and Nepali, alongside the original Sanskrit.' },
@@ -21,7 +26,15 @@ const features = [
 const faqs = [
   {
     q: 'Is the Gita Daily app free?',
-    a: 'Yes. Gita Daily is free on Google Play, and the whole Bhagavad Gita — all 18 chapters and 701 verses — is free to read, always.',
+    a: 'Yes. Gita Daily is free on Google Play, with no ads, and the whole Bhagavad Gita — all 18 chapters and 701 verses, the daily verse, audio, reminders and streaks — is free, always. Only the optional companion for talking a verse through is a paid subscription.',
+  },
+  {
+    q: 'How does the daily verse work?',
+    a: 'Every morning the app gives you one verse: a short line in plain words you can carry through the day (a daily Gita quote), the Sanskrit, and the full translation. You choose the reminder time. Any time of day you can also pick how you feel and get a verse for that.',
+  },
+  {
+    q: 'How is Gita Daily different from other Gita apps?',
+    a: 'It starts with how you feel rather than chapter one, explains each verse in plain words, and has every verse in English, Hindi and Nepali — one of the few Bhagavad Gita apps in Nepali. It is free with no ads.',
   },
   {
     q: 'Which languages does the app support?',
@@ -56,6 +69,7 @@ const schema = [
     downloadUrl: playListing,
     publisher: { '@id': `${site}/#organization` },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: PLAY_RATING, ratingCount: PLAY_RATINGS, bestRating: '5', worstRating: '1' },
   },
   {
     '@context': 'https://schema.org',
@@ -74,8 +88,8 @@ const schema = [
 ---
 
 <Base
-  title="Gita Daily App: Free Bhagavad Gita App for Android"
-  description="The free Gita Daily app for Android: a Bhagavad Gita verse every morning for how you feel, in English, Hindi and Nepali, with chant audio and reminders."
+  title="Free Daily Bhagavad Gita App — Verses & Quotes | Gita Daily"
+  description="Gita Daily, the free daily Bhagavad Gita app for Android: a verse and quote every morning for how you feel, in English, Hindi and Nepali. No ads."
   schema={schema}
 >
   <section class="page-hero">
@@ -83,12 +97,13 @@ const schema = [
       <div>
         <nav class="breadcrumb"><a href={withBase('')}>Home</a> › The app</nav>
         <span class="hand tilt greet">the Gita, in your pocket ✿</span>
-        <h1>The free <span class="scribble">Bhagavad Gita</span> app.</h1>
+        <h1>The free daily <span class="scribble">Bhagavad Gita</span> app.</h1>
         <p class="lede">
-          Gita Daily brings you one verse every morning, picked for how you feel — in plain words, with the Sanskrit, in English, Hindi and Nepali. Free on Android.
+          Gita Daily brings you one verse every morning, picked for how you feel — a quote in plain words to carry through the day, with the Sanskrit, in English, Hindi and Nepali. Free on Android, no ads.
         </p>
+        <p class="app-rating">★ {PLAY_RATING} on Google Play · {PLAY_RATINGS} ratings · 1,000+ downloads</p>
         <div style="margin-top: 20px">
-          <AppCTA placement="app-page-hero" />
+          <AppCTA placement="app-page-hero" noRating />
         </div>
       </div>
     </div>
@@ -121,6 +136,31 @@ const schema = [
         <img src={withBase('app/shot-reflect.webp')} width="405" height="720" loading="lazy" alt="Gita Daily app: talk a verse through with a gentle companion" />
       </div>
       <p class="swipe-hint" aria-hidden="true">swipe for more →</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap app-copy">
+      <h2>A daily Gita quote, with the verse behind it</h2>
+      <p>
+        Most “daily quote” apps give you a line and nothing else. Gita Daily gives you the line <em>and</em> where it comes from:
+        each morning's verse opens with one sentence in plain words — the part worth remembering — then the original Sanskrit,
+        a full translation, and the context of what Krishna and Arjuna were talking about. Save the ones that speak to you,
+        share them with a friend, or hear the Sanskrit chanted.
+      </p>
+      <h2>A Gita app in Hindi and Nepali too</h2>
+      <p>
+        Switch the whole app between English, <span lang="hi">हिंदी</span> and <span lang="ne">नेपाली</span> at any time. Every one
+        of the 701 verses has a Hindi and a Nepali translation alongside the Sanskrit, so families can read the same verse in
+        the language they think in.
+      </p>
+      <h2>Start with how you feel</h2>
+      <p>
+        Anxious before an exam, stuck at work, grieving, angry, in love? Pick a feeling — or type what's on your mind — and the
+        app finds a verse the Gita has for that moment. Our <a href={withBase('guides/')}>guides</a> show the same verses on the
+        website, like <a href={withBase('guides/bhagavad-gita-on-anxiety/')}>the Gita on anxiety</a>.
+      </p>
+      <AppCTA placement="app-page-copy" />
     </div>
   </section>
 

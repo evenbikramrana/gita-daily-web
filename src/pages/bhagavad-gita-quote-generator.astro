@@ -1,4 +1,9 @@
 ---
+// Cache-busting for the shared image script: its URL carries a hash of its contents, so a browser
+// never keeps an old copy after it changes (an old cached copy opened the share sheet on desktop).
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+const quoteCardV = createHash('sha1').update(readFileSync('public/js/quote-card.js')).digest('hex').slice(0, 8);
 // Bhagavad Gita quote generator: pick a feeling (or "Surprise me"), get a verse
 // that stands on its own as a quote, in English, Hindi or Nepali, and save it as
 // the same story card the verse pages share (public/js/quote-card.js).
@@ -136,7 +141,7 @@ const schema = [
   </article>
 
   <script type="application/json" id="qg-data" set:html={JSON.stringify(quotes.map((q) => [q.ref, q.en, q.hi, q.ne, q.sa, q.themes, q.tr, q.by]))} />
-  <script is:inline src="/js/quote-card.js"></script>
+  <script is:inline src={`/js/quote-card.js?v=${quoteCardV}`}></script>
   <script is:inline>
     (function () {
       var root = document.getElementById('qg');

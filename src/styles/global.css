@@ -786,6 +786,18 @@ a.tile:hover { text-decoration: none; transform: translateY(-4px); }
 .tile .go { font-family: var(--display); font-weight: 800; }
 .tile.t-flame { background: var(--accent-soft); color: #7c2d12; }
 .tile.t-flame .k, .tile.t-flame .big { color: #9a3412; }
+/* Whole-card links: .tile-link stretches over its tile; anything that must stay separately
+   clickable (other buttons/links in the card) gets .above. Stops dead clicks on card text. */
+.tile .tile-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+.tile .above, .hero-tile .pull-btn { position: relative; z-index: 2; }
+/* .grain.aurora children are positioned, which would trap the stretched link inside .btns. */
+.grain.aurora > .btns:has(.tile-link) { position: static; }
+.tile:has(.tile-link) { cursor: pointer; }
+.tile:has(.tile-link):hover { transform: translateY(-4px); }
+.tile.t-flame .tile-link { color: #9a3412; font-size: 1rem; }
+.streak-app { font-size: 0.86rem; font-weight: 600; color: #7c2d12; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; }
+:root[data-theme='dark'] .tile.t-flame .tile-link, :root[data-theme='dark'] .streak-app { color: var(--amber); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tile.t-flame .tile-link, :root:not([data-theme='light']) .streak-app { color: var(--amber); } }
 .tile.t-mint { background: var(--mint-soft); color: #12403a; }
 .tile.t-mint .k, .tile.t-mint .go { color: var(--mint-ink); }
 .tile.t-violet { background: var(--violet-soft); color: #3b2d96; }

@@ -193,7 +193,8 @@ const schema = [
             ))}
           </div>
           <div class="btns" style="gap: 10px">
-            <a class="btn-light" data-today-open href={pulls[todayIdx].href}>Open today's verse</a>
+            {/* tile-link: the whole verse card opens the verse (Clarity showed clicks on the verse text). */}
+            <a class="btn-light tile-link" data-today-open href={pulls[todayIdx].href}>Open today's verse</a>
             <button class="btn-line pull-btn" type="button" hidden><span class="spin" aria-hidden="true">↻</span> Pull another</button>
           </div>
         </article>
@@ -206,7 +207,10 @@ const schema = [
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => <span>{d}</span>)}
         </div>
         <span class="hand hand-note tilt-r" data-streak-note>start today!</span>
-        <a class="go" href={playUrl('home-streak')} data-cta="home-streak" target="_blank" rel="noopener" style="color: #9a3412; font-size: 0.92rem">Never miss a day — reminders in the app →</a>
+        {/* The "start here" arrow points at this card, so the whole card is a link: reading today's
+            verse is what starts (or keeps) the streak. The app reminder link sits above it. */}
+        <a class="go tile-link" data-streak-go href={pulls.length ? pulls[todayIdx].href : withBase('gita/2/47/')}>Read today's verse to start →</a>
+        <a class="streak-app above" href={playUrl('home-streak')} data-cta="home-streak" target="_blank" rel="noopener">Never miss a day: reminders in the app</a>
       </article>
 
       <a class="tile t-mint" data-continue href={withBase('gita/2')}>
@@ -396,6 +400,8 @@ const schema = [
         if (big && streak === 1) big.querySelector('small').textContent = ' day';
         var note = document.querySelector('[data-streak-note]');
         if (note) note.textContent = streak === 0 ? 'start today!' : streak < 3 ? 'nice start!' : 'keep going!';
+        var sgo = document.querySelector('[data-streak-go]');
+        if (sgo && streak > 0) sgo.textContent = 'Keep it going: today’s verse →';
         var spans = document.querySelectorAll('[data-week] span');
         GD.week().forEach(function (d, i) {
           if (!spans[i]) return;

@@ -7,9 +7,11 @@
 // and fills the header's streak badge. Everything degrades to "no progress yet" if storage
 // is unavailable (private mode, blocked storage).
 // Changes the account cares about are announced as a `gd:change` event for the sync script.
+import data from '../data/gita.json';
+const counts = data.chapters.map((c) => c.verseCount); // verses in chapter 1, 2, … 18
 ---
 
-<script is:inline>
+<script is:inline define:vars={{ counts }}>
   (function () {
     var KEY = 'gd_progress_v1';
     function today(d) {
@@ -59,6 +61,37 @@
       }
       return out;
     }
+    // The verse read most recently: in chapter `ch`, or anywhere when it's left out.
+    // Signed in, the account's position (maybe read in the app) counts if it's newer. Syncing
+    // this browser's own reads also bumps the account's date, so a position already read here
+    // doesn't override the order things were read in.
+    function lastRead(ch) {
+      var last = null, at = 0;
+      for (var r in st.read) {
+        var p = r.split('.').map(Number);
+        if ((!ch || p[0] === ch) && st.read[r] > at) { at = st.read[r]; last = { ch: p[0], v: p[1] }; }
+      }
+      ((st.server && st.server.progress) || []).forEach(function (s) {
+        var t = Date.parse(s.updatedAt);
+        if ((!ch || s.chapter === ch) && t > at && !st.read[s.chapter + '.' + s.lastVerse]) { at = t; last = { ch: s.chapter, v: s.lastVerse }; }
+      });
+      return last;
+    }
+    // The next verse to read: the one after the last read, skipping any already read. Past the end
+    // it starts over, to pick up verses that were skipped. Every "continue" link uses this.
+    //   nextVerse()   → across the whole Gita; nextVerse(2) → within chapter 2
+    //   { ch, v }, or null when nothing has been read yet or nothing is left
+    function nextVerse(ch) {
+      var at = lastRead(ch);
+      if (!at) return null;
+      var c = at.ch, v = at.v, steps = ch ? counts[c - 1] : 701;
+      for (var i = 0; i < steps; i++) {
+        v++;
+        if (v > counts[c - 1]) { v = 1; if (!ch) c = (c % counts.length) + 1; }
+        if (!st.read[c + '.' + v]) return { ch: c, v: v, ref: c + '.' + v, href: '/gita/' + c + '/' + v + '/' };
+      }
+      return null;
+    }
     var listeners = [];
     function emit() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
 
@@ -67,6 +100,8 @@
       streak: streak,
       week: week,
       onChange: function (f) { listeners.push(f); },
+      lastRead: lastRead,
+      nextVerse: nextVerse,
       markSeen: function (ref) {
         if (!st.seen[ref]) st.seen[ref] = Date.now();
         save(); emit();
@@ -142,6 +177,8 @@
         el.querySelector('.t').textContent = n >= total ? (hi ? 'पूरा ✓' : 'Complete ✓') : (hi ? n + ' / ' + total + ' पढ़े' : n + ' of ' + total + ' read');
       });
     }
+    // Back button: the browser may show a frozen copy of the page, from before the last verse was read.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { st = load(); emit(); } });
     window.GD.onChange(paintBadge);
     window.GD.onChange(paintChapters);
     function paintAll() { paintBadge(); paintChapters(); }

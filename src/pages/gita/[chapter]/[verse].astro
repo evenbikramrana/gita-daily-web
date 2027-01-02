@@ -12,6 +12,7 @@ import AppCTA from '../../../components/AppCTA.astro';
 import Reflect from '../../../components/Reflect.astro';
 import ChantPlayer from '../../../components/ChantPlayer.astro';
 import { verseGuides } from '../../../data/verseGuides';
+import { relatedVerses } from '../../../data/relatedVerses';
 import { guides } from '../../guides/index.astro';
 
 export function getStaticPaths() {
@@ -49,6 +50,7 @@ const ref = `${chapter.number}.${verse.number}`;
 const relatedGuides = (verseGuides[ref] ?? [])
   .map((slug) => guides.find((g) => g.slug === slug))
   .filter((g): g is (typeof guides)[number] => Boolean(g));
+const moreVerses = relatedVerses(ref);
 const clip = (s: string, n = 155) => {
   const t = (s || '').replace(/\s+/g, ' ').trim();
   return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).trim() + '…';
@@ -188,6 +190,20 @@ const schema = [
         <button type="button" class="chip-btn" data-react="more" aria-pressed="false">More like this</button>
       </div>
       <p class="thanks" aria-live="polite"></p>
+      <ul class="more-verses" data-more-verses hidden>
+        {moreVerses.map((q) => (
+          <li>
+            <a href={withBase(`gita/${q.c}/${q.v}/`)} data-more-ref={q.ref}>
+              <span class="n">{q.ref}</span>
+              <span>
+                <span data-tr="en">{q.en}</span>
+                <span data-tr="hi" class="deva" lang="hi">{q.hi || q.en}</span>
+                <span data-tr="ne" class="deva" lang="ne">{q.ne || q.en}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
 
     {/* Members only: reflect with the companion (replaces the app card below for them). */}
@@ -391,15 +407,21 @@ const schema = [
       var box = document.querySelector('[data-reactions]');
       if (box) {
         var thanks = box.querySelector('.thanks');
-        var msgs = { helped: 'Glad it helped.', think: 'Sit with it a while.', more: "We'll keep that in mind." };
+        var msgs = { helped: 'Glad it helped.', think: 'Sit with it a while.', more: 'A few to read next:' };
+        var moreList = box.querySelector('[data-more-verses]');
         function paintReact() {
           var cur = GD.reaction(ref);
           box.querySelectorAll('[data-react]').forEach(function (b) {
             b.setAttribute('aria-pressed', String(b.getAttribute('data-react') === cur));
           });
           thanks.textContent = cur ? msgs[cur] : '';
+          moreList.hidden = cur !== 'more';
         }
         paintReact();
+        moreList.addEventListener('click', function (e) {
+          var a = e.target.closest('[data-more-ref]');
+          if (a) track('related_verse_click', { to: a.getAttribute('data-more-ref'), transport_type: 'beacon' });
+        });
         box.querySelectorAll('[data-react]').forEach(function (b) {
           b.addEventListener('click', function () {
             var v = GD.react(ref, b.getAttribute('data-react')); paintReact();

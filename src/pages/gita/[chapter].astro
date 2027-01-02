@@ -221,19 +221,19 @@ const schema = [
         var n = GD.chapterRead(ch);
         bar.querySelector('[data-read-n]').textContent = n;
         bar.querySelector('.bar > span').style.width = Math.round((n / total) * 100) + '%';
-        var nextRef = null;
+        var nx = GD.nextVerse(+ch), nextRef = nx && nx.ref;
         document.querySelectorAll('.v-tag[data-tag]').forEach(function (tag) {
           var ref = tag.getAttribute('data-tag'), sec = tag.closest('.verse');
           var read = GD.isRead(ref);
           tag.hidden = !read; tag.className = 'v-tag' + (read ? ' read' : '');
           tag.textContent = read ? 'Read ✓' : '';
           sec.classList.remove('is-next');
-          if (!read && !nextRef && n > 0) {
-            nextRef = ref; tag.hidden = false; tag.className = 'v-tag next'; tag.textContent = 'Up next'; sec.classList.add('is-next');
+          if (ref === nextRef) {
+            tag.hidden = false; tag.className = 'v-tag next'; tag.textContent = 'Up next'; sec.classList.add('is-next');
           }
         });
         var c = bar.querySelector('[data-continue]');
-        if (nextRef) { c.textContent = 'Continue from ' + nextRef + ' →'; c.href = location.pathname.replace(/\/$/, '') + '/' + nextRef.split('.')[1] + '/'; }
+        if (nextRef) { c.textContent = 'Continue from ' + nextRef + ' →'; c.href = nx.href; }
         else if (n >= total) { c.textContent = 'Chapter complete ✓'; c.removeAttribute('href'); }
       }
       paint();

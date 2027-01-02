@@ -36,10 +36,10 @@ const ogImage = new URL(withBase(image ?? 'og.png'), Astro.site).href;
 const nav = [
   { href: withBase(''), label: 'Home' },
   { href: withBase('gita'), label: 'Read the Gita' },
+  { href: withBase('bhagavad-gita-quote-generator/'), label: 'Verse for my mood' },
   { href: withBase('guides'), label: 'Guides' },
   { href: withBase('bhagavad-gita-pdf/'), label: 'Free PDF' },
   { href: withBase('saved'), label: 'Saved' },
-  { href: withBase('support'), label: 'Support' },
 ];
 
 const defaultSchema = {
@@ -298,7 +298,7 @@ const schemas = articleSchema ? [...pageSchemas, articleSchema] : pageSchemas;
           document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); mb.focus(); }
           });
-          window.addEventListener('resize', function () { if (window.innerWidth >= 760 && nav.classList.contains('open')) setMenu(false); });
+          window.addEventListener('resize', function () { if (window.innerWidth >= 1020 && nav.classList.contains('open')) setMenu(false); });
           // Mark the current section
           var here = location.pathname;
           nav.querySelectorAll(':scope > a').forEach(function (a) {

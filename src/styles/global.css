@@ -215,7 +215,7 @@ html.menu-open .site-header { backdrop-filter: none; background: var(--paper); }
   :root:not([data-theme='light']) .theme-toggle .i-dark { display: inline-flex; }
 }
 
-@media (min-width: 760px) {
+@media (min-width: 1020px) {
   .menu-btn { display: none; }
   .site-header .nav,
   .site-header .nav.open {
@@ -223,7 +223,7 @@ html.menu-open .site-header { backdrop-filter: none; background: var(--paper); }
     position: static; padding: 0; min-width: 0; background: none; border: 0; box-shadow: none;
     margin-right: var(--s4);
   }
-  .site-header .nav a { padding: 4px 0; border-radius: 0; }
+  .site-header .nav a { padding: 4px 0; border-radius: 0; white-space: nowrap; }
   .site-header .nav a:hover { background: none; text-decoration: none; }
   .site-header .nav .nav-extra { display: none; }
 }
@@ -589,6 +589,7 @@ a[data-os="ios"] { cursor: default; opacity: 0.85; }
 .mood-pick li:nth-child(6n+5) a { background: #ffedd5; color: #9a3412; }
 .mood-pick li:nth-child(6n+6) a { background: #dcfce7; color: #166534; }
 .mood-pick a.more { background: transparent !important; color: var(--ink-soft) !important; border: 1.5px dashed var(--line-strong); }
+.mood-pick a.on { box-shadow: 0 0 0 2.5px var(--ink); }
 .today-card { padding: 34px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden; }
 .today-card .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .today-card .head .meta { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
@@ -675,6 +676,10 @@ a[data-os="ios"] { cursor: default; opacity: 0.85; }
 .reactions .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .reactions .chip-btn[aria-pressed="true"] { background: var(--mint-soft); border-color: var(--teal); color: var(--mint-ink); animation: gd-bump 0.45s var(--ease-spring); }
 .reactions .thanks { font-size: 0.9rem; color: var(--muted); margin: 8px 0 0; min-height: 1.3em; }
+.more-verses { list-style: none; margin: 4px 0 0; padding: 0; }
+.more-verses a { display: flex; gap: 14px; align-items: baseline; padding: 11px 0; color: var(--ink); font-size: 1.05rem; line-height: 1.45; }
+.more-verses a:hover { color: var(--accent); text-decoration: none; }
+.more-verses .n { flex: 0 0 3.2em; font-family: var(--display); font-weight: 800; color: var(--accent); }
 .ask-card { max-width: 760px; margin: var(--s6) 0 0; background: var(--ink-block); color: var(--on-ink); border-radius: 16px; padding: 22px 26px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; transition: transform 0.25s var(--ease-spring); }
 .ask-card:hover { text-decoration: none; transform: translateY(-3px); }
 .ask-card[hidden] { display: none; }
@@ -813,7 +818,9 @@ a.tile:hover { text-decoration: none; transform: translateY(-4px); }
 .tile .chips { display: flex; flex-wrap: wrap; gap: 9px; }
 .tile-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .tile-head .hand { font-size: 1.4rem; color: var(--violet); }
-.hero-tile { padding: 32px; min-height: 360px; }
+.hero-tile { padding: 32px; min-height: 360px; scroll-margin-top: 88px; }
+.hero-tile [hidden] { display: none; }
+.hero-tile a.btn-line:hover { text-decoration: none; }
 .hero-tile .ref-pill { background: rgba(255, 244, 230, 0.16); border: 1px solid rgba(255, 244, 230, 0.35); padding: 6px 12px; border-radius: 999px; font-family: var(--display); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; color: #fff4e6; }
 .hero-tile .say { margin: 0; font-family: var(--display); font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.06; font-weight: 800; letter-spacing: -0.03em; color: #fff4e6; }
 .hero-tile .sa { margin: 0; font-family: var(--deva); font-size: 1.1rem; color: rgba(255, 244, 230, 0.72); white-space: pre-line; }

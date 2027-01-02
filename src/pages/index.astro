@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { SUPPORT } from '../data/support';
 import data from '../data/gita.json';
 import { playUrl } from '../config';
+import { quotes } from '../data/quotes';
 import AppCTA from '../components/AppCTA.astro';
 
 const base = import.meta.env.BASE_URL;
@@ -35,24 +36,38 @@ const todayIdx = pulls.length ? dayOfYear % pulls.length : 0;
 const todayIso = istNow.toISOString().slice(0, 10);
 const todayLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(istNow);
 
-// "How are you feeling?" — plain, everyday words that lead into the guides.
+// "How are you feeling?" — plain, everyday words. Picking one shows a verse for it in the verse
+// card (`lead` first, then the other verses its guide cites); the guide is the second step.
 const moods = [
-  { label: 'Anxious', slug: 'bhagavad-gita-on-anxiety' },
-  { label: 'Overthinking', slug: 'bhagavad-gita-on-overthinking' },
-  { label: 'Exam stress', slug: 'bhagavad-gita-on-exam-stress' },
-  { label: 'Heartbroken', slug: 'bhagavad-gita-on-heartbreak' },
-  { label: 'Comparing myself', slug: 'bhagavad-gita-on-comparison' },
-  { label: 'Lost about my career', slug: 'bhagavad-gita-on-career-confusion' },
-  { label: 'Burnt out at work', slug: 'bhagavad-gita-on-work-and-stress' },
-  { label: 'Procrastinating', slug: 'bhagavad-gita-on-procrastination' },
-  { label: 'Lonely', slug: 'bhagavad-gita-on-loneliness' },
-  { label: 'Angry', slug: 'bhagavad-gita-on-anger' },
-  { label: 'Afraid', slug: 'bhagavad-gita-on-fear' },
-  { label: 'Low', slug: 'bhagavad-gita-on-depression' },
-  { label: 'Grieving', slug: 'bhagavad-gita-on-death-and-grief' },
-  { label: 'Want to forgive', slug: 'bhagavad-gita-on-forgiveness' },
-  { label: 'In love', slug: 'bhagavad-gita-on-love' },
+  { label: 'Anxious', slug: 'bhagavad-gita-on-anxiety', lead: '6.35' },
+  { label: 'Overthinking', slug: 'bhagavad-gita-on-overthinking', lead: '6.26' },
+  { label: 'Exam stress', slug: 'bhagavad-gita-on-exam-stress', lead: '2.48' },
+  { label: 'Heartbroken', slug: 'bhagavad-gita-on-heartbreak', lead: '2.14' },
+  { label: 'Comparing myself', slug: 'bhagavad-gita-on-comparison', lead: '3.35' },
+  { label: 'Lost about my career', slug: 'bhagavad-gita-on-career-confusion', lead: '18.63' },
+  { label: 'Burnt out at work', slug: 'bhagavad-gita-on-work-and-stress', lead: '2.47' },
+  { label: 'Procrastinating', slug: 'bhagavad-gita-on-procrastination', lead: '3.8' },
+  { label: 'Lonely', slug: 'bhagavad-gita-on-loneliness', lead: '9.18' },
+  { label: 'Angry', slug: 'bhagavad-gita-on-anger', lead: '2.63' },
+  { label: 'Afraid', slug: 'bhagavad-gita-on-fear', lead: '2.40' },
+  { label: 'Low', slug: 'bhagavad-gita-on-depression', lead: '18.66' },
+  { label: 'Grieving', slug: 'bhagavad-gita-on-death-and-grief', lead: '2.20' },
+  { label: 'Want to forgive', slug: 'bhagavad-gita-on-forgiveness', lead: '12.13' },
+  { label: 'In love', slug: 'bhagavad-gita-on-love', lead: '5.18' },
 ];
+// [ref, takeaway, sanskrit] for every mood verse, and each mood's refs in order.
+const moodVerses = {
+  verses: Object.fromEntries(
+    quotes.filter((q) => moods.some((m) => q.themes.includes(m.slug))).map((q) => [q.ref, [q.en, q.sa]]),
+  ),
+  moods: Object.fromEntries(
+    moods.map((m) => {
+      const refs = quotes.filter((q) => q.themes.includes(m.slug)).map((q) => q.ref);
+      if (!refs.includes(m.lead)) throw new Error(`Mood "${m.label}": ${m.lead} is not one of its guide's verses (verseGuides.ts)`);
+      return [m.slug, { label: m.label, refs: [m.lead, ...refs.filter((r) => r !== m.lead)] }];
+    }),
+  ),
+};
 
 // One Organization entity (by @id) that the site, the app and the video all point to.
 const orgId = `${site}/#organization`;
@@ -139,7 +154,7 @@ const schema = [
         </p>
         <div class="btns" style="margin-top: 20px">
           <a class="btn btn-primary hero-app-btn" href={playUrl('home-hero')} data-cta="home-hero" target="_blank" rel="noopener">Get the free app</a>
-          <a class="btn btn-primary hero-app-desktop" href="#get-app">Get the free app ↓</a>
+          <a class="btn btn-primary hero-app-desktop" href="#get-app">Get the free Android app ↓</a>
           <a class="btn btn-primary btn-read" href={withBase('gita')}>Read all 18 chapters</a>
           <a class="btn btn-ghost" href={withBase('gita/hindi')} lang="hi">हिंदी में पढ़ें</a>
         </div>
@@ -175,10 +190,10 @@ const schema = [
   <section class="section" style="padding-top: 0" aria-labelledby="today-h">
     <div class="wrap bento">
       {pulls.length > 0 && (
-        <article class="tile span2 row2 hero-tile aurora grain">
+        <article class="tile span2 row2 hero-tile aurora grain" data-verse-card>
           <div class="tile-head" style="justify-content: space-between">
             <h2 class="today-h" id="today-h">Bhagavad Gita verse of the day</h2>
-            <span class="hand">today's shloka · 1 min</span>
+            <span class="hand" data-today-note>today's shloka · 1 min</span>
           </div>
           <p class="today-meta">
             <span class="ref-pill" data-today-ref>TODAY · GITA {pulls[todayIdx].ref}</span>
@@ -191,11 +206,16 @@ const schema = [
                 <p class="sa" lang="sa">{p.sanskrit}</p>
               </div>
             ))}
+            <div class="today-verse" data-mood-verse hidden>
+              <p class="say" data-mood-say></p>
+              <p class="sa" lang="sa" data-mood-sa></p>
+            </div>
           </div>
           <div class="btns" style="gap: 10px">
             {/* tile-link: the whole verse card opens the verse (Clarity showed clicks on the verse text). */}
             <a class="btn-light tile-link" data-today-open href={pulls[todayIdx].href}>Open today's verse</a>
             <button class="btn-line pull-btn" type="button" hidden><span class="spin" aria-hidden="true">↻</span> Pull another</button>
+            <a class="btn-line above" data-mood-guide hidden>Read the full guide</a>
           </div>
         </article>
       )}
@@ -317,7 +337,7 @@ const schema = [
     <div class="wrap">
       <div class="section-intro reveal">
         <h2 id="moods-h">Find a Gita verse for how you feel</h2>
-        <p>Pick what's true right now — we'll show you what the Gita says about it.</p>
+        <p>Pick what's true right now — we'll show you a verse for it.</p>
       </div>
       <ul class="mood-pick reveal" style="--d:80ms">
         {moods.map((m) => (
@@ -339,13 +359,14 @@ const schema = [
     </div>
   </section>
 
+  <script type="application/json" id="mood-verses" set:html={JSON.stringify(moodVerses).replace(/</g, '\\u003c')} />
   <script is:inline>
     (function () {
       var GD = window.GD;
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // Today's verse: the same verse all day for everyone, a new one tomorrow.
-      var cards = document.querySelectorAll('.today-verse');
+      var cards = document.querySelectorAll('.today-verse[data-i]');
       var refPill = document.querySelector('[data-today-ref]');
       var openBtn = document.querySelector('[data-today-open]');
       var stack = document.querySelector('.today-stack');
@@ -360,7 +381,7 @@ const schema = [
       function show(i, isToday) {
         cards[cur].hidden = true; cards[i].hidden = false; cur = i;
         if (refPill) refPill.textContent = (isToday ? 'TODAY · GITA ' : 'GITA ') + cards[i].getAttribute('data-ref');
-        if (openBtn) openBtn.href = cards[i].getAttribute('data-href');
+        if (openBtn) { openBtn.href = cards[i].getAttribute('data-href'); openBtn.textContent = isToday ? "Open today's verse" : 'Open this verse'; }
         var say = cards[i].querySelector('[data-kinetic]');
         if (say && window.GDKinetic) window.GDKinetic(say);
       }
@@ -371,6 +392,7 @@ const schema = [
         if (btn && cards.length > 1) {
           btn.hidden = false;
           btn.addEventListener('click', function () {
+            if (mood) { showMood(mood, moodAt + 1); if (window.gtag) window.gtag('event', 'verse_pull', { mood: mood }); return; }
             var next = cur;
             while (next === cur) next = Math.floor(Math.random() * cards.length);
             show(next, false);
@@ -379,11 +401,46 @@ const schema = [
         }
       }
 
-      // Mood chips → GA
-      document.querySelectorAll('.mood-pick a[data-mood]').forEach(function (a) {
-        a.addEventListener('click', function () {
-          if (window.gtag) window.gtag('event', 'mood_chip_click', { mood: a.getAttribute('data-mood'), transport_type: 'beacon' });
+      // Mood chips: put one verse for that mood in the verse card, with its guide as the second
+      // step. "Pull another" then stays with the mood. Without JavaScript (or opened in a new
+      // tab) a chip is a plain link to the guide.
+      var mood = null, moodAt = 0, moodData = null;
+      try { moodData = JSON.parse(document.getElementById('mood-verses').textContent); } catch (e) {}
+      var verseCard = document.querySelector('[data-verse-card]'), moodBox = document.querySelector('[data-mood-verse]');
+      var chips = document.querySelectorAll('.mood-pick a[data-mood]');
+      function showMood(slug, at) {
+        var m = moodData.moods[slug], ref = m.refs[at % m.refs.length], v = moodData.verses[ref];
+        mood = slug; moodAt = at % m.refs.length;
+        if (cards[cur]) cards[cur].hidden = true;
+        var say = moodBox.querySelector('[data-mood-say]');
+        say.textContent = v[0];
+        moodBox.querySelector('[data-mood-sa]').textContent = v[1];
+        moodBox.hidden = true; void moodBox.offsetWidth; moodBox.hidden = false; // replays the card animation
+        if (window.GDKinetic) window.GDKinetic(say);
+        document.getElementById('today-h').textContent = 'A Gita verse for how you feel';
+        document.querySelector('[data-today-note]').hidden = true;
+        if (dateEl) dateEl.hidden = true;
+        refPill.textContent = m.label + ' · Gita ' + ref;
+        openBtn.href = '/gita/' + ref.replace('.', '/') + '/';
+        openBtn.textContent = 'Open this verse';
+        var guide = document.querySelector('[data-mood-guide]');
+        guide.href = '/guides/' + slug + '/'; guide.hidden = false;
+        chips.forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-mood') === slug); });
+      }
+      chips.forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var slug = a.getAttribute('data-mood');
+          if (window.gtag) window.gtag('event', 'mood_chip_click', { mood: slug, transport_type: 'beacon' });
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          if (!verseCard || !moodBox || !moodData || !moodData.moods[slug]) return;
+          e.preventDefault();
+          showMood(slug, mood === slug ? moodAt + 1 : 0); // the same chip again: another verse
+          verseCard.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         });
+      });
+      var guideLink = document.querySelector('[data-mood-guide]');
+      if (guideLink) guideLink.addEventListener('click', function () {
+        if (window.gtag) window.gtag('event', 'mood_guide_click', { mood: mood, transport_type: 'beacon' });
       });
 
       if (!GD) return;
@@ -408,23 +465,14 @@ const schema = [
           spans[i].classList.toggle('done', d.done); spans[i].style.setProperty('--i', i);
         });
 
-        // Continue tile: the chapter read most recently, and its first unread verse
-        var latest = null, latestAt = 0;
-        for (var r in st.read) if (st.read[r] > latestAt) { latestAt = st.read[r]; latest = r; }
-        // Signed in: the account's most recent chapter (maybe read in the app) if it's newer.
-        var sp = st.server && st.server.progress && st.server.progress[0];
-        var startN = 1;
-        if (sp && Date.parse(sp.updatedAt) > latestAt) { latest = sp.chapter + '.' + sp.lastVerse; startN = sp.lastVerse + 1; }
-        var cont = document.querySelector('[data-continue]');
-        if (cont && latest) {
-          var ch = latest.split('.')[0], card = document.querySelector('.j-card[data-ch="' + ch + '"]');
-          var total = card ? +card.getAttribute('data-total') : 0, n = startN;
-          while (n <= total && GD.isRead(ch + '.' + n)) n++;
-          var title = card ? card.querySelector('.t').textContent : '';
-          cont.querySelector('[data-continue-title]').textContent = 'Chapter ' + ch + ' · ' + title;
-          cont.querySelector('[data-continue-bar]').style.width = Math.round((GD.chapterRead(ch) / total) * 100) + '%';
-          if (n <= total) { cont.href = cont.getAttribute('href').replace(/gita\/\d+\/?$/, 'gita/' + ch + '/' + n + '/'); cont.querySelector('[data-continue-next]').textContent = 'Next: ' + ch + '.' + n + ' →'; }
-          else cont.querySelector('[data-continue-next]').textContent = 'Chapter complete ✓';
+        // Continue tile: the verse after the last one read (GD.nextVerse, shared with the other pages)
+        var cont = document.querySelector('[data-continue]'), next = GD.nextVerse(), last = GD.lastRead();
+        if (cont && last) {
+          var ch = (next || last).ch, card = document.querySelector('.j-card[data-ch="' + ch + '"]');
+          cont.querySelector('[data-continue-title]').textContent = 'Chapter ' + ch + ' · ' + card.querySelector('.t').textContent;
+          cont.querySelector('[data-continue-bar]').style.width = Math.round((GD.chapterRead(ch) / +card.getAttribute('data-total')) * 100) + '%';
+          if (next) cont.href = next.href;
+          cont.querySelector('[data-continue-next]').textContent = next ? 'Next: ' + next.ref + ' →' : 'All 701 verses read ✓';
         }
 
         // Saved tile
@@ -454,24 +502,32 @@ const schema = [
       }
       var disc = GD.discovered();
       document.querySelectorAll('[data-discovered]').forEach(function (el) { countUp(el, disc); });
+      // The words are right from the start; the bars fill when the section comes into view.
+      var barsOn = false;
       function paintJourney() {
         jcards.forEach(function (c) {
           var ch = c.getAttribute('data-ch'), total = +c.getAttribute('data-total');
           var n = GD.chapterRead(ch), pct = Math.min(100, Math.round((n / total) * 100));
-          c.querySelector('.bar > span').style.width = pct + '%';
+          if (barsOn) c.querySelector('.bar > span').style.width = pct + '%';
+          c.classList.toggle('done', n >= total);
           var s = c.querySelector('.s');
           if (n === 0) s.textContent = total + ' verses · not started';
-          else if (n >= total) { s.textContent = 'Complete ✓'; c.classList.add('done'); }
+          else if (n >= total) s.textContent = 'Complete ✓';
           else s.textContent = n + ' of ' + total + ' read';
         });
       }
+      paintJourney();
+      GD.onChange(function () {
+        paintJourney();
+        document.querySelectorAll('[data-discovered]').forEach(function (el) { el.textContent = GD.discovered(); });
+      });
       var band = document.querySelector('.journey');
       if (band && 'IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (es) {
-          if (es[0].isIntersecting) { paintJourney(); io.disconnect(); }
+          if (es[0].isIntersecting) { barsOn = true; paintJourney(); io.disconnect(); }
         }, { threshold: 0.2 });
         io.observe(band);
-      } else paintJourney();
+      } else { barsOn = true; paintJourney(); }
     })();
   </script>
   <script is:inline>

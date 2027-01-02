@@ -259,13 +259,11 @@ const withBase = (p = '') => (base.endsWith('/') ? base : base + '/') + p;
       const st = GD.state();
       const saved = Object.keys(st.saved).length;
       $('[data-saved-n]')!.textContent = saved ? String(saved) : '';
-      // Continue: the most recent of this browser's reads and the account's chapter progress.
-      let ch = 0, v = 0, at = 0;
-      for (const r in st.read) if (st.read[r] > at) { at = st.read[r]; [ch, v] = r.split('.').map(Number); }
-      const sp = st.server?.progress?.[0];
-      if (sp && Date.parse(sp.updatedAt) > at) { ch = sp.chapter; v = sp.lastVerse; }
+      // Continue: the same next verse as the homepage and chapter pages.
+      const next = GD.nextVerse();
       const row = $<HTMLAnchorElement>('[data-continue-row]')!;
-      if (ch) { $('[data-continue-val]')!.textContent = `Chapter ${ch} · ${ch}.${v}`; row.href = `/gita/${ch}/${v}/`; }
+      if (next) { $('[data-continue-val]')!.textContent = `Next: ${next.ref}`; row.href = next.href; }
+      else if (GD.lastRead()) $('[data-continue-val]')!.textContent = 'All 701 verses read ✓';
       else $('[data-continue-val]')!.textContent = 'Start with Chapter 1';
     }
 
